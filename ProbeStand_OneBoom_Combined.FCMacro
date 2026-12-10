@@ -288,32 +288,22 @@ RUN_CHECKS = True
 CHECK_WIRE = False
 OPEN_PANEL = True          # open the pose panel and the rotation gizmo when the macro ends
 
-# ---- SMALLER ARMS: PRESET = 0 (the full-size design above, 26 mm balls, unchanged), 16 or 8 (ball diameter, mm). The panel's Rebuild keeps the preset. In both presets the probe clamp stays full size
-# (PROBE_FINISHED: a real 13 mm probe) and the M links are 36 mm between the ball centres by default (the panel's M length box, in finished mm).
-#  16: 16 mm balls, wire 2.09 mm (the ball allows that at 25 deg tilt), stand at the same scale (base 80 x 85 mm, tension screw thread 5.7 mm). Walls of at least 2 mm where the scaled design gets thin:
-#      M link 2 mm (middle 8.3 mm outside, 4.3 mm hole), end piece cavity 2.15 mm, rod stub 2 mm, end piece socket lip 2 mm (rod flange 11.1 mm). Printed 107 g, wire cut 541 mm.
-#      BUILT in FreeCAD: valid solids, neutral pose without overlaps. Holding margins with 37.9 g at the tip (the test weight scaled from 100 g): J0a 0.4 ... J2a 0.3, J3d 1.0: still below 1,
-#      it does not reliably hold a probe (TPU seats, shorter links or a 20 mm ball would help).
-#   8: 8 mm balls, wire channel 2 mm, wire 1.04 mm, 2 mm walls; the stand is built as for 16 mm balls (STAND_D) so that it stays printable, the cup of the base is cut for the 8 mm ball.
-#      BUILT in FreeCAD at 36, 50 and 70.1 mm: valid solids, neutral pose without overlaps. Holding margins far below 1 (9.5 g at the tip: J0a 0.2 ... J2a 0.1): a desk model, it does not hold a probe.
-#  NOT checked in either preset: the wire path at full tilt, the threads and fits at this size, a real print. ----
-PRESET = int(_OV.get("PRESET", 0))                  # 0, 16 or 8; the panel's Rebuild carries it over, so a rebuild keeps the size
-PRESET_8MM = PRESET == 8
-M_LEN_MAX = 240.0 if PRESET == 8 else 120.0          # design-size mm (8 mm preset: 11 .. 73 mm finished, NOT CHECKED beyond 70.1)
-if PRESET == 8:
-    BALL_D = 8.0; WIRE_HOLE = 2.0                       # 2 mm channel (finished mm); the macro limits the wire to what the ball allows
-    M_WAIST, M_WALL, M_CAVE = 9.75, 6.5, 8.0            # M links (design-size mm): middle 6 mm outside / 2 mm inside at 8 mm, cavity 8 in the ball neck (a thicker wall needs a smaller cavity)
-    DC_FIL = 31.0                                       # DC connectors (design-size mm): fatter waist, 2 mm wall round the channel
-    STAND_D = 16.0                                      # the stand (base, stand end, slider, tension screw) is built as for 16 mm balls: printable thread, base 80 x 85 mm
-    START_POSE = {"T1": (0.0, 0.0, 60.0), "T2": (0.0, 0.0, 180.0)}   # folded like the full-size start pose, boom 1 turned a little less (at 68 deg boom 2 hits the larger base)
-elif PRESET == 16:
+# ---- SIZE: PRESET = 16 (default): 16 mm balls; 0 = the full-size design above (26 mm balls, as checked before the 16 mm version). The panel's Rebuild keeps it.
+#  16: wire 2.09 mm (what the 16 mm ball allows at 25 deg tilt), wire channel 3 mm, the probe clamp at full size (PROBE_FINISHED: a real 13 mm probe), the stand at the same scale
+#      (base 80 x 85 mm, tension screw thread 5.7 mm), M links 36 mm between the ball centres by default (the panel's M length box, finished mm). Walls of at least 2 mm where the
+#      scaled design gets thin: M link 2 mm (middle 8.3 mm outside, 4.3 mm hole), end piece cavity 2.15 mm, rod stub 2 mm, end piece socket lip 2 mm (rod flange 11.1 mm).
+#      BUILT in FreeCAD: valid solids, neutral pose and start pose without overlaps. Holding margins with 37.9 g at the tip (the test weight scaled from 100 g): J0a 0.4 ... J2a 0.3,
+#      J3d 1.0: below 1, it may not reliably hold a probe (TPU seats, shorter links or a folded pose help). NOT checked: the wire path at full tilt, a real print. ----
+PRESET = int(_OV.get("PRESET", 16))                 # 16 or 0; the panel's Rebuild carries it over, so a rebuild keeps the size
+PRESET_8MM = False
+M_LEN_MAX = 120.0                                    # design-size mm
+if PRESET == 16:
     BALL_D = 16.0
     M_WAIST, M_WALL = 6.75, 3.25                        # M links (design-size mm): 2 mm wall, middle 8.3 mm outside, the 4.3 mm hole kept
     EP_VOID_W = 3.5                                     # end piece: 2.15 mm walls round the cavity
     ROD_FLANGE_R = 9.0                                  # rod flange 11.1 mm across: the lip at the mouth of the end piece's socket is 2 mm (1.1 mm with the scaled 10.5)
-if PRESET in (8, 16):
     M_LEN = max(36.0, min(M_LEN_MAX, float(_OV["M_LEN"]))) if "M_LEN" in _OV else 36.0 * 2.0 * RB / BALL_D   # default 36 mm finished between the ball centres; the panel's M length wins
-    LINK_D = M_LEN; LINK_T = M_LEN_TIP if M_LEN_TIP > 0 else M_LEN   # design-size mm (8 mm: the cap of 120 above is lifted; 70.1 mm finished = as long end to end as the full-size link)
+    LINK_D = M_LEN; LINK_T = M_LEN_TIP if M_LEN_TIP > 0 else M_LEN
 
 NBOOM = max(1, min(3, int(round(NBOOM))))
 INTER = NBOOM > 1 and int(round(ARM_LINKS)) == 2          # the booms are joined by an M - DC - M stack (False: one loose ball)
@@ -1414,13 +1404,14 @@ def export_step(folder):
     _sc = SCREW_PRINT.copy(); _sc.translate(V(0, 0, -_sc.BoundBox.ZMin))
     nM = sum(1 for n in OBJ if ROLE[n] == "printed" and n.startswith("M") and n[1:].isdigit())
     nDC = sum(1 for n in OBJ if ROLE[n] == "printed" and n.startswith("DC"))
-    def _onbed(shp, axis=None, ang=0.0):
+    def _onbed(shp, axis=None, ang=0.0, k=1.0):
         c = shp.copy()
+        if k != 1.0: c.scale(k)                      # _SH_M / _SH_DC are kept at the design size: scale them to the finished model
         if axis is not None: c.rotate(V(0, 0, 0), V(*axis), ang)
         c.translate(V(0, 0, -c.BoundBox.ZMin)); return c
     jobs = [("Stand_base_x1", _b), ("Stand_end_x1" if (TIP_PROBE or not SAME_END) else "Stand_end_x2", _te), ("Slider_x1" if TIP_PROBE else "Slider_x2", _sl), ("Tension_screw_x1" if TIP_PROBE else "Tension_screw_x2", _sc),
-            ("M_link_x%d" % nM, _onbed(_SH_M)), ("End_piece_x%d" % (2 * NBOOM), _onbed(EP, (1, 0, 0), 180.0)), ("Rod_x%d" % NBOOM, _onbed(ROD, (0, 1, 0), -90.0))]
-    if _SH_DC is not None: jobs.append(("DC_connector_x%d" % nDC, _onbed(_SH_DC)))
+            ("M_link_x%d" % nM, _onbed(_SH_M, k=KS)), ("End_piece_x%d" % (2 * NBOOM), _onbed(EP, (1, 0, 0), 180.0)), ("Rod_x%d" % NBOOM, _onbed(ROD, (0, 1, 0), -90.0))]
+    if _SH_DC is not None: jobs.append(("DC_connector_x%d" % nDC, _onbed(_SH_DC, k=KS)))
     if TIP_PROBE:
         _h = TIP_HOLDER.copy(); _h.translate(V(0, 0, -_h.BoundBox.ZMin))
         _c = CLAMP_SCREW.copy(); _c.rotate(V(0, 0, 0), V(1, 0, 0), 90.0); _c.translate(V(0, 0, -_c.BoundBox.ZMin))
