@@ -66,7 +66,7 @@ The **Probe stand** panel docks next to the 3D view. It is not modal: it stays o
 | Gizmo size | Size of the gizmo in the 3D view, 50 to 300 %. |
 | Reset joint | Back to neutral for the selected joint. |
 | Reset all | Back to the neutral (stretched) pose. The arm starts in `START_POSE`, the folded pose in the first picture. |
-| M length + Rebuild | Changes the length of all M links (36 .. 120 mm) and rebuilds the model (about 20 seconds). The pose is kept if it is still free of collisions. |
+| M length + Rebuild | Changes the length of all M links, in mm of the finished model (36 .. 120 mm at full size, 23 .. 73 mm with `PRESET = 16`, 12 .. 73 mm with `PRESET = 8`), and rebuilds the model (about 20 to 40 seconds). The pose is kept if it is still free of collisions. |
 | Export STEP | Asks for a folder and writes one STEP file per printed part into it, turned the way it is printed (see [STEP files](#step-files)). The files do not depend on the pose. |
 
 **Posing.** Pick a joint in the list or click a part in the 3D view, then drag a ring of the gizmo. The gizmo sits on the selected joint: the red and green rings tilt the joint about its two ring axes, the blue ring spins it about the cup axis, and a **T** joint has one ring that twists the boom about its rod. Hold **Shift** for fine steps, press the **arrow keys** for one step of the gizmo step size, press **Esc** to cancel a drag. The status bar and the Report view show the pose of the selected joint, for example `J2b: tilt 12.0 deg toward 90 deg, spin 0.0 deg` (the tilt, the direction it tilts toward, and the spin).
@@ -96,13 +96,16 @@ All settings are plain variables at the top of the macro.
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
-| `BALL_D` | 26 | Ball diameter of the finished model; everything scales with it (8 = a miniature, not rechecked). |
+| `PRESET` | 0 | 0 = the full-size design. 16 or 8 = a smaller arm with that ball diameter; see [Smaller arms](#smaller-arms-16-mm-and-8-mm-presets). |
+| `BALL_D` | 26 | Ball diameter of the finished model; everything scales with it, except the wire hole (`WIRE_HOLE`) and the probe clamp (`PROBE_FINISHED`). Prefer `PRESET` for small arms. |
+| `STAND_D` | 0 | Build the stand (base, stand end, slider, tension screw) as for balls of this diameter, so that it stays printable on a small arm; the cup of the base is still cut for the arm's ball. 0 = `BALL_D`. |
+| `PROBE_FINISHED` | True | The probe clamp keeps its real size (13 mm probe) at any `BALL_D`. |
 | `NBOOM` | 2 | Number of booms (1 .. 3). |
 | `ARM_LINKS` | 2 | What joins one boom to the next: 2 = an M - DC - M stack, 0 = one loose ball. |
 | `ELBOW_ANG` | (90, 0) | Direction in which the stack after boom 1 and boom 2 points, in degrees about the rod axis (90 = sideways to -y, 270 = +y, 0 = up, 180 = down). |
 | `TIP_ANG` | 90 | The same for the tip side after the last boom. `TIP_ANG = ELBOW_ANG[0]` gives the stretched arm, `ELBOW_ANG[0] + 180` folds it back. |
 | `TIP_LINKS` | 2 | Tip side: 2 = M - DC - M, 1 = a single M link. |
-| `M_LEN` | 55 | Ball-centre distance of the M links, mm. |
+| `M_LEN` | 55 | Ball-centre distance of the M links, mm (the presets start at 36 mm). |
 | `WIRE_THICK`, `WIRE_T` | 2.5, 400 | Wire diameter (mm) and tension (N, full size). |
 | `START_POSE` | T1 68.125, T2 180 | Pose at start; `{}` = all joints neutral. A pose that collides is dropped. |
 | `OPEN_PANEL`, `RUN_CHECKS` | True, True | Open the panel; print the report and the holding margins. |
@@ -188,13 +191,28 @@ The macro prints this table (with the torques) in the FreeCAD Report view every 
 
 With one boom the margins were more than twice as good (the worst joint, J2a, was 0.71). Each boom costs about half of the wire tension (0.456: the wire rubs in the two bends of the end pieces), and the load arm of the probe grows from 267 mm to 492 mm. What helps: less friction in the bends (a PTFE tube or a lubricated wire: `MU_W` 0.10 gives 0.73 per boom instead of 0.456), TPU seats, a lighter probe, shorter M links, or a folded pose. The wire friction is an assumption (`MU_W` = 0.25), so real numbers need a print test.
 
+## Smaller arms (16 mm and 8 mm presets)
+
+Set `PRESET = 16` or `PRESET = 8` at the top of the macro (the panel's Rebuild keeps it). Both keep the probe clamp at full size for a real 13 mm probe and start with M links 36 mm between the ball centres.
+
+| | Full size (`PRESET = 0`) | `PRESET = 16` | `PRESET = 8` |
+| --- | --- | --- | --- |
+| Ball | 26 mm | 16 mm | 8 mm |
+| Wire | 2.5 mm, 400 N | 2.09 mm, 151 N | 1.04 mm, 38 N |
+| Stand | full size | the same scale (base 80 x 85 mm, screw thread 5.7 mm) | built as for 16 mm balls, so that it prints; the cup of the base fits the 8 mm ball |
+| Walls | as designed | at least 2 mm where the scaled design gets thin (M link, end piece socket lip and cavity, rod stub) | 2 mm M links and DC connectors, solid end pieces |
+| Printed | 398.5 g | 107.1 g | 59.2 g |
+| Worst holding margin | J2a 0.34 (100 g at the tip) | J2a 0.29 (37.9 g at the tip) | J2a 0.1 (9.5 g at the tip) |
+
+Both presets are valid single solids with no overlaps in the neutral pose in FreeCAD 1.1. They are **not** checked for the wire path at full tilt, the threads and fits at that size, or a real print. The holding grip falls roughly with the cube of the ball size, so the 8 mm arm is a desk model and the 16 mm arm does not reliably hold a probe either; TPU seats, shorter links, a folded pose or a 20 mm ball would help.
+
 ## Known limits
 
 - Not printed and not tested with a real probe.
 - Not every part prints without support (see the overhang table in the Printing section).
 - Ballast: the 0.4 kg named in the macro was worked out for one boom (100 g at 267 mm). For the stretched two-boom arm (probe at y = -492 mm) a rough estimate is 1.5 to 2 kg, not verified. Clamp the base to the table, or fill the pocket with steel shot in epoxy or steel discs. The folded start pose needs much less.
 - At the rod stubs of the booms the wire path comes into the material at 16 of 3245 sample points (8 per rod). A flexible wire follows the bend, but a stiff one may rub there.
-- The miniature (`BALL_D = 8`) was not rechecked after the second arm was added. On small models the hollow end pieces switch themselves off, because the wire channel becomes too wide.
+- The 16 mm and 8 mm presets are built and checked in FreeCAD only (see [Smaller arms](#smaller-arms-16-mm-and-8-mm-presets)); neither holds a probe reliably. On small models the hollow end pieces switch themselves off when the wire channel becomes too wide (8 mm).
 - The collision test uses FreeCAD boolean operations and is slow in some blocked poses. The three parts of one boom (two end pieces and the rod) are never tested against each other: they only turn about their common axis, and the boolean operation between them froze FreeCAD at some twist angles.
 
 ## Files
