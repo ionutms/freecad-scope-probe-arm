@@ -232,6 +232,8 @@ DC_FIL     = 10.0         # DC / DC2 lightened: radius of the concave fillet in 
 DC_D       = 49           # ball-centre distance across the double-cup connectors DC and DC2 (two cups back to back, 40 mm between the rims; DC_LIGHT hollows the outside round the middle)
 # MAST_TOP (height of the stand cup above the table) is no longer a parameter: it follows from the base (BASE_H + ZG, the rim of the cup is flush with the deck)
 TE_WALL    = 56           # tensioner (both ends): screw axis origin -> outer face of the end wall that carries the tension screw (the end wall of the tip end and of the stand end)
+STAND_EXTRA = 20.0        # tensioner: the trough, the end wall and the tension screw are this much longer (FINISHED mm), so the slider travels 20 mm more: room for the wire end that was pulled
+                          # out of the trough to crimp the ferrule on it (6.8 mm of travel at 16 mm without it, 26.8 mm with it). The slider and the ferrule pocket do not change
 TD         = 12           # STRAIGHT tip end: the tail (trough, slider, screw, wall, knob = the dimensions of the stand end) starts this far below the cup centre line of the tail frame
 THREAD_D, THREAD_P, THREAD_DEPTH = 10.0, 2.5, 0.75   # printed tension screw: outer diameter, pitch, depth (45 deg flanks): the thread profile of jumper_wire_pen_assembly
 THREAD_CL, THREAD_CH = 0.2, 0.5                       # fit clearance (socket bigger, each side) and lead-in chamfer, as in jumper_wire_pen_assembly
@@ -315,6 +317,7 @@ MU_W = 0.25    # wire sliding friction in the bare printed bend (assumed)
 MU_CH = MU_W        # friction of the wire on the two printed drums of the base (assumed like the other bare bends; about 0.10 with a PTFE sleeve or a lubricated wire)
 BASE_EFF = math.exp(-MU_CH * math.pi)   # tension left at the cup after the two 90 deg turns on the drums of the base (capstan: exp(-mu * pi / 2) each): 0.456 at mu = 0.25, 0.730 at 0.10
 KS = BALL_D / (2.0 * RB)          # scale factor of the finished model (1 = full size)
+TE_WALL = TE_WALL + STAND_EXTRA / ((STAND_D if STAND_D > 0 else BALL_D) / (2.0 * RB))   # STAND_EXTRA in the design-size mm of the stand (the tip end, when there is one, gets it too)
 
 # ============================== HELPERS ==============================
 T30 = math.tan(math.radians(30))
@@ -861,7 +864,7 @@ def te_windows(zb, ze, zfl, tail=True):
     """open windows of the end piece (tool solid). Tail: N hexagonal windows (vertical sides, 45 deg roof and sill) one above the other through both side walls (axis y) and through the back wall (axis x),
     between 3 mm above the floor of the trough (zfl) and 3 mm below its eaves (ze); the corner columns and the struts between the windows carry the load. Cup block: windows through its outer wall into the
     cavity (radial, flat sill at the cavity floor, 45 deg roof), at the angles TE_WIN_ANG; the ears and the column behind them stay."""
-    za = zfl + 3.0; zb2 = ze - 3.0; a = TE_WIN_A; n = 2; hh = ((zb2 - za) - (n - 1) * TE_WIN_S) / n          # height of one hexagon
+    za = zfl + 3.0; zb2 = ze - 3.0; a = TE_WIN_A; n = max(2, int(round(((zb2 - za) + TE_WIN_S) / (11.35 + TE_WIN_S)))); hh = ((zb2 - za) - (n - 1) * TE_WIN_S) / n   # height of one hexagon (about 11.4: a longer trough gets more windows)
     hv = hh - 2.0 * a; tools = []
     def hexpts(u0, zc):
         return [(u0 - a, zc - hv / 2.0), (u0 - a, zc + hv / 2.0), (u0, zc + hv / 2.0 + a), (u0 + a, zc + hv / 2.0), (u0 + a, zc - hv / 2.0), (u0, zc - hv / 2.0 - a), (u0 - a, zc - hv / 2.0)]
