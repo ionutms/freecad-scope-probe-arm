@@ -26,7 +26,7 @@ base cup -> M0 -> DC -> M1 -> BOOM 1 -> M2 -> DC2 -> M3 -> BOOM 2 -> M4 -> DC3 -
 | # | Part | Printed or bought | How many | Each | What it does |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Stand base | printed | 1 | 25.6 g | Flat square deck, 80 mm wide and 12.3 mm high, open underneath: the pocket (about 40 cm3) takes the ballast. It holds the stand cup (the first ball seat) and guides the wire round two fixed rounded drums between lugs, with no bearings. |
-| 2 | Stand end | printed | 1 | 7.4 g | The tensioner at the base, 76.8 mm tall. It stands on the deck, with two ears in two slots, and carries the slider and the screw. The slider starts at the top, on the screw, with 20 mm of free trough below it for pulling the wire end out and crimping the ferrule (`STAND_EXTRA`); the screw pulls it 13.6 mm (`TRAVEL_MULT`). |
+| 2 | Stand end | printed | 1 | 7.9 g | The tensioner at the base, 76.8 mm tall. It stands on the deck, with two ears in two slots, and carries the slider and the screw. The slider starts at the top, on the screw, with 20 mm of free trough below it for pulling the wire end out and crimping the ferrule (`STAND_EXTRA`); the screw pulls it 13.6 mm (`TRAVEL_MULT`). |
 | 3 | Slider | printed | 1 | 2.1 g | Holds the crimp ferrule at the end of the wire and runs in the stand end. 24.8 mm long, with square slots (turned 45 degrees, like the windows of the stand end) through all four sides to save material (`SLIDER_EXTRA`, `SLIDER_POCKETS`). |
 | 4 | Tension screw | printed | 1 | 1.6 g | Printed thread (5.7 mm, 30.4 mm long with the knob) with a knob. Turning it pulls the slider and tensions the wire (151 N); 6.9 mm of thread is on the slider at the start. |
 | 5 | M link | printed | 6 | 5.2 g | Ball - rod - ball, 36 mm between the ball centres by default (23 .. 73 mm), with stop rings that limit the tilt. 2 mm wall. |
@@ -39,7 +39,7 @@ base cup -> M0 -> DC -> M1 -> BOOM 1 -> M2 -> DC2 -> M3 -> BOOM 2 -> M4 -> DC3 -
 | 12 | Crimp ferrule | bought | 2 | | 3.3 x 3.1 mm: one at the slider, one in the probe holder. |
 | 13 | Ballast | bought | | | For the pocket under the base (see [Known limits](#known-limits)). |
 
-Total printed weight with the default settings: **110.4 g** (407.9 g at full size) (PETG, 100 % fill). The numbers 1 to 10 are the same in the pictures of the [Printing](#printing) section.
+Total printed weight with the default settings: **111.0 g** (411.0 g at full size) (PETG, 100 % fill). The numbers 1 to 10 are the same in the pictures of the [Printing](#printing) section.
 
 ![Top view of the stretched arm](images/stretched_top.png)
 
@@ -103,6 +103,7 @@ All settings are plain variables at the top of the macro.
 | `STAND_EXTRA` | 20 | Free trough below the slider at the start (mm): room to pull the wire end out and crimp the ferrule. The wire is that much longer. |
 | `SLIDER_EXTRA` | 10 | The slider (its thread) and the tension screw are this many mm longer: 6.9 mm of thread on the slider at the start instead of 3.7. |
 | `TRAVEL_MULT` | 2 | Travel of the slider, times the original (6.8 mm at 16 mm): 13.6 mm. The stand end grows by all three (76.8 mm tall). |
+| `TE_CONE_ROOF` | True | The end of the trough next to the cup is a 45-degree cone (a funnel to the wire hole) instead of a vault with a flat top: nothing to bridge. |
 | `SLIDER_POCKETS` | True | Square slots (turned 45 degrees: no overhang) through all four sides of the slider and its threaded bore; the slots of two opposite sides sit between those of the other two. |
 | `STAND_D` | 0 | Build the stand (base, stand end, slider, tension screw) as for balls of this diameter, so that it stays printable on a small arm; the cup of the base is still cut for the arm's ball. 0 = `BALL_D`. |
 | `PROBE_FINISHED` | True | The probe clamp keeps its real size (13 mm probe) at any `BALL_D`. |
@@ -129,7 +130,7 @@ The macro is shaped for printing (45-degree cones and fillets, teardrop holes, h
 | # | Part | Stands on | Overhang (mm2) |
 | --- | --- | --- | --- |
 | 1 | Stand base | the deck (upside down) | 39 (20 flat) |
-| 2 | Stand end | its end wall, cup up | 213 (all flat) |
+| 2 | Stand end | its end wall, cup up | 45-degree roofs only: the trough now ends in a 45-degree cone next to the cup (`TE_CONE_ROOF`; the old flat 213 mm2 are gone) |
 | 3 | Slider | its front face | 2 |
 | 4 | Tension screw | its knob, thread up | 0 |
 | 5 | M link | one ball | 308 (the lower ball, a sphere) |
@@ -208,7 +209,7 @@ The macro builds the **16 mm version** by default (`PRESET = 16`). `PRESET = 0` 
 | Wire | 2.09 mm, 151 N | 2.5 mm, 400 N |
 | M links | 36 mm between the ball centres, 2 mm wall | 55 mm, 2 mm wall |
 | Probe clamp | full size, 13 mm probe | 13 mm probe |
-| Printed | 110.4 g | 407.9 g |
+| Printed | 111.0 g | 411.0 g |
 | Worst holding margin | J2a 0.29 (37.9 g at the tip) | J2a 0.34 (100 g at the tip) |
 
 The 16 mm version is the full-size design scaled to 0.615, with walls of at least 2 mm where the scaled design got thin: the M link (8.3 mm outside, 4.3 mm hole), the lip at the mouth of the rod socket in the end piece (rod flange 11.1 mm), the end piece cavity (2.15 mm) and the rod stub. The probe clamp and its screw keep their full size (`PROBE_FINISHED`). In FreeCAD 1.1 every part is a valid single solid and the neutral and start poses have no overlaps. **Not** checked: the wire path at full tilt, the threads and fits at this size, a real print.

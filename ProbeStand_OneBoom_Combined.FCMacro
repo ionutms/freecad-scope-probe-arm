@@ -573,6 +573,8 @@ WIN_MIN    = 150.0                         # windows: smaller openings (mm2) are
 TE_VOID    = True                          # TENSIONER END: the cup block is hollow (a closed cavity between the conical seat and the outer wall, TE_VOID_W thick walls, no overhang steeper than 30 deg from vertical); False = solid block
 TE_VOID_W  = 3.0                           # end: wall of the cup block round the cavity (measured square to the seat cone, and at the outer wall)
 KNOB_DISH  = 8.0                           # tension screw: radius of the 45 deg conical dish in the outer face of the knob (it faces the bed when printed; 0 = solid knob)
+TE_CONE_ROOF = True                         # TENSIONER END: the end of the trough next to the cup is a 45 deg cone (a funnel to the wire hole, like an upside-down cup) instead of the vault with a flat
+                                           # 5.8 mm top: nothing to bridge when the end is printed standing on its end wall. The cone starts lower, so the trough is a few mm shorter at that end
 TE_WIN     = True                          # TENSIONER END: open windows (hexagonal, 45 deg roof and sill, vertical sides: no bridge) through the two side walls and the back wall of the tail and through the wall of the cup block (into the cavity); False = closed walls
 TE_WIN_A   = 5.5                           # end: half width of the windows of the tail (the side windows are centred at x = -1, the back windows at y = 0)
 TE_WIN_S   = 4.0                           # end: strut between two windows of the tail (measured across the 45 deg ends)
@@ -914,8 +916,13 @@ def make_te_tip(plug=0.0):
         te = te.fuse(pg)
     ze = zr - 0.3 - TIP_CH; zt = -26.0; w = 10.0 - (zt - ze)                                                                              # vault: 45 deg flanks from the eaves (y = +-10, z = ze) up to the flat top (z = zt, y = +-w)
     zf = -(TD + TE_WALL - 4)                                                                                                               # floor of the trough
-    prof = [V(-9, -10, zf), V(-9, 10, zf), V(-9, 10, ze), V(-9, w, zt), V(-9, -w, zt), V(-9, -10, ze), V(-9, -10, zf)]
-    te = te.cut(Part.Face(Part.makePolygon(prof)).extrude(V(29, 0, 0)))                                                                    # trough for the slider (open on the +x side)
+    if TE_CONE_ROOF:                                                                                                                      # trough with a 45 deg cone roof round the wire axis: from the wire hole at zt down to the corners of the trough
+        rt = HOLE_R + 0.5; rc = math.hypot(10.0, 10.0) + 0.5; ze = zt - (rc - rt)
+        te = te.cut(box(-9, 20, -10, 10, zf, ze + 0.01))
+        te = te.cut(Part.makeCone(rc, rt, rc - rt, V(0, 0, ze), V(0, 0, 1)).common(box(-9, 20, -10, 10, ze, zt + 0.01)))
+    else:
+        prof = [V(-9, -10, zf), V(-9, 10, zf), V(-9, 10, ze), V(-9, w, zt), V(-9, -w, zt), V(-9, -10, ze), V(-9, -10, zf)]
+        te = te.cut(Part.Face(Part.makePolygon(prof)).extrude(V(29, 0, 0)))                                                                # trough for the slider (open on the +x side)
     te = te.cut(cyl(HOLE_R, (zb + HOLE_UP) - (zt - 1.0), (0, 0, zb + HOLE_UP), (0, 0, -1)))                                               # wire path: cup apex straight down into the trough
     if plug > 0: te = te.cut(cyl(PLUG_BORE, (-ZG + plug) - zb + 1.0, (0, 0, zb)))                                                          # bore of the column for the wire
     te = te.cut(cyl(THREAD_D / 2 + 0.6, 8, (0, 0, -(TD + TE_WALL - 5)), (0, 0, -1)))                                                       # screw hole through the end wall
