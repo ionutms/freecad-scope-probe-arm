@@ -232,8 +232,9 @@ DC_FIL     = 10.0         # DC / DC2 lightened: radius of the concave fillet in 
 DC_D       = 49           # ball-centre distance across the double-cup connectors DC and DC2 (two cups back to back, 40 mm between the rims; DC_LIGHT hollows the outside round the middle)
 # MAST_TOP (height of the stand cup above the table) is no longer a parameter: it follows from the base (BASE_H + ZG, the rim of the cup is flush with the deck)
 TE_WALL    = 56           # tensioner (both ends): screw axis origin -> outer face of the end wall that carries the tension screw (the end wall of the tip end and of the stand end)
-STAND_EXTRA = 20.0        # tensioner: the trough, the end wall and the tension screw are this much longer (FINISHED mm), so the slider travels 20 mm more: room for the wire end that was pulled
-                          # out of the trough to crimp the ferrule on it (6.8 mm of travel at 16 mm without it, 26.8 mm with it). The slider and the ferrule pocket do not change
+STAND_EXTRA = 20.0        # tensioner: the trough and the end wall are this much longer (FINISHED mm), so the slider can move 20 mm more: room for the wire end that was pulled out of the trough
+                          # to crimp the ferrule on it (6.8 mm of travel at 16 mm without it, 26.8 mm with it). The slider, the ferrule pocket and the tension screw do not change: the screw catches the
+                          # slider only in the last 6.8 mm (lift the slider by hand until the thread catches)
 TD         = 12           # STRAIGHT tip end: the tail (trough, slider, screw, wall, knob = the dimensions of the stand end) starts this far below the cup centre line of the tail frame
 THREAD_D, THREAD_P, THREAD_DEPTH = 10.0, 2.5, 0.75   # printed tension screw: outer diameter, pitch, depth (45 deg flanks): the thread profile of jumper_wire_pen_assembly
 THREAD_CL, THREAD_CH = 0.2, 0.5                       # fit clearance (socket bigger, each side) and lead-in chamfer, as in jumper_wire_pen_assembly
@@ -350,6 +351,8 @@ POCK_R = FER_R + 0.45                                        # pocket for the fe
 SL_WH_R = WIRE_D / 2 + 0.25                                  # wire hole / slot half width of the slotted tip slider: tighter than WH_R, so that the ferrule keeps about the same bearing area on the front wall although the slot cuts into the shoulder
 TIP_CH  = 3.0                                                # 45 deg chamfer of the front edges of the long sides of the tip slider (the rest of its shape: see slider_block): the trough of the tip end has a 45 deg vault on top (self-supporting roof, no 20 mm bridge) and the chamfers keep the slider clear of it
 SCR_END = 35.0                                               # free end of the tension screw (both ends, x of the tail frame, the slider as drawn): the socket of the slider ends at x = 23.5, and the slider travels 11 mm towards the wall,
+SCR_END += TE_WALL - 56.0                                    # STAND_EXTRA: the tension screw keeps its length (it moves out with the end wall). With the slider at its stop next to the cup the screw does not
+                                                             # reach it: lift the slider by hand (the wire is slack) until the thread catches, then the screw pulls it the last 6.8 mm (at 16 mm)
                                                              # so its socket bottom reaches x = 34.5: the screw has to end at or beyond that (0.5 mm spare). Engaged thread: 6 mm at the start of the travel, 17 mm at the end
 SCR_PHASE = 360.0 * (((TE_WALL + 0.7) - 41.0) / THREAD_P % 1.0)   # turn (deg) of the thread groove of the sliders about the screw axis: the shoulder of the screw is 15.7 mm = 6.28 pitches from the socket mouth, so without this turn the helix of the groove is 100.8 deg out of phase with the helix of the screw in the drawn position
 def cyl(r, h, p=(0, 0, 0), d=(0, 0, 1)): return Part.makeCylinder(r, h, V(*p), V(*d))
