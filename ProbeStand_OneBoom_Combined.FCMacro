@@ -232,8 +232,10 @@ DC_FIL     = 10.0         # DC / DC2 lightened: radius of the concave fillet in 
 DC_D       = 49           # ball-centre distance across the double-cup connectors DC and DC2 (two cups back to back, 40 mm between the rims; DC_LIGHT hollows the outside round the middle)
 # MAST_TOP (height of the stand cup above the table) is no longer a parameter: it follows from the base (BASE_H + ZG, the rim of the cup is flush with the deck)
 TE_WALL    = 56           # tensioner (both ends): screw axis origin -> outer face of the end wall that carries the tension screw (the end wall of the tip end and of the stand end)
-STAND_EXTRA = 20.0        # tensioner: the trough and the end wall are this much longer (FINISHED mm). The slider and the screw keep their size; the slider sits that much higher, on the thread of
-                          # the screw as before (6.8 mm of travel at 16 mm), and the trough below it stays free: room to pull the wire end out and crimp the ferrule on it. The wire is that much longer
+STAND_EXTRA = 20.0        # tensioner: free trough below the slider at the start (FINISHED mm): room to pull the wire end out and crimp the ferrule on it (the wire is that much longer)
+SLIDER_EXTRA = 10.0       # tensioner: the slider (its thread) and the tension screw are this much longer (FINISHED mm): more thread on the slider at the start (6.9 mm instead of 3.7 at 16 mm)
+SLIDER_POCKETS = True     # tensioner slider: a pocket in each side face (the faces along the trough walls), 1 mm of wall left over the thread, pointed (45 deg) at the knob end: less material
+TRAVEL_MULT = 2.0         # tensioner: travel of the slider, times the original 11 design-size mm (6.8 mm at 16 mm; 2 = 13.6 mm). The trough and the end wall grow by all three
 TD         = 12           # STRAIGHT tip end: the tail (trough, slider, screw, wall, knob = the dimensions of the stand end) starts this far below the cup centre line of the tail frame
 THREAD_D, THREAD_P, THREAD_DEPTH = 10.0, 2.5, 0.75   # printed tension screw: outer diameter, pitch, depth (45 deg flanks): the thread profile of jumper_wire_pen_assembly
 THREAD_CL, THREAD_CH = 0.2, 0.5                       # fit clearance (socket bigger, each side) and lead-in chamfer, as in jumper_wire_pen_assembly
@@ -317,8 +319,11 @@ MU_W = 0.25    # wire sliding friction in the bare printed bend (assumed)
 MU_CH = MU_W        # friction of the wire on the two printed drums of the base (assumed like the other bare bends; about 0.10 with a PTFE sleeve or a lubricated wire)
 BASE_EFF = math.exp(-MU_CH * math.pi)   # tension left at the cup after the two 90 deg turns on the drums of the base (capstan: exp(-mu * pi / 2) each): 0.456 at mu = 0.25, 0.730 at 0.10
 KS = BALL_D / (2.0 * RB)          # scale factor of the finished model (1 = full size)
-TE_WALL = TE_WALL + STAND_EXTRA / ((STAND_D if STAND_D > 0 else BALL_D) / (2.0 * RB))   # STAND_EXTRA in the design-size mm of the stand (the tip end, when there is one, gets it too)
-SLX = TE_WALL - 56.0              # STAND_EXTRA in design-size mm: the slider (same length) sits this much higher, on the thread of the screw, and the wire is that much longer
+_sc_st = (STAND_D if STAND_D > 0 else BALL_D) / (2.0 * RB)                              # scale of the stand (finished mm -> its design-size mm)
+SLX = STAND_EXTRA / _sc_st        # design-size mm: the slider sits this much higher (free trough below it), the wire is that much longer
+SLE = SLIDER_EXTRA / _sc_st       # design-size mm: the slider and the screw are this much longer
+TRX = 11.0 * (TRAVEL_MULT - 1.0)  # design-size mm: extra travel
+TE_WALL = TE_WALL + SLX + SLE + TRX                                                     # the trough and the end wall (the tip end, when there is one, gets it too)
 
 # ============================== HELPERS ==============================
 T30 = math.tan(math.radians(30))
@@ -351,9 +356,9 @@ POCK_R = FER_R + 0.45                                        # pocket for the fe
 SL_WH_R = WIRE_D / 2 + 0.25                                  # wire hole / slot half width of the slotted tip slider: tighter than WH_R, so that the ferrule keeps about the same bearing area on the front wall although the slot cuts into the shoulder
 TIP_CH  = 3.0                                                # 45 deg chamfer of the front edges of the long sides of the tip slider (the rest of its shape: see slider_block): the trough of the tip end has a 45 deg vault on top (self-supporting roof, no 20 mm bridge) and the chamfers keep the slider clear of it
 SCR_END = 35.0                                               # free end of the tension screw (both ends, x of the tail frame, the slider as drawn): the socket of the slider ends at x = 23.5, and the slider travels 11 mm towards the wall,
-SCR_END += SLX                                               # STAND_EXTRA: the tension screw keeps its length (it moves out with the end wall, the thread of the slider with it)
+SCR_END += SLX + TRX                                         # the screw moves out with the end wall and is SLE longer: free end at 35 + SLX + TRX (thread on the slider at the start: 6 + SLE - TRX)
                                                              # so its socket bottom reaches x = 34.5: the screw has to end at or beyond that (0.5 mm spare). Engaged thread: 6 mm at the start of the travel, 17 mm at the end
-SCR_PHASE = 360.0 * (((TE_WALL + 0.7) - (41.0 + SLX)) / THREAD_P % 1.0)   # turn (deg) of the thread groove of the sliders about the screw axis: the shoulder of the screw is 15.7 mm = 6.28 pitches from the socket mouth, so without this turn the helix of the groove is 100.8 deg out of phase with the helix of the screw in the drawn position
+SCR_PHASE = 360.0 * (((TE_WALL + 0.7) - (41.0 + SLE + SLX)) / THREAD_P % 1.0)   # turn (deg) of the thread groove of the sliders about the screw axis: the shoulder of the screw is 15.7 mm = 6.28 pitches from the socket mouth, so without this turn the helix of the groove is 100.8 deg out of phase with the helix of the screw in the drawn position
 def cyl(r, h, p=(0, 0, 0), d=(0, 0, 1)): return Part.makeCylinder(r, h, V(*p), V(*d))
 def box(x0, x1, y0, y1, z0, z1): return Part.makeBox(x1 - x0, y1 - y0, z1 - z0, V(x0, y0, z0))
 def hexp(af, h, p, d=(0, 0, 1)):
@@ -845,13 +850,14 @@ def slider_block(ch):
     """block 24 x 18 x 16 of a slider (front face x = 17, rear face x = 41). ch = 0: plain block (stand slider).
     ch > 0 (tip slider, printed standing on its front face without supports): the four long edges rounded r 4, the front edges chamfered at 45 deg (ch on the two long sides = clearance of the vault of the tip end,
     1 mm on the two short sides), the rear edges chamfered 1 mm"""
-    sl = box(17, 41, -9, 9, -8, 8)
+    x1 = 41 + SLE                                                                      # SLIDER_EXTRA: longer at the rear (the thread end)
+    sl = box(17, x1, -9, 9, -8, 8)
     if ch <= 0: return sl
-    sl = sl.makeFillet(4.0, [e for e in sl.Edges if abs(e.BoundBox.XLength - 24.0) < 1e-6])
+    sl = sl.makeFillet(4.0, [e for e in sl.Edges if abs(e.BoundBox.XLength - (x1 - 17)) < 1e-6])
     r1 = Part.makePolygon([V(17, -(9 - ch), -7), V(17, 9 - ch, -7), V(17, 9 - ch, 7), V(17, -(9 - ch), 7), V(17, -(9 - ch), -7)])
     r2 = Part.makePolygon([V(17 + ch, -9, -(7 + ch)), V(17 + ch, 9, -(7 + ch)), V(17 + ch, 9, 7 + ch), V(17 + ch, -9, 7 + ch), V(17 + ch, -9, -(7 + ch))])
-    sl = sl.common(Part.makeLoft([r1, r2], True, True).fuse(box(17 + ch, 42, -9.5, 9.5, -8.5, 8.5)))
-    return sl.makeChamfer(1.0, [e for e in sl.Edges if abs(e.BoundBox.XMin - 41) < 1e-3 and abs(e.BoundBox.XMax - 41) < 1e-3])
+    sl = sl.common(Part.makeLoft([r1, r2], True, True).fuse(box(17 + ch, x1 + 1, -9.5, 9.5, -8.5, 8.5)))
+    return sl.makeChamfer(1.0, [e for e in sl.Edges if abs(e.BoundBox.XMin - x1) < 1e-3 and abs(e.BoundBox.XMax - x1) < 1e-3])
 def rr_outline(x0, x1, y0, y1, rb, rf, z=0.0):
     """closed wire of a rectangle x0..x1, y0..y1 at height z, the two corners at x0 rounded with rb, the two at x1 with rf"""
     c = lambda a, b: V(a, b, z)
@@ -866,7 +872,7 @@ def te_windows(zb, ze, zfl, tail=True):
     """open windows of the end piece (tool solid). Tail: N hexagonal windows (vertical sides, 45 deg roof and sill) one above the other through both side walls (axis y) and through the back wall (axis x),
     between 3 mm above the floor of the trough (zfl) and 3 mm below its eaves (ze); the corner columns and the struts between the windows carry the load. Cup block: windows through its outer wall into the
     cavity (radial, flat sill at the cavity floor, 45 deg roof), at the angles TE_WIN_ANG; the ears and the column behind them stay."""
-    za = zfl + 3.0; zb2 = ze - 3.0; a = TE_WIN_A; n = max(2, int(round(((zb2 - za) + TE_WIN_S) / (11.35 + TE_WIN_S)))); hh = ((zb2 - za) - (n - 1) * TE_WIN_S) / n   # height of one hexagon (about 11.4: a longer trough gets more windows)
+    za = zfl + 3.0; zb2 = ze - 3.0; a = TE_WIN_A; n = max(2, int(((zb2 - za) + TE_WIN_S) / (2.0 * TE_WIN_A + 1.0 + TE_WIN_S))); hh = ((zb2 - za) - (n - 1) * TE_WIN_S) / n   # height of one hexagon (at least 2a + 1: a longer trough gets more windows)
     hv = hh - 2.0 * a; tools = []
     def hexpts(u0, zc):
         return [(u0 - a, zc - hv / 2.0), (u0 - a, zc + hv / 2.0), (u0, zc + hv / 2.0 + a), (u0 + a, zc + hv / 2.0), (u0 + a, zc - hv / 2.0), (u0, zc - hv / 2.0 - a), (u0 - a, zc - hv / 2.0)]
@@ -989,10 +995,17 @@ def make_slider(side_slot=False, plain=False, ch=0.0):
         sl = sl.cut(Part.Face(Part.makePolygon(_f)).extrude(V(0, 0, _z1 - _z0)))
         _v = [V(16.5, -wh, 5.5 * sg), V(16.5, wh, 5.5 * sg), V(16.5, wh + 2.8, 8.3 * sg), V(16.5, -wh - 2.8, 8.3 * sg), V(16.5, -wh, 5.5 * sg)]
         sl = sl.cut(Part.Face(Part.makePolygon(_v)).extrude(V(2.0, 0, 0)))
-    if plain: return sl.cut(cyl(THREAD_D / 2.0 - THREAD_DEPTH + THREAD_CL, 17.5, (23.5, 0, 0), (1, 0, 0)))
-    tool = make_socket_tool(THREAD_D / 2.0, THREAD_P, THREAD_DEPTH, 17.0, THREAD_CL, 17.0 + SOCKET_EXTRA, THREAD_CH).copy()
+    if SLIDER_POCKETS:                                                                 # side pockets: from x = 25 (past the ferrule) to 2.5 before the rear face, |z| <= 4.5, as deep as leaves 1 mm (finished) over the thread
+        x0p, x1p, hz = 25.0, 41 + SLE - 2.5, 4.5; dep = 9.0 - (THREAD_D / 2.0 + THREAD_CL) - 1.0 / KT
+        if dep > 0.5 and x1p - x0p > 2 * hz:
+            for sy in (1, -1):
+                y0 = sy * (9.0 - dep); y1 = sy * 9.5
+                pf = Part.Face(Part.makePolygon([V(x0p, 0, -hz), V(x1p - hz, 0, -hz), V(x1p, 0, 0), V(x1p - hz, 0, hz), V(x0p, 0, hz), V(x0p, 0, -hz)]))
+                pk = pf.extrude(V(0, y1 - y0, 0)); pk.translate(V(0, y0, 0)); sl = sl.cut(pk)
+    if plain: return sl.cut(cyl(THREAD_D / 2.0 - THREAD_DEPTH + THREAD_CL, 17.5 + SLE, (23.5, 0, 0), (1, 0, 0)))
+    tool = make_socket_tool(THREAD_D / 2.0, THREAD_P, THREAD_DEPTH, 17.0 + SLE, THREAD_CL, 17.0 + SLE + SOCKET_EXTRA, THREAD_CH).copy()
     tool.rotate(V(0, 0, 0), V(0, 0, 1), SCR_PHASE)                                    # the groove meets the thread of the screw (phase of the drawn position)
-    tool.rotate(V(0, 0, 0), V(0, 1, 0), -90.0); tool.translate(V(41, 0, 0))           # +Z -> -X, mouth at x = 41, bottom at x = 23.5
+    tool.rotate(V(0, 0, 0), V(0, 1, 0), -90.0); tool.translate(V(41 + SLE, 0, 0))     # +Z -> -X, mouth at x = 41 + SLE, bottom at x = 23.5
     return clean(sl.cut(tool))
 @_cached
 def make_screw():

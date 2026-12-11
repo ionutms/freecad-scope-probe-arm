@@ -26,9 +26,9 @@ base cup -> M0 -> DC -> M1 -> BOOM 1 -> M2 -> DC2 -> M3 -> BOOM 2 -> M4 -> DC3 -
 | # | Part | Printed or bought | How many | Each | What it does |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Stand base | printed | 1 | 25.6 g | Flat square deck, 80 mm wide and 12.3 mm high, open underneath: the pocket (about 40 cm3) takes the ballast. It holds the stand cup (the first ball seat) and guides the wire round two fixed rounded drums between lugs, with no bearings. |
-| 2 | Stand end | printed | 1 | 6.4 g | The tensioner at the base, 60 mm tall. It stands on the deck, with two ears in two slots, and carries the slider and the screw. Its trough is 20 mm longer than the slider needs (`STAND_EXTRA`): the slider sits at the top, on the screw, and the trough below it stays free, so the wire end can be pulled out there and the ferrule crimped on it. |
-| 3 | Slider | printed | 1 | 1.4 g | Holds the crimp ferrule at the end of the wire and runs in the stand end. |
-| 4 | Tension screw | printed | 1 | 1.3 g | Printed thread (5.7 mm) with a knob. Turning it pulls the slider and tensions the wire (151 N). |
+| 2 | Stand end | printed | 1 | 7.4 g | The tensioner at the base, 76.8 mm tall. It stands on the deck, with two ears in two slots, and carries the slider and the screw. The slider starts at the top, on the screw, with 20 mm of free trough below it for pulling the wire end out and crimping the ferrule (`STAND_EXTRA`); the screw pulls it 13.6 mm (`TRAVEL_MULT`). |
+| 3 | Slider | printed | 1 | 2.0 g | Holds the crimp ferrule at the end of the wire and runs in the stand end. 24.8 mm long, with a pocket in each side face to save material (`SLIDER_EXTRA`, `SLIDER_POCKETS`). |
+| 4 | Tension screw | printed | 1 | 1.6 g | Printed thread (5.7 mm, 30.4 mm long with the knob) with a knob. Turning it pulls the slider and tensions the wire (151 N); 6.9 mm of thread is on the slider at the start. |
 | 5 | M link | printed | 6 | 5.2 g | Ball - rod - ball, 36 mm between the ball centres by default (23 .. 73 mm), with stop rings that limit the tilt. 2 mm wall. |
 | 6 | DC connector | printed | 3 | 2.5 g | Two cups back to back, 30 mm between the ball centres. |
 | 7 | Boom end piece | printed | 4 | 5.1 g | The elbow of a boom: a cup block and a bend for the wire, hollow, with open windows. |
@@ -39,7 +39,7 @@ base cup -> M0 -> DC -> M1 -> BOOM 1 -> M2 -> DC2 -> M3 -> BOOM 2 -> M4 -> DC3 -
 | 12 | Crimp ferrule | bought | 2 | | 3.3 x 3.1 mm: one at the slider, one in the probe holder. |
 | 13 | Ballast | bought | | | For the pocket under the base (see [Known limits](#known-limits)). |
 
-Total printed weight with the default settings: **108.4 g** (401.8 g at full size) (PETG, 100 % fill). The numbers 1 to 10 are the same in the pictures of the [Printing](#printing) section.
+Total printed weight with the default settings: **110.4 g** (407.3 g at full size) (PETG, 100 % fill). The numbers 1 to 10 are the same in the pictures of the [Printing](#printing) section.
 
 ![Top view of the stretched arm](images/stretched_top.png)
 
@@ -100,7 +100,10 @@ All settings are plain variables at the top of the macro.
 | --- | --- | --- |
 | `PRESET` | 16 | 16 = the 16 mm version; 0 = the full-size design (26 mm balls). See [Size](#size-16-mm-and-full-size). |
 | `BALL_D` | 26 (16 with `PRESET = 16`) | Ball diameter of the finished model; everything scales with it, except the wire hole (`WIRE_HOLE`) and the probe clamp (`PROBE_FINISHED`). |
-| `STAND_EXTRA` | 20 | The stand end (trough and end wall) is this many mm longer. The slider and the tension screw keep their size; the slider sits that much higher, on the screw (6.8 mm of travel at 16 mm), and the trough below it is free for crimping the ferrule. The wire is that much longer. |
+| `STAND_EXTRA` | 20 | Free trough below the slider at the start (mm): room to pull the wire end out and crimp the ferrule. The wire is that much longer. |
+| `SLIDER_EXTRA` | 10 | The slider (its thread) and the tension screw are this many mm longer: 6.9 mm of thread on the slider at the start instead of 3.7. |
+| `TRAVEL_MULT` | 2 | Travel of the slider, times the original (6.8 mm at 16 mm): 13.6 mm. The stand end grows by all three (76.8 mm tall). |
+| `SLIDER_POCKETS` | True | A pocket in each side face of the slider, 1 mm of wall left over the thread. |
 | `STAND_D` | 0 | Build the stand (base, stand end, slider, tension screw) as for balls of this diameter, so that it stays printable on a small arm; the cup of the base is still cut for the arm's ball. 0 = `BALL_D`. |
 | `PROBE_FINISHED` | True | The probe clamp keeps its real size (13 mm probe) at any `BALL_D`. |
 | `NBOOM` | 2 | Number of booms (1 .. 3). |
@@ -151,9 +154,9 @@ The `models/` folder has a STEP file for each printed part, made at the default 
 | File | Part | How many to print | Size when printed (mm) |
 | --- | --- | --- | --- |
 | `models/stand_base.step` | 1 Stand base | 1 | 81.2 x 86.7 x 12.4 |
-| `models/stand_end.step` | 2 Stand end | 1 | 20.8 x 22.3 x 60 |
-| `models/slider.step` | 3 Slider | 1 | 12.3 x 11.1 x 16.3 |
-| `models/tension_screw.step` | 4 Tension screw | 1 | 13.3 x 13.3 x 20.4 |
+| `models/stand_end.step` | 2 Stand end | 1 | 20.8 x 22.3 x 76.8 |
+| `models/slider.step` | 3 Slider | 1 | 12.3 x 11.1 x 26.3 |
+| `models/tension_screw.step` | 4 Tension screw | 1 | 13.3 x 13.3 x 30.4 |
 | `models/m_link.step` | 5 M link | 6 | 18.2 x 18.2 x 49.4 |
 | `models/dc_connector.step` | 6 DC connector | 3 | 19.2 x 19.2 x 24.6 |
 | `models/end_piece.step` | 7 Boom end piece | 4 | 19.4 x 19.2 x 30.9 |
@@ -205,7 +208,7 @@ The macro builds the **16 mm version** by default (`PRESET = 16`). `PRESET = 0` 
 | Wire | 2.09 mm, 151 N | 2.5 mm, 400 N |
 | M links | 36 mm between the ball centres, 2 mm wall | 55 mm, 2 mm wall |
 | Probe clamp | full size, 13 mm probe | 13 mm probe |
-| Printed | 108.4 g | 401.8 g |
+| Printed | 110.4 g | 407.3 g |
 | Worst holding margin | J2a 0.29 (37.9 g at the tip) | J2a 0.34 (100 g at the tip) |
 
 The 16 mm version is the full-size design scaled to 0.615, with walls of at least 2 mm where the scaled design got thin: the M link (8.3 mm outside, 4.3 mm hole), the lip at the mouth of the rod socket in the end piece (rod flange 11.1 mm), the end piece cavity (2.15 mm) and the rod stub. The probe clamp and its screw keep their full size (`PROBE_FINISHED`). In FreeCAD 1.1 every part is a valid single solid and the neutral and start poses have no overlaps. **Not** checked: the wire path at full tilt, the threads and fits at this size, a real print.
