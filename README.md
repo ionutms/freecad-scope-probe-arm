@@ -26,7 +26,7 @@ base cup -> M0 -> DC -> M1 -> BOOM 1 -> M2 -> DC2 -> M3 -> BOOM 2 -> M4 -> DC3 -
 | # | Part | Printed or bought | How many | Each | What it does |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Stand base | printed | 1 | 25.6 g | Flat square deck, 80 mm wide and 12.3 mm high, open underneath: the pocket (about 40 cm3) takes the ballast. It holds the stand cup (the first ball seat) and guides the wire round two fixed rounded drums between lugs, with no bearings. |
-| 2 | Stand end | printed | 1 | 6.4 g | The tensioner at the base, 60 mm tall. It stands on the deck, with two ears in two slots, and carries the slider and the screw. The slider can move 26.8 mm: room to take up the wire that was pulled out to crimp the ferrule (`STAND_EXTRA`). The screw keeps its length, so it catches the slider only in the last 6.8 mm: lift the slider by hand until the thread catches, then turn the knob. |
+| 2 | Stand end | printed | 1 | 6.4 g | The tensioner at the base, 60 mm tall. It stands on the deck, with two ears in two slots, and carries the slider and the screw. Its trough is 20 mm longer than the slider needs (`STAND_EXTRA`): the slider sits at the top, on the screw, and the trough below it stays free, so the wire end can be pulled out there and the ferrule crimped on it. |
 | 3 | Slider | printed | 1 | 1.4 g | Holds the crimp ferrule at the end of the wire and runs in the stand end. |
 | 4 | Tension screw | printed | 1 | 1.3 g | Printed thread (5.7 mm) with a knob. Turning it pulls the slider and tensions the wire (151 N). |
 | 5 | M link | printed | 6 | 5.2 g | Ball - rod - ball, 36 mm between the ball centres by default (23 .. 73 mm), with stop rings that limit the tilt. 2 mm wall. |
@@ -35,7 +35,7 @@ base cup -> M0 -> DC -> M1 -> BOOM 1 -> M2 -> DC2 -> M3 -> BOOM 2 -> M4 -> DC3 -
 | 8 | Boom rod | printed | 2 | 0.7 g | Joins the two end pieces of a boom; a boom is 21.5 mm from cup centre to cup centre. |
 | 9 | Probe holder | printed | 1 | 12.0 g | The last cup, with a pocket for the wire ferrule and a full-size C-clamp for a 13 mm probe body. |
 | 10 | Clamp screw | printed | 1 | 1.5 g | Printed screw (6 mm) that closes the clamp by hand. |
-| 11 | Wire | bought | about 540 mm | | 2 mm wire or Dyneema string (the macro allows up to 2.09 mm). It runs through every part. |
+| 11 | Wire | bought | about 560 mm | | 2 mm wire or Dyneema string (the macro allows up to 2.09 mm). It runs through every part. |
 | 12 | Crimp ferrule | bought | 2 | | 3.3 x 3.1 mm: one at the slider, one in the probe holder. |
 | 13 | Ballast | bought | | | For the pocket under the base (see [Known limits](#known-limits)). |
 
@@ -100,7 +100,7 @@ All settings are plain variables at the top of the macro.
 | --- | --- | --- |
 | `PRESET` | 16 | 16 = the 16 mm version; 0 = the full-size design (26 mm balls). See [Size](#size-16-mm-and-full-size). |
 | `BALL_D` | 26 (16 with `PRESET = 16`) | Ball diameter of the finished model; everything scales with it, except the wire hole (`WIRE_HOLE`) and the probe clamp (`PROBE_FINISHED`). |
-| `STAND_EXTRA` | 20 | The stand end (trough and end wall) is this many mm longer, so the slider can move that much more (26.8 mm instead of 6.8 mm at 16 mm): the wire end can be pulled out of the trough to crimp the ferrule. The tension screw keeps its length and catches the slider in the last 6.8 mm. |
+| `STAND_EXTRA` | 20 | The stand end (trough and end wall) is this many mm longer. The slider and the tension screw keep their size; the slider sits that much higher, on the screw (6.8 mm of travel at 16 mm), and the trough below it is free for crimping the ferrule. The wire is that much longer. |
 | `STAND_D` | 0 | Build the stand (base, stand end, slider, tension screw) as for balls of this diameter, so that it stays printable on a small arm; the cup of the base is still cut for the arm's ball. 0 = `BALL_D`. |
 | `PROBE_FINISHED` | True | The probe clamp keeps its real size (13 mm probe) at any `BALL_D`. |
 | `NBOOM` | 2 | Number of booms (1 .. 3). |
@@ -176,7 +176,7 @@ ns["export_step"](r"C:\path\to\models")
 
 ## Shopping list
 
-- About 540 mm of 2 mm wire or Dyneema string (at most 2.09 mm). The macro cuts the wire at 541 mm (529 mm of path plus 12 mm for the crimps); the wire can be a little longer for the knob.
+- About 560 mm of 2 mm wire or Dyneema string (at most 2.09 mm). The macro cuts the wire at 561 mm (549 mm of path plus 12 mm for the crimps); the wire can be a little longer for the knob.
 - Two crimp ferrules, about 3.3 mm outside diameter and 3.1 mm long (the pockets are sized for them).
 - Ballast for the pocket under the base: steel shot set in epoxy, steel discs or lead sheet. See [Known limits](#known-limits) for how much.
 - An oscilloscope probe with a 13 mm body (`PROBE_D` in the macro).

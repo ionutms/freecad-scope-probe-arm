@@ -232,9 +232,8 @@ DC_FIL     = 10.0         # DC / DC2 lightened: radius of the concave fillet in 
 DC_D       = 49           # ball-centre distance across the double-cup connectors DC and DC2 (two cups back to back, 40 mm between the rims; DC_LIGHT hollows the outside round the middle)
 # MAST_TOP (height of the stand cup above the table) is no longer a parameter: it follows from the base (BASE_H + ZG, the rim of the cup is flush with the deck)
 TE_WALL    = 56           # tensioner (both ends): screw axis origin -> outer face of the end wall that carries the tension screw (the end wall of the tip end and of the stand end)
-STAND_EXTRA = 20.0        # tensioner: the trough and the end wall are this much longer (FINISHED mm), so the slider can move 20 mm more: room for the wire end that was pulled out of the trough
-                          # to crimp the ferrule on it (6.8 mm of travel at 16 mm without it, 26.8 mm with it). The slider, the ferrule pocket and the tension screw do not change: the screw catches the
-                          # slider only in the last 6.8 mm (lift the slider by hand until the thread catches)
+STAND_EXTRA = 20.0        # tensioner: the trough and the end wall are this much longer (FINISHED mm). The slider and the screw keep their size; the slider sits that much higher, on the thread of
+                          # the screw as before (6.8 mm of travel at 16 mm), and the trough below it stays free: room to pull the wire end out and crimp the ferrule on it. The wire is that much longer
 TD         = 12           # STRAIGHT tip end: the tail (trough, slider, screw, wall, knob = the dimensions of the stand end) starts this far below the cup centre line of the tail frame
 THREAD_D, THREAD_P, THREAD_DEPTH = 10.0, 2.5, 0.75   # printed tension screw: outer diameter, pitch, depth (45 deg flanks): the thread profile of jumper_wire_pen_assembly
 THREAD_CL, THREAD_CH = 0.2, 0.5                       # fit clearance (socket bigger, each side) and lead-in chamfer, as in jumper_wire_pen_assembly
@@ -319,6 +318,7 @@ MU_CH = MU_W        # friction of the wire on the two printed drums of the base 
 BASE_EFF = math.exp(-MU_CH * math.pi)   # tension left at the cup after the two 90 deg turns on the drums of the base (capstan: exp(-mu * pi / 2) each): 0.456 at mu = 0.25, 0.730 at 0.10
 KS = BALL_D / (2.0 * RB)          # scale factor of the finished model (1 = full size)
 TE_WALL = TE_WALL + STAND_EXTRA / ((STAND_D if STAND_D > 0 else BALL_D) / (2.0 * RB))   # STAND_EXTRA in the design-size mm of the stand (the tip end, when there is one, gets it too)
+SLX = TE_WALL - 56.0              # STAND_EXTRA in design-size mm: the slider (same length) sits this much higher, on the thread of the screw, and the wire is that much longer
 
 # ============================== HELPERS ==============================
 T30 = math.tan(math.radians(30))
@@ -351,10 +351,9 @@ POCK_R = FER_R + 0.45                                        # pocket for the fe
 SL_WH_R = WIRE_D / 2 + 0.25                                  # wire hole / slot half width of the slotted tip slider: tighter than WH_R, so that the ferrule keeps about the same bearing area on the front wall although the slot cuts into the shoulder
 TIP_CH  = 3.0                                                # 45 deg chamfer of the front edges of the long sides of the tip slider (the rest of its shape: see slider_block): the trough of the tip end has a 45 deg vault on top (self-supporting roof, no 20 mm bridge) and the chamfers keep the slider clear of it
 SCR_END = 35.0                                               # free end of the tension screw (both ends, x of the tail frame, the slider as drawn): the socket of the slider ends at x = 23.5, and the slider travels 11 mm towards the wall,
-SCR_END += TE_WALL - 56.0                                    # STAND_EXTRA: the tension screw keeps its length (it moves out with the end wall). With the slider at its stop next to the cup the screw does not
-                                                             # reach it: lift the slider by hand (the wire is slack) until the thread catches, then the screw pulls it the last 6.8 mm (at 16 mm)
+SCR_END += SLX                                               # STAND_EXTRA: the tension screw keeps its length (it moves out with the end wall, the thread of the slider with it)
                                                              # so its socket bottom reaches x = 34.5: the screw has to end at or beyond that (0.5 mm spare). Engaged thread: 6 mm at the start of the travel, 17 mm at the end
-SCR_PHASE = 360.0 * (((TE_WALL + 0.7) - 41.0) / THREAD_P % 1.0)   # turn (deg) of the thread groove of the sliders about the screw axis: the shoulder of the screw is 15.7 mm = 6.28 pitches from the socket mouth, so without this turn the helix of the groove is 100.8 deg out of phase with the helix of the screw in the drawn position
+SCR_PHASE = 360.0 * (((TE_WALL + 0.7) - (41.0 + SLX)) / THREAD_P % 1.0)   # turn (deg) of the thread groove of the sliders about the screw axis: the shoulder of the screw is 15.7 mm = 6.28 pitches from the socket mouth, so without this turn the helix of the groove is 100.8 deg out of phase with the helix of the screw in the drawn position
 def cyl(r, h, p=(0, 0, 0), d=(0, 0, 1)): return Part.makeCylinder(r, h, V(*p), V(*d))
 def box(x0, x1, y0, y1, z0, z1): return Part.makeBox(x1 - x0, y1 - y0, z1 - z0, V(x0, y0, z0))
 def hexp(af, h, p, d=(0, 0, 1)):
@@ -451,7 +450,7 @@ def STK_FULL(s): return s < NBOOM or TIP_LINKS == 2                             
 def STACK_PARTS(s): return list(SN(s)) if STK_FULL(s) else [SN(s)[0]]
 NMLINK = 2 + sum(2 if STK_FULL(_s) else 1 for _s in STACKS)                           # number of M links: M0 .. M(NMLINK-1)
 CH = (0, 0, HZ4a); RH = RB
-TE_XF = 20.5                               # where the wire ends in a tensioner (inside the ferrule), measured along the screw axis
+TE_XF = 20.5 + SLX                         # where the wire ends in a tensioner (inside the ferrule), measured along the screw axis
 BASE_PL = App.Placement(V(0, 0, 0), App.Rotation(V(0, 0, 1), 180))       # the base is built with the tensioner on +x and turned half a turn about the mast: the tensioner stands on the side away from the head
 TE_FR = App.Placement(V(XT, 0, TZ0), App.Rotation(V(0, 1, 0), -90).multiply(App.Rotation(V(1, 0, 0), 180)))      # frame of the vertical tensioner inside the base: local x (screw axis) -> up, local z (open side of the trough) -> OUTWARD, away from the mast
 STAND_TPL = BASE_PL.multiply(TE_FR)
@@ -981,11 +980,12 @@ def make_slider(side_slot=False, plain=False, ch=0.0):
     ch: 0 = plain block, > 0 = rounded and chamfered block of the tip slider (see slider_block; it clears the vault of the tip end)"""
     sg = 1 if side_slot > 0 else -1
     wh = SL_WH_R if side_slot else WH_R
-    sl = slider_block(ch).cut(cyl(wh, 2.5, (16.5, 0, 0), (1, 0, 0))).cut(cyl(POCK_R, 5, (18.5, 0, 0), (1, 0, 0)))
+    fp = 18.5
+    sl = slider_block(ch).cut(cyl(wh, 2.5, (16.5, 0, 0), (1, 0, 0))).cut(cyl(POCK_R, 5, (fp, 0, 0), (1, 0, 0)))
     if side_slot:
         _z0, _z1 = (0.0, 8.5) if sg > 0 else (-8.5, 0.0)
-        sl = sl.cut(box(16.5, 18.5, -wh, wh, _z0, _z1))
-        _f = [V(18.5, -POCK_R, _z0), V(23.5, -POCK_R, _z0), V(23.5 + POCK_R, 0, _z0), V(23.5, POCK_R, _z0), V(18.5, POCK_R, _z0), V(18.5, -POCK_R, _z0)]      # ferrule slot with a pointed (45 deg) top: no flat ceiling when printed standing on the front face
+        sl = sl.cut(box(16.5, fp, -wh, wh, _z0, _z1))
+        _f = [V(fp, -POCK_R, _z0), V(fp + 5, -POCK_R, _z0), V(fp + 5 + POCK_R, 0, _z0), V(fp + 5, POCK_R, _z0), V(fp, POCK_R, _z0), V(fp, -POCK_R, _z0)]      # ferrule slot with a pointed (45 deg) top: no flat ceiling when printed standing on the front face
         sl = sl.cut(Part.Face(Part.makePolygon(_f)).extrude(V(0, 0, _z1 - _z0)))
         _v = [V(16.5, -wh, 5.5 * sg), V(16.5, wh, 5.5 * sg), V(16.5, wh + 2.8, 8.3 * sg), V(16.5, -wh - 2.8, 8.3 * sg), V(16.5, -wh, 5.5 * sg)]
         sl = sl.cut(Part.Face(Part.makePolygon(_v)).extrude(V(2.0, 0, 0)))
@@ -1005,12 +1005,16 @@ def make_screw():
 BASE_SHAPE = make_stand_base(); BASE_SHAPE = _stand_cup(BASE_SHAPE); TE_TIP = make_te_tip(); PH_ZBOT, PH_ZCEIL = ph_dims()[4], ph_dims()[5]; TIP_HOLDER = make_probe_holder() if TIP_PROBE else None; CLAMP_SCREW = make_clamp_screw() if TIP_PROBE else None; CLAMP_PRINT = None; PROBE_REF = probe_ref() if TIP_PROBE else None; FER_P = cyl(FER_R, 5, (0, 0, PH_ZCEIL - 5.0)) if TIP_PROBE else None; TE_STAND = TE_TIP if SAME_END else make_te_tip(PLUG_OUT); SCREW = make_screw()
 if TIP_PROBE: XP, YP, ZTIP = tp(HEADPL.multVec(V(PH_OFF * PH_F, 0, HZT + PH_ZBOT - 10.0 * PH_F)))      # load point of the margins: on the probe, 10 mm below the clamp
 TIP_SLIDER = make_slider(TIP_SLOT, ch=TIP_CH)
-FERRULE = cyl(FER_R, 5, (18.5, 0, 0), (1, 0, 0))
+def _shift_x(shp, dx):                                          # move the geometry itself (a placement would be replaced when the part is posed)
+    c = shp.copy(); m = App.Matrix(); m.move(V(dx, 0, 0)); c.transformShape(m, True); c.Placement = App.Placement(); return c
+if SLX: TIP_SLIDER = _shift_x(TIP_SLIDER, SLX)      # STAND_EXTRA: the slider (original length) sits SLX higher, on the thread of the screw; the trough below it is free
+FERRULE = cyl(FER_R, 5, (18.5 + SLX, 0, 0), (1, 0, 0))
 def _upright(shp, ang):                                          # print orientation: thread axis vertical (x -> +z for ang = -90, x -> -z for ang = +90)
     c = shp.copy(); c.rotate(V(0, 0, 0), V(0, 1, 0), ang); return c
 TIP_SLIDER_PRINT = _upright(TIP_SLIDER, -90); SCREW_PRINT = _upright(SCREW, 90)
 # simple stand-ins for the two threaded parts in the collision tests (boolean operations on helical faces are slow and once crashed FreeCAD)
 _SL_HULL_TIP = slider_block(TIP_CH)
+if SLX: _SL_HULL_TIP = _shift_x(_SL_HULL_TIP, SLX)
 _SC_HULL = fuse(cyl(THREAD_D / 2.0, TE_WALL + 0.7 - SCR_END, (SCR_END, 0, 0), (1, 0, 0)), cyl(11, 12, (TE_WALL + 0.2, 0, 0), (1, 0, 0)))
 PROXY = {"Stand_Slider": _SL_HULL_TIP, "Tip_Slider": _SL_HULL_TIP, "Stand_Screw": _SC_HULL, "Tip_Screw": _SC_HULL}
 if TIP_PROBE: PROXY["Tip_Holder"] = make_probe_holder(thread=False)      # the holder without the helical socket of the clamp screw
