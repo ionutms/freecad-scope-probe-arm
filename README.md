@@ -6,7 +6,7 @@ This is the **wire pen repo** (working title: wire pen probe stand). Like [freec
 
 ![The start pose: the second arm folded back over the first, the probe standing up beside the base](images/start_pose.png)
 
-> **Size:** the macro and the STEP files are now the **16 mm version** (16 mm balls, `PRESET = 16`). The pictures show the earlier full-size arm (26 mm balls, `PRESET = 0`); the 16 mm parts have the same shapes, about 0.62 times the size, with a full-size clamp for a 13 mm probe. See [Size](#size-16-mm-and-full-size).
+> **Size:** the macro, the STEP files and the pictures are the **16 mm version** (16 mm balls, `PRESET = 16`), with a full-size clamp for a 13 mm probe. `PRESET = 0` builds the earlier full-size arm (26 mm balls). See [Size](#size-16-mm-and-full-size).
 
 > **Status:** not test-printed yet. In FreeCAD 1.1 on Windows every part is a valid single solid, the neutral pose and the start pose have no overlaps, and the wire path is clear of the material. The holding margins are calculated, not measured, and in the worst case they are **below 1** (see [Holding margins](#holding-margins-read-this-before-printing)).
 
@@ -221,7 +221,7 @@ The holding grip falls roughly with the cube of the ball size, so the 16 mm arm 
 - Not every part prints without support (see the overhang table in the Printing section).
 - Ballast: the 0.4 kg named in the macro was worked out for the full-size arm with one boom (100 g at 267 mm); for the full-size stretched two-boom arm a rough estimate is 1.5 to 2 kg. The 16 mm arm reaches about 315 mm and needs less; it was not worked out. Clamp the base to the table, or fill the pocket with steel shot in epoxy or steel discs. The folded start pose needs much less.
 - At full size, at the rod stubs of the booms the wire path comes into the material at 16 of 3245 sample points (8 per rod); not rechecked at 16 mm. A flexible wire follows the bend, but a stiff one may rub there.
-- The 16 mm version is built and checked in FreeCAD only (see [Size](#size-16-mm-and-full-size)). The pictures show the full-size arm.
+- The 16 mm version is built and checked in FreeCAD only (see [Size](#size-16-mm-and-full-size)).
 - The collision test uses FreeCAD boolean operations and is slow in some blocked poses. The three parts of one boom (two end pieces and the rod) are never tested against each other: they only turn about their common axis, and the boolean operation between them froze FreeCAD at some twist angles.
 
 ## Files
