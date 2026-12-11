@@ -234,7 +234,8 @@ DC_D       = 49           # ball-centre distance across the double-cup connector
 TE_WALL    = 56           # tensioner (both ends): screw axis origin -> outer face of the end wall that carries the tension screw (the end wall of the tip end and of the stand end)
 STAND_EXTRA = 20.0        # tensioner: free trough below the slider at the start (FINISHED mm): room to pull the wire end out and crimp the ferrule on it (the wire is that much longer)
 SLIDER_EXTRA = 10.0       # tensioner: the slider (its thread) and the tension screw are this much longer (FINISHED mm): more thread on the slider at the start (6.9 mm instead of 3.7 at 16 mm)
-SLIDER_POCKETS = True     # tensioner slider: a pocket in each side face (the faces along the trough walls), 1 mm of wall left over the thread, pointed (45 deg) at the knob end: less material
+SLIDER_POCKETS = True     # tensioner slider: square slots (turned 45 deg, like the windows of the stand end: no overhang) right through all four sides and the threaded bore: less material;
+                          # the slots of the +-z faces sit between those of the +-y faces, so the thread keeps material all round at every height
 TRAVEL_MULT = 2.0         # tensioner: travel of the slider, times the original 11 design-size mm (6.8 mm at 16 mm; 2 = 13.6 mm). The trough and the end wall grow by all three
 TD         = 12           # STRAIGHT tip end: the tail (trough, slider, screw, wall, knob = the dimensions of the stand end) starts this far below the cup centre line of the tail frame
 THREAD_D, THREAD_P, THREAD_DEPTH = 10.0, 2.5, 0.75   # printed tension screw: outer diameter, pitch, depth (45 deg flanks): the thread profile of jumper_wire_pen_assembly
@@ -995,13 +996,18 @@ def make_slider(side_slot=False, plain=False, ch=0.0):
         sl = sl.cut(Part.Face(Part.makePolygon(_f)).extrude(V(0, 0, _z1 - _z0)))
         _v = [V(16.5, -wh, 5.5 * sg), V(16.5, wh, 5.5 * sg), V(16.5, wh + 2.8, 8.3 * sg), V(16.5, -wh - 2.8, 8.3 * sg), V(16.5, -wh, 5.5 * sg)]
         sl = sl.cut(Part.Face(Part.makePolygon(_v)).extrude(V(2.0, 0, 0)))
-    if SLIDER_POCKETS:                                                                 # side pockets: from x = 25 (past the ferrule) to 2.5 before the rear face, |z| <= 4.5, as deep as leaves 1 mm (finished) over the thread
-        x0p, x1p, hz = 25.0, 41 + SLE - 2.5, 4.5; dep = 9.0 - (THREAD_D / 2.0 + THREAD_CL) - 1.0 / KT
-        if dep > 0.5 and x1p - x0p > 2 * hz:
-            for sy in (1, -1):
-                y0 = sy * (9.0 - dep); y1 = sy * 9.5
-                pf = Part.Face(Part.makePolygon([V(x0p, 0, -hz), V(x1p - hz, 0, -hz), V(x1p, 0, 0), V(x1p - hz, 0, hz), V(x0p, 0, hz), V(x0p, 0, -hz)]))
-                pk = pf.extrude(V(0, y1 - y0, 0)); pk.translate(V(0, y0, 0)); sl = sl.cut(pk)
+    if SLIDER_POCKETS:                                                                 # square slots (diamonds in the x-z plane) through the slider along y, from x = 25 (past the ferrule) to 2.5 before the rear face
+        x0p, x1p, a, st = 25.0, 41 + SLE - 2.5, 3.5, 3.0; L = x1p - x0p; n = int((L + st) / (2 * a + st))
+        if n > 0:
+            xs = x0p + (L - (n * 2 * a + (n - 1) * st)) / 2.0 + a
+            for k in range(n):
+                xc = xs + k * (2 * a + st)
+                d = Part.Face(Part.makePolygon([V(xc - a, -10, 0), V(xc, -10, -a), V(xc + a, -10, 0), V(xc, -10, a), V(xc - a, -10, 0)])).extrude(V(0, 20, 0))
+                sl = sl.cut(d)                                                         # through the two side faces (+-y)
+                if k < n - 1:                                                          # through the other two faces (+-z), halfway between: the thread keeps a full ring at every height
+                    xz = xc + a + st / 2.0
+                    d = Part.Face(Part.makePolygon([V(xz - a, 0, -10), V(xz, -a, -10), V(xz + a, 0, -10), V(xz, a, -10), V(xz - a, 0, -10)])).extrude(V(0, 0, 20))
+                    sl = sl.cut(d)
     if plain: return sl.cut(cyl(THREAD_D / 2.0 - THREAD_DEPTH + THREAD_CL, 17.5 + SLE, (23.5, 0, 0), (1, 0, 0)))
     tool = make_socket_tool(THREAD_D / 2.0, THREAD_P, THREAD_DEPTH, 17.0 + SLE, THREAD_CL, 17.0 + SLE + SOCKET_EXTRA, THREAD_CH).copy()
     tool.rotate(V(0, 0, 0), V(0, 0, 1), SCR_PHASE)                                    # the groove meets the thread of the screw (phase of the drawn position)
