@@ -133,7 +133,7 @@ The macro is shaped for printing (45-degree cones and fillets, teardrop holes, h
 | --- | --- | --- | --- |
 | 1 | Stand base | the deck (upside down) | 39 (20 flat) |
 | 2 | Stand end | its end wall, cup up | 45-degree roofs only: the trough now ends in a 45-degree cone next to the cup (`TE_CONE_ROOF`; the old flat 213 mm2 are gone) |
-| 3 | Slider | its rear face (thread mouth down, round end up) | not measured for the new slider |
+| 3 | Slider | its rear face (thread mouth down, round end up) | about 13 at 16 mm (8 flat: the roof of the collar pocket, a 4.4 mm bridge) |
 | 4 | Tension screw | its knob, thread up | 0 |
 | 5 | M link | one ball | 308 (the lower ball, a sphere) |
 | 6 | DC connector | a cup rim | 6 (flat) |
@@ -188,6 +188,19 @@ ns["export_step"](r"C:\path\to\models")
 - An oscilloscope probe with a 13 mm body (`PROBE_D` in the macro).
 - Optional: PTFE tape in the channel of the wire guide in the base, to lower the friction.
 
+## Fitting the ferrule and tensioning
+
+The slider is made for an insulated wire-end ferrule: a plastic collar with a metal tube. The collar sits in a pocket on the slider's 3 mm floor. The metal tube runs up the thread bore and into a bore in the tip of the tension screw.
+
+1. Thread the wire through the arm and up through the hole of the stand end, so that its end comes out in the free trough below the slider.
+2. Turn the knob back until the slider is at its loosest, or take the slider off the screw.
+3. Pull the wire end out of the trough, then crimp the ferrule on it: the plastic collar towards the arm, the metal tube at the wire end.
+4. Slide the slider onto the ferrule from the side, through the keyhole opening: the wire goes into the narrow slot in the floor, the collar into the pocket, the tube into the slot above it.
+5. Drop the slider into the trough with the opening towards the open side, and turn it onto the screw.
+6. Turn the knob clockwise (seen from the knob) until the joints lock. The screw slides over the metal tube as it pulls the slider up.
+
+Set `FER_COLLAR_D`, `FER_COLLAR_L`, `FER_TUBE_D` and `FER_LEN` to the size of your ferrules if they differ from 4, 4, 1.5 and 14 mm.
+
 ## Holding margins (read this before printing)
 
 For every joint the macro compares the holding torque of the wire friction with the load torque: a probe (37.9 g at 16 mm, the 100 g full-size test weight scaled like the forces), 1 N pushes down and sideways at the probe tip, and the weight of everything beyond the joint. It takes 4000 random poses with every ball tilted up to its limit and keeps the worst. A margin below 1 means that in the worst of those poses the joint may slip. With the default two-boom arm:
@@ -225,6 +238,8 @@ The holding grip falls roughly with the cube of the ball size, so the 16 mm arm 
 - Ballast: the 0.4 kg named in the macro was worked out for the full-size arm with one boom (100 g at 267 mm); for the full-size stretched two-boom arm a rough estimate is 1.5 to 2 kg. The 16 mm arm reaches about 315 mm and needs less; it was not worked out. Clamp the base to the table, or fill the pocket with steel shot in epoxy or steel discs. The folded start pose needs much less.
 - At full size, at the rod stubs of the booms the wire path comes into the material at 16 of 3245 sample points (8 per rod); not rechecked at 16 mm. A flexible wire follows the bend, but a stiff one may rub there.
 - The 16 mm version is built and checked in FreeCAD only (see [Size](#size-16-mm-and-full-size)).
+- The new slider (`FER_SEAT`) is checked in FreeCAD only. Its floor is 3 mm instead of 0.9 mm, so for the same pull the bending stress there should be about ten times lower; that is a hand estimate, not a test. Print one and pull-test it before relying on it. The keyhole opening faces the open side of the trough (`TIP_SLOT = 1`): only the wire tension and the wire hole of the stand end keep the ferrule centred.
+- The probe holder still has the pocket for the small 3.3 x 3.1 mm crimp ferrule. An insulated wire-end ferrule does not fit there.
 - The collision test uses FreeCAD boolean operations and is slow in some blocked poses. The three parts of one boom (two end pieces and the rod) are never tested against each other: they only turn about their common axis, and the boolean operation between them froze FreeCAD at some twist angles.
 
 ## Files
@@ -232,7 +247,7 @@ The holding grip falls roughly with the cube of the ball size, so the 16 mm arm 
 | File | What it is |
 | --- | --- |
 | `ProbeStand_OneBoom_Combined.FCMacro` | The macro: parameters, every part, the wire path, the pose panel, the collision test, the holding margins and the STEP and STL export. The header of the file explains the design decisions. |
-| `models/` | STEP files of the ten printed parts at the default sizes (16 mm version). |
+| `models/` | STEP files of the printed parts at the default sizes (16 mm version), all except the boom rod. |
 | `images/` | The pictures used in this README. |
 | `LICENSE` | The MIT license. |
 
