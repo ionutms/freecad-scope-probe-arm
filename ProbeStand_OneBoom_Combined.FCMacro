@@ -236,6 +236,15 @@ STAND_EXTRA = 20.0        # tensioner: free trough below the slider at the start
 SLIDER_EXTRA = 10.0       # tensioner: the slider (its thread) and the tension screw are this much longer (FINISHED mm): more thread on the slider at the start (6.9 mm instead of 3.7 at 16 mm)
 SLIDER_POCKETS = True     # tensioner slider: square slots (turned 45 deg, like the windows of the stand end: no overhang) right through all four sides and the threaded bore: less material;
                           # the slots of the +-z faces sit between those of the +-y faces, so the thread keeps material all round at every height
+FER_SEAT   = True         # tensioner slider for an INSULATED WIRE-END FERRULE (plastic collar + metal tube): pocket for the collar on a thick floor, round 45 deg front end,
+                          # keyhole side opening (TIP_SLOT side) so the slider is slid onto the crimped ferrule, the metal tube runs up the thread bore and into a bore in the screw tip.
+                          # False = the old seat (small ferrule on a thin ledge: the floor broke there)
+FER_COLLAR_D, FER_COLLAR_L = 4.0, 4.0   # FER_SEAT: plastic collar of the ferrule, diameter x length (FINISHED mm)
+FER_TUBE_D, FER_LEN = 1.5, 14.0         # FER_SEAT: metal tube diameter and overall length of the ferrule (FINISHED mm)
+FER_PLAY   = 0.2          # FER_SEAT: radial play of the collar in its pocket (finished mm)
+FER_FLOOR  = 3.0          # FER_SEAT: floor under the collar (finished mm; the old ledge was 0.9 mm)
+FER_FILLET = 0.6          # FER_SEAT: fillet between the floor and the wall of the collar pocket (finished mm; the collar edge sits on it, about 0.17 mm up)
+SLIDER_PLAY = 0.25        # FER_SEAT: play of the slider body per side in the 20 x 18 trough (finished mm; the old slider had 0.6 mm)
 TRAVEL_MULT = 2.0         # tensioner: travel of the slider, times the original 11 design-size mm (6.8 mm at 16 mm; 2 = 13.6 mm). The trough and the end wall grow by all three
 TD         = 12           # STRAIGHT tip end: the tail (trough, slider, screw, wall, knob = the dimensions of the stand end) starts this far below the cup centre line of the tail frame
 THREAD_D, THREAD_P, THREAD_DEPTH = 10.0, 2.5, 0.75   # printed tension screw: outer diameter, pitch, depth (45 deg flanks): the thread profile of jumper_wire_pen_assembly
@@ -983,6 +992,36 @@ def probe_ref():
     """stand-in of the probe (collision tests, picture): body of PROBE_D with a tapered tip, its axis at PH_OFF beside the wire axis, the tip PROBE_OUT below the bed face of the holder"""
     f = PH_F; zb, rho, z0, zsk, zbot, zc = ph_dims(); z1 = zbot - PROBE_OUT * f
     return fuse(Part.makeCone(1.0 * f, PROBE_D / 2.0 * f, 20.0 * f, V(PH_OFF * f, 0, z1), V(0, 0, 1)), cyl(PROBE_D / 2.0 * f, (PROBE_LEN - 20.0) * f, (PH_OFF * f, 0, z1 + 20.0 * f)))
+def fer_dims():
+    """FER_SEAT slider, design-size mm of the tail frame (axis x): front face, floor top, pocket top (= bottom of the thread socket, x = 23.5), collar radius, pocket radius, wire hole radius,
+    body half width (y) and half depth (z, centred like the old block: the trough is y +-10, z -9 .. open)"""
+    k = _sc_st; fl, flen = FER_FLOOR / k, (FER_COLLAR_L + 0.5) / k
+    xt = 23.5; xf = xt - flen; x0 = xf - fl
+    rc = FER_COLLAR_D / 2.0 / k; rp = rc + FER_PLAY / k; rh = WIRE_D / 2.0 + 0.15 / k
+    return x0, xf, xt, rc, rp, rh, 10.0 - SLIDER_PLAY / k, 9.0 - SLIDER_PLAY / k
+def fer_block():
+    """FER_SEAT slider body: x0 .. 41 + SLE, y +-hy, z +-hz, long edges r 4, rear edges chamfered 1 mm, front end turned to a 45 deg cone (flat face 5.2 mm across): it sits in the cone at the bottom of the trough"""
+    x0, xf, xt, rc, rp, rh, hy, hz = fer_dims(); x1 = 41 + SLE
+    sl = box(x0, x1, -hy, hy, -hz, hz)
+    sl = sl.makeFillet(4.0, [e for e in sl.Edges if abs(e.BoundBox.XLength - (x1 - x0)) < 1e-6])
+    sl = sl.makeChamfer(1.0, [e for e in sl.Edges if abs(e.BoundBox.XMin - x1) < 1e-3 and abs(e.BoundBox.XMax - x1) < 1e-3])
+    rb = 2.6 / _sc_st
+    return sl.common(Part.makeCone(rb, rb + 60.0, 60.0, V(x0, 0, 0), V(1, 0, 0)))
+def fer_void(sg):
+    """FER_SEAT: wire hole (edges rounded 0.3 mm), collar pocket (fillet FER_FILLET between floor and wall), 45 deg run from the pocket into the thread bore, and the keyhole side opening
+    towards sg*z (wire through the floor, collar through the pocket wall, metal tube through the wall above the pocket: the slider is slid onto the crimped ferrule from the side)"""
+    x0, xf, xt, rc, rp, rh, hy, hz = fer_dims(); k = _sc_st
+    re, rf = 0.3 / k, FER_FILLET / k; rmin = THREAD_D / 2.0 - THREAD_DEPTH + THREAD_CL
+    pts = [(x0 - 0.2, 0.0), (x0 - 0.2, rh + 0.4 / k), (x0 + 0.4 / k, rh), (xf - re, rh)]
+    for a in [180 - 10 * i for i in range(1, 10)]: pts.append((xf - re + re * math.sin(math.radians(a)), rh + re + re * math.cos(math.radians(a))))
+    for a in [270 + 6 * i for i in range(16)]: pts.append((xf + rf + rf * math.sin(math.radians(a)), rp - rf + rf * math.cos(math.radians(a))))
+    pts += [(xt, rp), (xt + (rmin + 0.05 - rp), rmin + 0.05), (xt + (rmin - rp) + 1.0, rmin + 0.05), (xt + (rmin - rp) + 1.0, rmin - 0.1), (xt + 8.0, rmin - 0.1), (xt + 8.0, 0.0)]   # core of the bore bottom cleared for the metal tube
+    w = Part.makePolygon([V(x, r, 0) for x, r in pts] + [V(pts[0][0], 0, 0)])
+    v = Part.Face(w).revolve(V(0, 0, 0), V(1, 0, 0), 360)
+    if sg:
+        z0, z1 = (0.0, 14.0) if sg > 0 else (-14.0, 0.0); tr = (FER_TUBE_D + 0.5) / 2.0 / k
+        v = fuse(v, box(x0 - 0.2, xf + 0.2, -rh, rh, z0, z1), box(xf + 0.12 / k, xt + 0.05, -rp, rp, z0, z1), box(xt - 0.05, xt + (FER_LEN - FER_COLLAR_L + 0.5) / k, -tr, tr, z0, z1))
+    return v
 @_cached
 def make_slider(side_slot=False, plain=False, ch=0.0):
     """block 24 x 18 x 16: wire hole + ferrule pocket at the front, printed internal thread behind it (mouth on the +x face).
@@ -995,8 +1034,11 @@ def make_slider(side_slot=False, plain=False, ch=0.0):
     sg = 1 if side_slot > 0 else -1
     wh = SL_WH_R if side_slot else WH_R
     fp = 18.5
-    sl = slider_block(ch).cut(cyl(wh, 2.5, (16.5, 0, 0), (1, 0, 0))).cut(cyl(POCK_R, 5, (fp, 0, 0), (1, 0, 0)))
-    if side_slot:
+    if FER_SEAT:
+        sl = fer_block().cut(fer_void(side_slot))
+    else:
+        sl = slider_block(ch).cut(cyl(wh, 2.5, (16.5, 0, 0), (1, 0, 0))).cut(cyl(POCK_R, 5, (fp, 0, 0), (1, 0, 0)))
+    if side_slot and not FER_SEAT:
         _z0, _z1 = (0.0, 8.5) if sg > 0 else (-8.5, 0.0)
         sl = sl.cut(box(16.5, fp, -wh, wh, _z0, _z1))
         _f = [V(fp, -POCK_R, _z0), V(fp + 5, -POCK_R, _z0), V(fp + 5 + POCK_R, 0, _z0), V(fp + 5, POCK_R, _z0), V(fp, POCK_R, _z0), V(fp, -POCK_R, _z0)]      # ferrule slot with a pointed (45 deg) top: no flat ceiling when printed standing on the front face
@@ -1027,6 +1069,9 @@ def make_screw():
     st.rotate(V(0, 0, 0), V(0, 1, 0), -90.0); st.translate(V(TE_WALL + 0.7, 0, 0))   # shoulder 0.5 mm inside the knob
     kn = st.fuse(fluted(11, 12, (TE_WALL + 0.2, 0, 0), (1, 0, 0), 12, 2.2))
     if KNOB_DISH > 0: kn = kn.cut(Part.makeCone(KNOB_DISH + 0.1, 0.0, KNOB_DISH + 0.1, V(TE_WALL + 12.3, 0, 0), V(-1, 0, 0)))                    # dish in the outer face of the knob (45 deg: no bridge when the knob stands on the bed)
+    if FER_SEAT:                                                                                  # bore in the tip for the metal tube of the ferrule (the screw slides over it when tightened)
+        rb = (FER_TUBE_D + 0.5) / 2.0 / _sc_st; L = 23.5 + SLX + (FER_LEN - FER_COLLAR_L - 0.5 + 0.17 + 1.0) / _sc_st - (SCR_END - 11.0 * TRAVEL_MULT)   # tube top at full travel + 1 mm
+        L = max(L, 2.0); kn = kn.cut(fuse(cyl(rb, L + 0.1, (SCR_END - 0.1, 0, 0), (1, 0, 0)), Part.makeCone(rb + 0.4 / _sc_st, rb, 0.4 / _sc_st, V(SCR_END - 0.01, 0, 0), V(1, 0, 0))))
     return clean(kn)
 BASE_SHAPE = make_stand_base(); BASE_SHAPE = _stand_cup(BASE_SHAPE); TE_TIP = make_te_tip(); PH_ZBOT, PH_ZCEIL = ph_dims()[4], ph_dims()[5]; TIP_HOLDER = make_probe_holder() if TIP_PROBE else None; CLAMP_SCREW = make_clamp_screw() if TIP_PROBE else None; CLAMP_PRINT = None; PROBE_REF = probe_ref() if TIP_PROBE else None; FER_P = cyl(FER_R, 5, (0, 0, PH_ZCEIL - 5.0)) if TIP_PROBE else None; TE_STAND = TE_TIP if SAME_END else make_te_tip(PLUG_OUT); SCREW = make_screw()
 if TIP_PROBE: XP, YP, ZTIP = tp(HEADPL.multVec(V(PH_OFF * PH_F, 0, HZT + PH_ZBOT - 10.0 * PH_F)))      # load point of the margins: on the probe, 10 mm below the clamp
@@ -1034,12 +1079,16 @@ TIP_SLIDER = make_slider(TIP_SLOT, ch=TIP_CH)
 def _shift_x(shp, dx):                                          # move the geometry itself (a placement would be replaced when the part is posed)
     c = shp.copy(); m = App.Matrix(); m.move(V(dx, 0, 0)); c.transformShape(m, True); c.Placement = App.Placement(); return c
 if SLX: TIP_SLIDER = _shift_x(TIP_SLIDER, SLX)      # STAND_EXTRA: the slider (original length) sits SLX higher, on the thread of the screw; the trough below it is free
-FERRULE = cyl(FER_R, 5, (18.5 + SLX, 0, 0), (1, 0, 0))
+if FER_SEAT:                                                     # insulated wire-end ferrule: collar on the floor fillet, tube up the thread bore
+    _fd = fer_dims(); _xc = _fd[1] + 0.17 / _sc_st + SLX
+    FERRULE = fuse(cyl(_fd[3], FER_COLLAR_L / _sc_st, (_xc, 0, 0), (1, 0, 0)), cyl(FER_TUBE_D / 2.0 / _sc_st, (FER_LEN - FER_COLLAR_L) / _sc_st, (_xc + FER_COLLAR_L / _sc_st, 0, 0), (1, 0, 0)))
+else:
+    FERRULE = cyl(FER_R, 5, (18.5 + SLX, 0, 0), (1, 0, 0))
 def _upright(shp, ang):                                          # print orientation: thread axis vertical (x -> +z for ang = -90, x -> -z for ang = +90)
     c = shp.copy(); c.rotate(V(0, 0, 0), V(0, 1, 0), ang); return c
-TIP_SLIDER_PRINT = _upright(TIP_SLIDER, -90); SCREW_PRINT = _upright(SCREW, 90)
+TIP_SLIDER_PRINT = _upright(TIP_SLIDER, 90 if FER_SEAT else -90); SCREW_PRINT = _upright(SCREW, 90)      # FER_SEAT: printed on the flat rear face (thread mouth down), the round end up
 # simple stand-ins for the two threaded parts in the collision tests (boolean operations on helical faces are slow and once crashed FreeCAD)
-_SL_HULL_TIP = slider_block(TIP_CH)
+_SL_HULL_TIP = fer_block() if FER_SEAT else slider_block(TIP_CH)
 if SLX: _SL_HULL_TIP = _shift_x(_SL_HULL_TIP, SLX)
 _SC_HULL = fuse(cyl(THREAD_D / 2.0, TE_WALL + 0.7 - SCR_END, (SCR_END, 0, 0), (1, 0, 0)), cyl(11, 12, (TE_WALL + 0.2, 0, 0), (1, 0, 0)))
 PROXY = {"Stand_Slider": _SL_HULL_TIP, "Tip_Slider": _SL_HULL_TIP, "Stand_Screw": _SC_HULL, "Tip_Screw": _SC_HULL}
