@@ -90,7 +90,7 @@ TIP SLIDER (slot, TIP_SLOT = 1)  The slider of the tip end has a slot from its w
 FERRULE SEAT (FER_SEAT = True, default)  The printed slider broke where the ferrule was held: a 3.3 x 3.1 mm ferrule pocket on a 0.46 mm ledge, over a 0.92 mm floor split by the side slot.
   The slider is now made for an INSULATED WIRE-END FERRULE (FER_COLLAR_D x FER_COLLAR_L = 4 x 4 mm plastic collar, FER_TUBE_D = 1.5 mm metal tube, FER_LEN = 14 mm overall; finished mm):
   the collar sits in a pocket (FER_PLAY = 0.2 mm radial play, 4.5 mm deep) on a FER_FLOOR = 3 mm floor, with a FER_FILLET = 0.6 mm fillet between the floor and the pocket wall (the collar edge rests on it, 0.17 mm up);
-  the wire hole is rounded 0.3 mm at both ends; the pocket runs into the thread bore at 45 deg (no step); the metal tube runs up the bore, and the tension screw has a FER_SCREW_BORE = 2.3 mm bore in its tip (deep enough for the tube
+  the wire hole is rounded 0.3 mm at both ends; the pocket runs into the thread bore at 45 deg (no step); the metal tube runs up the bore, and the tension screw has a FER_SCREW_BORE = 2.3 mm bore right through it (FER_SCREW_THROUGH) (deep enough for the tube
   at full travel + 1 mm) that slides over it. A KEYHOLE opening towards the TIP_SLOT side (wire 2.4 mm through the floor, collar 4.4 mm through the pocket wall, tube 2 mm through the wall above) lets the slider be slid
   onto the crimped ferrule from the side; the round pocket and its fillet stay on the closed side. The front end is a 45 deg cone (flat face 5.2 mm across) that sits in the cone at the bottom of the trough.
   The body is 17.2 x 19.2 mm at 16 mm (SLIDER_PLAY = 0.25 mm per side in the trough instead of 0.6 mm), 28.3 mm long, printed on its flat rear face (thread mouth down, round end up).
@@ -255,6 +255,7 @@ FER_SEAT   = True         # tensioner slider for an INSULATED WIRE-END FERRULE (
 FER_COLLAR_D, FER_COLLAR_L = 4.0, 4.0   # FER_SEAT: plastic collar of the ferrule, diameter x length (FINISHED mm)
 FER_TUBE_D, FER_LEN = 1.5, 14.0         # FER_SEAT: metal tube diameter and overall length of the ferrule (FINISHED mm)
 FER_SCREW_BORE = 2.3     # FER_SEAT: diameter of the bore in the tip of the tension screw for the metal tube of the ferrule (finished mm; up to about 2.8 leaves 3 perimeters at the thread root)
+FER_SCREW_THROUGH = True  # FER_SEAT: the bore goes right through the screw and comes out in the middle of the knob (False = blind, just deep enough for the tube at full travel + 1 mm)
 FER_PLAY   = 0.2          # FER_SEAT: radial play of the collar in its pocket (finished mm)
 FER_FLOOR  = 3.0          # FER_SEAT: floor under the collar (finished mm; the old ledge was 0.9 mm)
 FER_FILLET = 0.6          # FER_SEAT: fillet between the floor and the wall of the collar pocket (finished mm; the collar edge sits on it, about 0.17 mm up)
@@ -1085,6 +1086,7 @@ def make_screw():
     if KNOB_DISH > 0: kn = kn.cut(Part.makeCone(KNOB_DISH + 0.1, 0.0, KNOB_DISH + 0.1, V(TE_WALL + 12.3, 0, 0), V(-1, 0, 0)))                    # dish in the outer face of the knob (45 deg: no bridge when the knob stands on the bed)
     if FER_SEAT:                                                                                  # bore in the tip for the metal tube of the ferrule (the screw slides over it when tightened)
         rb = FER_SCREW_BORE / 2.0 / _sc_st; L = 23.5 + SLX + (FER_LEN - FER_COLLAR_L - 0.5 + 0.17 + 1.0) / _sc_st - (SCR_END - 11.0 * TRAVEL_MULT)   # tube top at full travel + 1 mm
+        if FER_SCREW_THROUGH: L = TE_WALL + 14.0 - SCR_END                                         # right through the knob
         L = max(L, 2.0); kn = kn.cut(fuse(cyl(rb, L + 0.1, (SCR_END - 0.1, 0, 0), (1, 0, 0)), Part.makeCone(rb + 0.4 / _sc_st, rb, 0.4 / _sc_st, V(SCR_END - 0.01, 0, 0), V(1, 0, 0))))
     return clean(kn)
 BASE_SHAPE = make_stand_base(); BASE_SHAPE = _stand_cup(BASE_SHAPE); TE_TIP = make_te_tip(); PH_ZBOT, PH_ZCEIL = ph_dims()[4], ph_dims()[5]; TIP_HOLDER = make_probe_holder() if TIP_PROBE else None; CLAMP_SCREW = make_clamp_screw() if TIP_PROBE else None; CLAMP_PRINT = None; PROBE_REF = probe_ref() if TIP_PROBE else None; FER_P = cyl(FER_R, 5, (0, 0, PH_ZCEIL - 5.0)) if TIP_PROBE else None; TE_STAND = TE_TIP if SAME_END else make_te_tip(PLUG_OUT); SCREW = make_screw()
