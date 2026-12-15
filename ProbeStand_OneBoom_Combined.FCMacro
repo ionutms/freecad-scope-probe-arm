@@ -1035,7 +1035,13 @@ def fer_void(sg):
     v = [Part.Face(w).revolve(V(0, 0, 0), V(1, 0, 0), 360)]
     if sg:
         z0, z1 = (0.0, 14.0) if sg > 0 else (-14.0, 0.0); tr = (FER_TUBE_D + 0.5) / 2.0 / k
-        v += [box(x0 - 0.2, xf + 0.2, -rh, rh, z0, z1), box(xf + 0.12 / k, xt + (FER_LEN - FER_COLLAR_L + 0.5) / k, -rp, rp, z0, z1)]   # wire slot; ONE rectangular slot as wide as the collar pocket, from the pocket up past the tube
+        xtop = xt + (FER_LEN - FER_COLLAR_L + 0.5) / k
+        def prism(pts): return Part.Face(Part.makePolygon([V(x, y, z0) for x, y in pts] + [V(pts[0][0], pts[0][1], z0)])).extrude(V(0, 0, z1 - z0))
+        A = [math.radians(9 * i) for i in range(11)]
+        wire = [(x0 - 0.2, -rh)] + [(xf - re + re * math.sin(a), -(rh + re) + re * math.cos(a)) for a in A] + [(xf + 0.05, -(rh + re)), (xf + 0.05, rh + re)] \
+             + [(xf - re + re * math.sin(a), (rh + re) - re * math.cos(a)) for a in reversed(A)] + [(x0 - 0.2, rh)]
+        coll = [(xtop, -rp)] + [(xf + rf - rf * math.sin(a), -rp + rf - rf * math.cos(a)) for a in A] + [(xf + rf - rf * math.sin(a), rp - rf + rf * math.cos(a)) for a in reversed(A)] + [(xtop, rp)]
+        v += [prism(wire), prism(coll)]   # wire slot with its top edges rounded re (as the wire hole); ONE rectangular slot as wide as the collar pocket from the pocket up past the tube, its floor corners rounded FER_FILLET (as the pocket)
     return v                                                                      # a LIST of tools, cut one by one: fused, they broke the thread cut in FreeCAD 1.1.4 / OCCT 7.8.1
 def _slider_slots(sl):
     """SLIDER_POCKETS: square slots (diamonds) through the four sides, from x = 25 (past the ferrule) to 2.5 before the rear face"""
