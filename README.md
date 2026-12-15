@@ -27,8 +27,8 @@ base cup -> M0 -> DC -> M1 -> BOOM 1 -> M2 -> DC2 -> M3 -> BOOM 2 -> M4 -> DC3 -
 | --- | --- | --- | --- | --- | --- |
 | 1 | Stand base | printed | 1 | 25.6 g | Flat square deck, 80 mm wide and 12.3 mm high, open underneath: the pocket (about 40 cm3) takes the ballast. It holds the stand cup (the first ball seat) and guides the wire round two fixed rounded drums between lugs, with no bearings. |
 | 2 | Stand end | printed | 1 | 7.9 g | The tensioner at the base, 76.8 mm tall. It stands on the deck, with two ears in two slots, and carries the slider and the screw. The slider starts at the top, on the screw, with 20 mm of free trough below it for pulling the wire end out and crimping the ferrule (`STAND_EXTRA`); the screw pulls it 13.6 mm (`TRAVEL_MULT`). |
-| 3 | Slider | printed | 1 | 3.0 g | Holds the wire-end ferrule at the end of the wire and runs in the stand end, with 0.25 mm of play per side. 28.3 mm long. The ferrule's plastic collar sits in a pocket on a 3 mm floor, with a fillet under it. The front end is rounded to a 45-degree cone. A keyhole opening in one side lets you slide the slider onto the ferrule after crimping. The metal tube of the ferrule runs up the thread bore. Square slots through all four sides save material (`FER_SEAT`, `SLIDER_EXTRA`, `SLIDER_POCKETS`). |
-| 4 | Tension screw | printed | 1 | 1.6 g | Printed thread (5.7 mm, 30.4 mm long with the knob) with a knob. Turning it pulls the slider and tensions the wire (151 N); 6.9 mm of thread is on the slider at the start. A 2.3 mm bore right through it, out in the middle of the knob (`FER_SCREW_BORE`, `FER_SCREW_THROUGH`), slides over the metal tube of the ferrule as you tighten. |
+| 3 | Slider | printed | 1 | 2.7 g | Holds the wire-end ferrule at the end of the wire and runs in the stand end, with 0.25 mm of play per side. 28.3 mm long. The ferrule's plastic collar sits in a pocket on a 3 mm floor, with a fillet under it. The front end is rounded to a 45-degree cone. A keyhole opening in one side lets you slide the slider onto the ferrule after crimping. The metal tube of the ferrule runs up the thread bore. Square slots through all four sides save material (`FER_SEAT`, `SLIDER_EXTRA`, `SLIDER_POCKETS`). |
+| 4 | Tension screw | printed | 1 | 1.5 g | Printed thread (5.7 mm, 30.4 mm long with the knob) with a knob. Turning it pulls the slider and tensions the wire (151 N); 6.9 mm of thread is on the slider at the start. A 2.3 mm bore right through it, out in the middle of the knob (`FER_SCREW_BORE`, `FER_SCREW_THROUGH`), slides over the metal tube of the ferrule as you tighten. |
 | 5 | M link | printed | 6 | 5.2 g | Ball - rod - ball, 36 mm between the ball centres by default (23 .. 73 mm), with stop rings that limit the tilt. 2 mm wall. |
 | 6 | DC connector | printed | 3 | 2.5 g | Two cups back to back, 30 mm between the ball centres. |
 | 7 | Boom end piece | printed | 4 | 5.1 g | The elbow of a boom: a cup block and a bend for the wire, hollow, with open windows. |
@@ -39,7 +39,7 @@ base cup -> M0 -> DC -> M1 -> BOOM 1 -> M2 -> DC2 -> M3 -> BOOM 2 -> M4 -> DC3 -
 | 12 | Ferrule | bought | 2 | | At the slider: an insulated wire-end ferrule with a 4 x 4 mm plastic collar, a 1.5 mm metal tube and 14 mm overall (`FER_COLLAR_D`, `FER_COLLAR_L`, `FER_TUBE_D`, `FER_LEN`). In the probe holder: a 3.3 x 3.1 mm crimp ferrule. |
 | 13 | Ballast | bought | | | For the pocket under the base (see [Known limits](#known-limits)). |
 
-Total printed weight with the default settings: **111.9 g** (411.0 g at full size, not rebuilt with the new slider) (PETG, 100 % fill). The numbers 1 to 10 are the same in the pictures of the [Printing](#printing) section.
+Total printed weight with the default settings: **111.5 g** (411.0 g at full size, not rebuilt with the new slider) (PETG, 100 % fill). The numbers 1 to 10 are the same in the pictures of the [Printing](#printing) section.
 
 ![Top view of the stretched arm](images/stretched_top.png)
 
@@ -224,7 +224,7 @@ The macro builds the **16 mm version** by default (`PRESET = 16`). `PRESET = 0` 
 | Wire | 2.09 mm, 151 N | 2.5 mm, 400 N |
 | M links | 36 mm between the ball centres, 2 mm wall | 55 mm, 2 mm wall |
 | Probe clamp | full size, 13 mm probe | 13 mm probe |
-| Printed | 111.9 g | 411.0 g (before the new slider) |
+| Printed | 111.5 g | 411.0 g (before the new slider) |
 | Worst holding margin | J2a 0.29 (37.9 g at the tip) | J2a 0.34 (100 g at the tip) |
 
 The 16 mm version is the full-size design scaled to 0.615, with walls of at least 2 mm where the scaled design got thin: the M link (8.3 mm outside, 4.3 mm hole), the lip at the mouth of the rod socket in the end piece (rod flange 11.1 mm), the end piece cavity (2.15 mm) and the rod stub. The probe clamp and its screw keep their full size (`PROBE_FINISHED`). In FreeCAD 1.1 every part is a valid single solid and the neutral and start poses have no overlaps. **Not** checked: the wire path at full tilt, the threads and fits at this size, a real print.

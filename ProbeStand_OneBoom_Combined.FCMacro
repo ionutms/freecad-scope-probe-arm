@@ -90,7 +90,7 @@ TIP SLIDER (slot, TIP_SLOT = 1)  The slider of the tip end has a slot from its w
 FERRULE SEAT (FER_SEAT = True, default)  The printed slider broke where the ferrule was held: a 3.3 x 3.1 mm ferrule pocket on a 0.46 mm ledge, over a 0.92 mm floor split by the side slot.
   The slider is now made for an INSULATED WIRE-END FERRULE (FER_COLLAR_D x FER_COLLAR_L = 4 x 4 mm plastic collar, FER_TUBE_D = 1.5 mm metal tube, FER_LEN = 14 mm overall; finished mm):
   the collar sits in a pocket (FER_PLAY = 0.2 mm radial play, 4.5 mm deep) on a FER_FLOOR = 3 mm floor, with a FER_FILLET = 0.6 mm fillet between the floor and the pocket wall (the collar edge rests on it, 0.17 mm up);
-  the wire hole is rounded 0.3 mm at both ends; the pocket runs into the thread bore at 45 deg (no step); the metal tube runs up the bore, and the tension screw has a FER_SCREW_BORE = 2.3 mm bore right through it (FER_SCREW_THROUGH) (deep enough for the tube
+  the wire hole is rounded 0.3 mm at both ends; the pocket opens into the thread bore with a 0.5 mm step (the bore is wider than the pocket); the metal tube runs up the bore, and the tension screw has a FER_SCREW_BORE = 2.3 mm bore right through it (FER_SCREW_THROUGH) (deep enough for the tube
   at full travel + 1 mm) that slides over it. A KEYHOLE opening towards the TIP_SLOT side (wire 2.4 mm through the floor, collar 4.4 mm through the pocket wall, tube 2 mm through the wall above) lets the slider be slid
   onto the crimped ferrule from the side; the round pocket and its fillet stay on the closed side. The front end is a 45 deg cone (flat face 5.2 mm across) that sits in the cone at the bottom of the trough.
   The body is 17.2 x 19.2 mm at 16 mm (SLIDER_PLAY = 0.25 mm per side in the trough instead of 0.6 mm), 28.3 mm long, printed on its flat rear face (thread mouth down, round end up).
@@ -1030,13 +1030,56 @@ def fer_void(sg):
     pts = [(x0 - 0.2, 0.0), (x0 - 0.2, rh + 0.4 / k), (x0 + 0.4 / k, rh), (xf - re, rh)]
     for a in [180 - 10 * i for i in range(1, 10)]: pts.append((xf - re + re * math.sin(math.radians(a)), rh + re + re * math.cos(math.radians(a))))
     for a in [270 + 6 * i for i in range(16)]: pts.append((xf + rf + rf * math.sin(math.radians(a)), rp - rf + rf * math.cos(math.radians(a))))
-    pts += [(xt, rp), (xt + (rmin + 0.05 - rp), rmin + 0.05), (xt + (rmin - rp) + 1.0, rmin + 0.05), (xt + (rmin - rp) + 1.0, rmin - 0.1), (xt + 8.0, rmin - 0.1), (xt + 8.0, 0.0)]   # core of the bore bottom cleared for the metal tube
+    pts += [(xt + 0.3, rp), (xt + 0.3, 0.0)]                                     # ends 0.3 mm inside the bore of the thread (which starts at xt): nothing of it touches the thread flanks
     w = Part.makePolygon([V(x, r, 0) for x, r in pts] + [V(pts[0][0], 0, 0)])
-    v = Part.Face(w).revolve(V(0, 0, 0), V(1, 0, 0), 360)
+    v = [Part.Face(w).revolve(V(0, 0, 0), V(1, 0, 0), 360)]
     if sg:
         z0, z1 = (0.0, 14.0) if sg > 0 else (-14.0, 0.0); tr = (FER_TUBE_D + 0.5) / 2.0 / k
-        v = fuse(v, box(x0 - 0.2, xf + 0.2, -rh, rh, z0, z1), box(xf + 0.12 / k, xt + 0.05, -rp, rp, z0, z1), box(xt - 0.05, xt + (FER_LEN - FER_COLLAR_L + 0.5) / k, -tr, tr, z0, z1))
-    return v
+        v += [box(x0 - 0.2, xf + 0.2, -rh, rh, z0, z1), box(xf + 0.12 / k, xt + 0.05, -rp, rp, z0, z1), box(xt - 0.05, xt + (FER_LEN - FER_COLLAR_L + 0.5) / k, -tr, tr, z0, z1)]
+    return v                                                                      # a LIST of tools, cut one by one: fused, they broke the thread cut in FreeCAD 1.1.4 / OCCT 7.8.1
+def _slider_slots(sl):
+    """SLIDER_POCKETS: square slots (diamonds) through the four sides, from x = 25 (past the ferrule) to 2.5 before the rear face"""
+    if not SLIDER_POCKETS: return sl
+    x0p, x1p, a, st = 25.0, 41 + SLE - 2.5, 3.5, 3.0; L = x1p - x0p; n = int((L + st) / (2 * a + st))
+    if n <= 0: return sl
+    xs = x0p + (L - (n * 2 * a + (n - 1) * st)) / 2.0 + a; cuts = []
+    for k in range(n):
+        xc = xs + k * (2 * a + st)
+        cuts.append(Part.Face(Part.makePolygon([V(xc - a, -10, 0), V(xc, -10, -a), V(xc + a, -10, 0), V(xc, -10, a), V(xc - a, -10, 0)])).extrude(V(0, 20, 0)))
+        if k < n - 1:
+            xz = xc + a + st / 2.0
+            cuts.append(Part.Face(Part.makePolygon([V(xz - a, 0, -10), V(xz, -a, -10), V(xz + a, 0, -10), V(xz, a, -10), V(xz - a, 0, -10)])).extrude(V(0, 0, 20)))
+    for c in cuts: sl = sl.cut(c)
+    return sl
+def _slider_thread_tool():
+    tool = make_socket_tool(THREAD_D / 2.0, THREAD_P, THREAD_DEPTH, 17.0 + SLE, THREAD_CL, 17.0 + SLE + SOCKET_EXTRA, THREAD_CH).copy()
+    tool.rotate(V(0, 0, 0), V(0, 0, 1), SCR_PHASE)
+    tool.rotate(V(0, 0, 0), V(0, 1, 0), -90.0); tool.translate(V(41 + SLE, 0, 0))
+    return tool
+def _bore_open(sl):
+    """True if the threaded bore of a slider is really open: probe points on a ring inside the core radius, from 0.2 mm inside the rear face down to the bottom of the socket"""
+    r = (THREAD_D / 2.0 - THREAD_DEPTH + THREAD_CL) * 0.6; x1 = 41 + SLE
+    for x in [x1 - 0.2] + [x1 - 1.0 - i * (17.0 + SLE - 2.0) / 6.0 for i in range(7)]:
+        for a in range(0, 360, 45):
+            if sl.isInside(V(x, r * math.cos(math.radians(a)), r * math.sin(math.radians(a))), 1e-4, True): return False
+    return True
+def fer_slider(side_slot, plain=False):
+    """FER_SEAT slider. The thread is cut into the plain body FIRST (on some FreeCAD builds the cut of the helical tool into the finished body failed without an error and left
+    the mouth closed and the first 10 mm of the bore solid), then the ferrule seat, the keyhole and the slots. The bore is probed afterwards; if it is not open the other order is tried,
+    and if that fails too the macro says so loudly"""
+    body = fer_block()
+    tool = cyl(THREAD_D / 2.0 - THREAD_DEPTH + THREAD_CL, 17.5 + SLE + 1.0, (23.5, 0, 0), (1, 0, 0)) if plain else _slider_thread_tool()
+    def cut_all(sh, tools):
+        for t in tools: sh = sh.cut(t)
+        return sh
+    for order in (0, 1):
+        if order == 0: sl = _slider_slots(cut_all(body.cut(tool), fer_void(side_slot)))
+        else: sl = _slider_slots(cut_all(body, fer_void(side_slot))).cut(tool)
+        sl = clean(sl)
+        if sl.isValid() and _bore_open(sl): return sl
+        print("WARNING: slider thread cut failed (order %d), trying again" % order)
+    print("WARNING: THE SLIDER THREAD COULD NOT BE CUT: the bore of the slider is closed. Do not print this slider; tell the macro author the FreeCAD version.")
+    return sl
 @_cached
 def make_slider(side_slot=False, plain=False, ch=0.0):
     """block 24 x 18 x 16: wire hole + ferrule pocket at the front, printed internal thread behind it (mouth on the +x face).
@@ -1049,11 +1092,10 @@ def make_slider(side_slot=False, plain=False, ch=0.0):
     sg = 1 if side_slot > 0 else -1
     wh = SL_WH_R if side_slot else WH_R
     fp = 18.5
-    if FER_SEAT:
-        sl = fer_block().cut(fer_void(side_slot))
+    if FER_SEAT: return fer_slider(side_slot, plain)
     else:
         sl = slider_block(ch).cut(cyl(wh, 2.5, (16.5, 0, 0), (1, 0, 0))).cut(cyl(POCK_R, 5, (fp, 0, 0), (1, 0, 0)))
-    if side_slot and not FER_SEAT:
+    if side_slot:
         _z0, _z1 = (0.0, 8.5) if sg > 0 else (-8.5, 0.0)
         sl = sl.cut(box(16.5, fp, -wh, wh, _z0, _z1))
         _f = [V(fp, -POCK_R, _z0), V(fp + 5, -POCK_R, _z0), V(fp + 5 + POCK_R, 0, _z0), V(fp + 5, POCK_R, _z0), V(fp, POCK_R, _z0), V(fp, -POCK_R, _z0)]      # ferrule slot with a pointed (45 deg) top: no flat ceiling when printed standing on the front face
