@@ -91,7 +91,7 @@ FERRULE SEAT (FER_SEAT = True, default)  The printed slider broke where the ferr
   The slider is now made for an INSULATED WIRE-END FERRULE (FER_COLLAR_D x FER_COLLAR_L = 4 x 4 mm plastic collar, FER_TUBE_D = 1.5 mm metal tube, FER_LEN = 14 mm overall; finished mm):
   the collar sits in a pocket (FER_PLAY = 0.2 mm radial play, 4.5 mm deep) on a FER_FLOOR = 3 mm floor, with a FER_FILLET = 0.6 mm fillet between the floor and the pocket wall (the collar edge rests on it, 0.17 mm up);
   the wire hole is rounded 0.3 mm at both ends; the pocket opens into the thread bore with a 0.5 mm step (the bore is wider than the pocket); the metal tube runs up the bore, and the tension screw has a FER_SCREW_BORE = 2.3 mm bore right through it (FER_SCREW_THROUGH) (deep enough for the tube
-  at full travel + 1 mm) that slides over it. A KEYHOLE opening towards the TIP_SLOT side (wire 2.4 mm through the floor, collar 4.4 mm through the pocket wall, tube 2 mm through the wall above) lets the slider be slid
+  at full travel + 1 mm) that slides over it. A KEYHOLE opening towards the TIP_SLOT side (wire 2.4 mm through the floor, then one rectangular slot as wide as the collar pocket, 4.4 mm, from the pocket up past the end of the metal tube) lets the slider be slid
   onto the crimped ferrule from the side; the round pocket and its fillet stay on the closed side. The front end is a 45 deg cone (flat face 5.2 mm across) that sits in the cone at the bottom of the trough.
   The body is 17.2 x 19.2 mm at 16 mm (SLIDER_PLAY = 0.25 mm per side in the trough instead of 0.6 mm), 28.3 mm long, printed on its flat rear face (thread mouth down, round end up).
   Checked in FreeCAD 1.1 at PRESET = 16: slider and screw valid single solids, neutral pose without overlaps, ferrule clear of the slider (0 mm3), of the screw and of the stand end, slider clear of the stand end
@@ -1035,7 +1035,7 @@ def fer_void(sg):
     v = [Part.Face(w).revolve(V(0, 0, 0), V(1, 0, 0), 360)]
     if sg:
         z0, z1 = (0.0, 14.0) if sg > 0 else (-14.0, 0.0); tr = (FER_TUBE_D + 0.5) / 2.0 / k
-        v += [box(x0 - 0.2, xf + 0.2, -rh, rh, z0, z1), box(xf + 0.12 / k, xt + 0.05, -rp, rp, z0, z1), box(xt - 0.05, xt + (FER_LEN - FER_COLLAR_L + 0.5) / k, -tr, tr, z0, z1)]
+        v += [box(x0 - 0.2, xf + 0.2, -rh, rh, z0, z1), box(xf + 0.12 / k, xt + (FER_LEN - FER_COLLAR_L + 0.5) / k, -rp, rp, z0, z1)]   # wire slot; ONE rectangular slot as wide as the collar pocket, from the pocket up past the tube
     return v                                                                      # a LIST of tools, cut one by one: fused, they broke the thread cut in FreeCAD 1.1.4 / OCCT 7.8.1
 def _slider_slots(sl):
     """SLIDER_POCKETS: square slots (diamonds) through the four sides, from x = 25 (past the ferrule) to 2.5 before the rear face"""
