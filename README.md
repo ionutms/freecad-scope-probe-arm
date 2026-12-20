@@ -152,7 +152,7 @@ To get files for other settings, change them in the macro, run it and press **Ex
 
 ## STEP files
 
-The `models/` folder has a STEP file for each printed part, made at the default sizes (the 16 mm version) and turned the way the part is printed (see the picture in the Printing section). The files do not include the boom rod, the wire, the ferrules or the stand-in probe.
+The `models/` folder has a STEP file for each printed part, made at the default sizes (the 16 mm version) and turned the way the part is printed (see the picture in the Printing section). The files do not include the wire, the ferrules or the stand-in probe, which are not printed.
 
 | File | Part | How many to print | Size when printed (mm) |
 | --- | --- | --- | --- |
@@ -163,6 +163,7 @@ The `models/` folder has a STEP file for each printed part, made at the default 
 | `models/m_link.step` | 5 M link | 6 | 18.2 x 18.2 x 49.4 |
 | `models/dc_connector.step` | 6 DC connector | 3 | 19.2 x 19.2 x 24.6 |
 | `models/end_piece.step` | 7 Boom end piece | 4 | 19.4 x 19.2 x 30.9 |
+| `models/rod.step` | 8 Boom rod | 2 | 11.1 x 11.1 x 9.6 |
 | `models/probe_holder.step` | 9 Probe holder | 1 | 55.5 x 23.8 x 24.2 |
 | `models/clamp_screw.step` | 10 Clamp screw | 1 | 14 x 13.7 x 30 |
 
@@ -247,7 +248,7 @@ The holding grip falls roughly with the cube of the ball size, so the 16 mm arm 
 | File | What it is |
 | --- | --- |
 | `ProbeStand_OneBoom_Combined.FCMacro` | The macro: parameters, every part, the wire path, the pose panel, the collision test, the holding margins and the STEP and STL export. The header of the file explains the design decisions. |
-| `models/` | STEP files of the printed parts at the default sizes (16 mm version), all except the boom rod. |
+| `models/` | STEP files of all ten printed parts at the default sizes (16 mm version). |
 | `images/` | The pictures used in this README. |
 | `LICENSE` | The MIT license. |
 
