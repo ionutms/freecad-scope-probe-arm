@@ -294,6 +294,8 @@ XF         = 16            # cup axis -> rod flange face (round spigot sits here
 BEND_R     = 12            # radius of the rounded wire path inside every end piece (wire turns 90 deg along this arc)
 EP_CHAMFER = 2.0           # boom end pieces: 45 deg chamfer on the outer edge of the cup block, where the elbow leaves it (0 = none; max RS-side ledge: rho - RS)
 ROD_FLANGE_R = 10.5         # boom rod: radius of its flange (design-size mm). The round spigot grows into the flange with a 45 deg cone (fillet) with NO flat step, and the socket of the end piece is the matching cone, so the rod seats on the cone and prints standing on a spigot end WITHOUT supports. 0 = old stepped spigot and flat 12.5 mm flange
+ROD_ON_EP  = True          # the boom rod is part of the NEAR end piece (EPn): a boom is 2 printed parts instead of 3. The far end piece (EPf, with the socket) is unchanged and the boom still twists there.
+                           # Only for a short rod (BOOM_L - 2 XF <= 8) and the cone spigot (ROD_FLANGE_R > 0), else the separate rod is built. False = separate rod, two equal end pieces
 ROD_STUB   = 3.0           # boom rod: the small end faces of the two cones are extruded into a round stub of this length (radius R_SPIG, like a plain spigot) that centres the rod in the pocket of the end piece (0 = none). Only with ROD_FLANGE_R > 0
 EP_VOID    = True          # BOOM END PIECES: hollow (closed cavity round the wire tube: in the cup block, same shape as the tensioner end, and in the upper part of the elbow); False = solid
 EP_VOID_W  = 3.0           # end piece: wall round the cavity (square to the seat cone, at the outer wall of block and elbow)
@@ -496,7 +498,7 @@ OBJ = {}; ROLE = {}; NEUT = {}
 def add(name, shape, color, role="printed", placement=None):
     o = doc.addObject("Part::Feature", name); o.Shape = shape
     if placement is not None: o.Placement = placement; NEUT[o.Name] = placement
-    if App.GuiUp: o.ViewObject.ShapeColor = color
+    if App.GuiUp: o.ViewObject.ShapeColor = color; o.ViewObject.Visibility = False      # hidden while the macro runs: the arm is shown once, at the end, already in its start pose
     OBJ[o.Name] = o; ROLE[o.Name] = role
     return o
 
@@ -622,12 +624,21 @@ PH_WALL    = 3.0                           # wall of the clamp ring
 PH_GAP     = 10.5                          # opening of the C (smaller than the probe: it snaps in from the side); the plastic screw across the two tabs closes it
 PH_TAB     = 6.0                           # thickness of each tab
 PH_ARM     = 10.0                          # height of the arm between the wire anchor and the clamp (it lies on the bed)
+PH_SLOT     = 3.5                           # width of the slot along the arm, open to the bore of the clamp (0 = none): it splits the arm into two legs that bend, so the screw closes the clamp with less force
+PH_SLOT_X   = 5.2                           # the round end of the slot: distance from the wire axis (the neck with the ferrule pocket has a radius of 3.7 at 16 mm and stays whole, so does the cup block above)
+PH_SLOT_R   = 2.5                           # rounding of the two edges where the slot opens into the bore
+PH_CUT      = 9.0                           # sloped cut of the upper corner of the ring on the side of the cup: its length along the arm, from the back of the ring at the top of the arm up to the top of the ring (0 = none)
+PH_FILL     = True                          # fill the corners between the ring and the two tabs (from the ring, tangent, to the outer corner of the tab): no notch there
 PH_THREAD_D = 6.0                          # clamp screw (PRINTED, plastic, the thread profile of the tension screw: 45 deg flanks): outer diameter
 PH_THREAD_P = 1.5                          # clamp screw: pitch
 PH_THREAD_DEPTH = 0.45                     # clamp screw: depth of the thread
 PH_SCREW_L  = 25.0                         # clamp screw: length of the threaded stub (it passes the -y tab and the gap, goes right through the +y tab and sticks out of it by 2.5 mm)
 PH_SOCK     = 7.0                          # clamp screw: length of the threaded hole in the +y tab: right through it (the tab is 6 mm thick, the tool runs 1 mm out of it)
 PH_KNOB_R   = 7.0                          # clamp screw: radius of the fluted knob
+PH_SCREW_FLAT = True                       # clamp screw with two flat sides (top and bottom, 45 deg down the round of the thread) and a flat handle of the same thickness instead of the knob: it is printed LYING on a flat side
+                                           # without supports, so the lines of the plastic run along the screw (standing on its knob it broke between two layers). False = round fluted knob, printed standing
+PH_HANDLE_W = 18.0                         # clamp screw, flat: length of the handle across the screw
+PH_HANDLE_L = 6.0                          # clamp screw, flat: size of the handle along the screw
 DRUM_FLANK = True                          # drum A: the fill above the wire has a 45 deg flank that starts at the point where the wire leaves the drum (no flat roof hanging in the air when the base is printed upside down); False = the old teardrop with a flat top
 DRUM_BALL_CLR = 0.3                       # least gap between the filled-in top of drum A and the ball (the bare drum is 0.6 mm clear)
 def base_outline(inset=0.0, z=0.0):
@@ -973,6 +984,12 @@ def make_clamp_screw():
     f = PH_F
     st = make_stub_gen(PH_THREAD_D / 2.0 * f, PH_THREAD_P * f, PH_THREAD_DEPTH * f, (PH_SCREW_L + 0.5) * f, THREAD_CH * f, 0.0).copy()
     st.rotate(V(0, 0, 0), V(1, 0, 0), -90.0); st.translate(V(xs, -yo - 0.5 * f, zs))                                                            # shoulder 0.5 mm inside the knob
+    if PH_SCREW_FLAT:                                                                              # flats at z = zs +- h: the round of the thread leaves them at 45 deg; the handle has the same thickness
+        h = PH_THREAD_D / 2.0 * f * math.sqrt(0.5); w = PH_HANDLE_W / 2.0 * f
+        st = st.common(box(xs - 10.0 * f, xs + 10.0 * f, -yo - 1.0 * f, -yo + (PH_SCREW_L + 1.0) * f, zs - h, zs + h))
+        hd = box(xs - w, xs + w, -yo - PH_HANDLE_L * f, -yo, zs - h, zs + h)
+        hd = hd.makeFillet(min(1.8, 0.3 * PH_HANDLE_L) * f, [e for e in hd.Edges if abs(e.BoundBox.ZLength - 2.0 * h) < 1e-6 and e.BoundBox.XLength < 1e-6])
+        return clean(hd.fuse(st))
     return clean(st.fuse(fluted(PH_KNOB_R * f, 5.0 * f, (xs, -yo - 5.0 * f, zs), (0, 1, 0), 10, 1.5 * f)))
 @_cached
 def make_probe_holder(thread=True):
@@ -988,6 +1005,11 @@ def make_probe_holder(thread=True):
     ro = (PROBE_D / 2.0 + PROBE_CLR + PH_WALL) * f; rbo = (PROBE_D / 2.0 + PROBE_CLR) * f; g = PH_GAP / 2.0 * f; tl = ro + 9.5 * f
     arm = box(0.0, off, -6.0 * f, 6.0 * f, zbot, zbot + PH_ARM * f); ring = cyl(ro, hh, (off, 0, zbot))
     tabs = [box(off + 2.0 * f, off + tl, a, b, zbot, zbot + hh) for a, b in ((g, g + PH_TAB * f), (-g - PH_TAB * f, -g))]
+    if PH_FILL:
+        cx, cy = 2.0 * f, g + PH_TAB * f; d_ = math.hypot(cx, cy)                                                # outer corner of the tab, seen from the axis of the ring
+        if d_ > ro + 0.1 * f:
+            t_ = math.atan2(cy, cx) + math.acos(ro / d_); tx, ty = ro * math.cos(t_), ro * math.sin(t_)          # tangent point on the ring
+            for sg in (1, -1): tabs.append(Part.Face(Part.makePolygon([V(off + x, sg * y, zbot) for x, y in ((tx, ty), (cx, cy), (cx + 1.0 * f, cy), (cx + 1.0 * f, g + 1.0 * f), (cx, g + 1.0 * f), (0.0, rbo + 0.5 * f), (tx, ty))])).extrude(V(0, 0, hh)))
     h = fuse(blk, skirt, neck, arm, ring, *tabs)
     h = h.cut(seat(RB, (0, 0, 0))[0])
     if TE_VOID:
@@ -997,6 +1019,16 @@ def make_probe_holder(thread=True):
     h = h.cut(cyl(HOLE_R, (zb + HOLE_UP) - (zbot - 1.0), (0, 0, zb + HOLE_UP), (0, 0, -1)))                                            # wire path down the axis
     h = h.cut(cyl(POCK_R, zc - zbot + 1.0, (0, 0, zbot - 1.0))).cut(Part.makeCone(POCK_R + 0.6, POCK_R, 0.6, V(0, 0, zbot), V(0, 0, 1)))   # ferrule pocket, open to the bed, 45 deg lead-in
     h = h.cut(cyl(rbo, hh + 2.0 * f, (off, 0, zbot - 1.0 * f))).cut(box(off, off + tl + 2.0 * f, -g, g, zbot - 1.0 * f, zbot + hh + 1.0 * f))      # bore and the opening of the C
+    if PH_CUT > 0 and PH_H > PH_ARM:                                                                                                                  # upper corner of the ring: faces up, no overhang
+        yo_ = 1.5 * ro; x0 = off - ro; z1, z2 = zbot + PH_ARM * f, zbot + hh; tp_ = [(x0 - 0.01 * f, z1), (x0 + PH_CUT * f, z2), (x0 + PH_CUT * f, z2 + 1.0 * f), (x0 - 0.01 * f, z2 + 1.0 * f)]
+        h = h.cut(Part.Face(Part.makePolygon([V(x, -yo_ , z) for x, z in tp_] + [V(tp_[0][0], -yo_, tp_[0][1])])).extrude(V(0, 2.0 * yo_, 0)))
+    if PH_SLOT > 0:                                                                                                                                    # slot through the arm and the ring; the cup block, its skirt and the neck stay whole
+        w = PH_SLOT / 2.0 * f; r_ = PH_SLOT_R * f; xe = PH_SLOT_X * f; xr = off - math.sqrt((rbo + r_) ** 2 - (w + r_) ** 2); q = rbo / (rbo + r_)
+        A = V(xe + w, w, 0); B = V(xr, w, 0); C = V(off + (xr - off) * q, (w + r_) * q, 0); u = math.radians(-90.0); m_ = math.atan2(C.y - (w + r_), C.x - xr); k = (u + m_) / 2.0
+        M = V(xr + r_ * math.cos(k), w + r_ + r_ * math.sin(k), 0); mir = lambda v: V(v.x, -v.y, 0)
+        wire = Part.Wire([Part.makeLine(A, B), Part.Arc(B, M, C).toShape(), Part.makeLine(C, mir(C)), Part.Arc(mir(C), mir(M), mir(B)).toShape(), Part.makeLine(mir(B), mir(A)), Part.Arc(mir(A), V(xe, 0, 0), A).toShape()])
+        slot = Part.Face(wire).extrude(V(0, 0, hh + 2.0 * f)); slot.translate(V(0, 0, zbot - 1.0 * f))
+        h = h.cut(slot.cut(fuse(blk, skirt, neck)))
     xs, zs, yo = ph_screw_pos(); rm = PH_THREAD_D / 2.0 * f
     h = h.cut(tear_y(xs, zs, rm + 0.4 * f, -yo - 1.0 * f, -g + 0.5 * f))                                                                               # clearance hole for the screw through the -y tab
     if thread:
@@ -1351,20 +1383,43 @@ def make_rod():
         d = 4.0 - HOLE_R
         rod = rod.cut(Part.Face(Part.makePolygon([V(xa, 0, 0), V(xa, HOLE_R, 0), V(xa + d, 4.0, 0), V(xb - d, 4.0, 0), V(xb, HOLE_R, 0), V(xb, 0, 0), V(xa, 0, 0)])).revolve(V(0, 0, 0), V(1, 0, 0), 360))
     return rod
+def make_epn():
+    """near end piece with the boom rod built on (ROD_ON_EP), local frame of make_ep. No socket: the stem runs on over the gap of the rod with a 45 deg cone down to the flange radius ROD_RF at x1 = L - XF, then the spigot of
+    the rod (45 deg cone ROD_CH and stub ROD_ST) that turns in the socket of the far end piece. Printed like the other end piece, standing on the rim of its cup (this frame upside down: the underside is +z): the cones are 45 deg
+    there, and the underside of the stub is cut back (45 deg, then flat 1.5 mm inside the round) so that a sagging first layer cannot touch the socket."""
+    zb = -seat_depth(RB); rrim = 2.0 + (-ZG - zb) * T30; rho = rrim + 3.0
+    er = max(RS + 0.5, min(float(ELBOW_R), XF - 0.5))
+    chm = max(0.0, min(float(EP_CHAMFER), rho - RS - 0.2))
+    blk = cyl(rho, -ZG - (zb - 2), (0, 0, A + zb - 2)) if chm <= 0 else fuse(Part.makeCone(rho - chm, rho, chm, V(0, 0, A + zb - 2), V(0, 0, 1)), cyl(rho, -ZG - (zb - 2) - chm, (0, 0, A + zb - 2 + chm)))
+    x1 = L - XF; xc = max(er + 0.2, x1 - (RS - ROD_RF)); xe = x1 + ROD_CH; xt = xe + ROD_ST
+    p = [(er, 0.0), (er, RS), (xc, RS), (x1, ROD_RF), (xe, R_SPIG)] + ([(xt, R_SPIG)] if ROD_ST > 0 else []) + [(xt, 0.0)]
+    neck = Part.Face(Part.makePolygon([V(x, r, 0) for x, r in p] + [V(p[0][0], p[0][1], 0)])).revolve(V(0, 0, 0), V(1, 0, 0), 360)
+    if ROD_ST > 0:
+        d = min(1.5, ROD_ST)
+        q = [(xe, R_SPIG), (xe + d, R_SPIG - d), (xt + 1.0, R_SPIG - d), (xt + 1.0, R_SPIG + 1.0), (xe, R_SPIG + 1.0)]
+        neck = neck.cut(Part.Face(Part.makePolygon([V(x, -10.0, z) for x, z in q] + [V(q[0][0], -10.0, q[0][1])])).extrude(V(0, 20.0, 0)))
+    ep = fuse(blk, cyl(RS, A + zb + 1 - er, (0, 0, er)), bend_bore(RS, er, er, er)).fuse(neck)       # the neck in a second step: all four at once gave an invalid shape (FreeCAD 1.1.4)
+    ep = ep.cut(seat(RB, (0, 0, A))[0])
+    ep = ep.cut(bend_bore(HOLE_R, BEND_R, A + zb + HOLE_UP, xt + 1.0))            # wire path: cup apex -> bend -> straight out through the spigot
+    if EP_VOID and HOLE_R < 3.0: ep = ep.cut(ep_cavity(zb, rho, er))
+    return ep
 def ep_place(k, end):
     th = ANG_N[k] if end == "n" else ANG_F[k]
     rot = App.Rotation(V(1, 0, 0), th)
     if end == "f": rot = rot.multiply(App.Rotation(V(0, 0, 1), 180))
     return App.Placement(AXIS[k] + (V(L, 0, 0) if end == "f" else V(0, 0, 0)), rot)
 EP = make_ep(); ROD = make_rod()
+ROD_FUSED = bool(ROD_ON_EP) and ROD_CH > 0 and 1.0 <= L - 2 * XF <= 8.0          # the rod is part of the near end piece
+EPN = make_epn() if ROD_FUSED else EP
+def BOOM_PARTS(k): return ["Boom%d_EPn" % k] + ([] if ROD_FUSED else ["Boom%d_Rod" % k]) + ["Boom%d_EPf" % k]
 if EP_VOID and HOLE_R < 3.0:                    # collision proxy of the hollow end piece (solid inside): same outer shape and seats, simpler faces
     EP_VOID = False
-    try: _EP_PROXY = make_ep()
+    try: _EP_PROXY = make_ep(); _EPN_PROXY = make_epn() if ROD_FUSED else _EP_PROXY
     finally: EP_VOID = True
-    for _k in range(NBOOM): PROXY["Boom%d_EPn" % (_k + 1)] = _EP_PROXY.copy(); PROXY["Boom%d_EPf" % (_k + 1)] = _EP_PROXY.copy()
+    for _k in range(NBOOM): PROXY["Boom%d_EPn" % (_k + 1)] = _EPN_PROXY.copy(); PROXY["Boom%d_EPf" % (_k + 1)] = _EP_PROXY.copy()
 for _k in range(NBOOM):
-    add("Boom%d_EPn" % (_k + 1), EP.copy(), PRINT, placement=ep_place(_k, "n"))
-    add("Boom%d_Rod" % (_k + 1), ROD.copy(), PRINT, placement=App.Placement(AXIS[_k], App.Rotation()))
+    add("Boom%d_EPn" % (_k + 1), EPN.copy(), PRINT, placement=ep_place(_k, "n"))
+    if not ROD_FUSED: add("Boom%d_Rod" % (_k + 1), ROD.copy(), PRINT, placement=App.Placement(AXIS[_k], App.Rotation()))
     add("Boom%d_EPf" % (_k + 1), EP.copy(), PRINT, placement=ep_place(_k, "f"))
 # ============================== WIRE ==============================
 add("Stand_Base", BASE_SHAPE, PRINT, "printed", BASE_PL); add("Stand_TE", TE_STAND, PRINT, "printed", STAND_TE_PL); add("Tip_TE", TE_TIP, PRINT, "printed", TIP_PL) if not TIP_PROBE else None
@@ -1406,7 +1461,7 @@ for _fr in dict.fromkeys(_f for _a, _b, _f in WSEG):
     if _fr != "BASE": WBODY[_fr] = ["Wire_" + _fr]
 doc.recompute()
 # ============================== POSE / DEGREES OF FREEDOM ==============================
-def _bn(k): return ["Boom%d_EPn" % k, "Boom%d_Rod" % k]
+def _bn(k): return BOOM_PARTS(k)[:-1]
 def _bf(k): return ["Boom%d_EPf" % k]
 BODY = {"M1": ["M1"]}
 if SHOULDER_LINKS == 2: BODY["M0"] = ["M0"]; BODY["DC"] = ["DC"]
@@ -1470,7 +1525,7 @@ if abs(KS - 1.0) > 1e-9 or abs(KT - 1.0) > 1e-9:
     for _n in _lifted: NEUT[_n] = App.Placement(V(0, 0, DZ_ARM), App.Rotation())
     for _n in list(PROXY): PROXY[_n] = _sshk(PROXY[_n], KT if _n.startswith("Stand_") else KS)
     _gk = ("TE_TIP", "TE_STAND", "TIP_SLIDER", "SCREW", "FERRULE", "BASE_SHAPE", "TIP_SLIDER_PRINT", "SCREW_PRINT")
-    for _n in ("EP", "ROD") + _gk + (("TIP_HOLDER", "PROBE_REF", "FER_P", "CLAMP_SCREW") if TIP_PROBE else ()): globals()[_n] = _sshk(globals()[_n], KT if (_n in _gk and TIP_PROBE) or _n == "BASE_SHAPE" else KS)
+    for _n in ("EP", "EPN", "ROD") + _gk + (("TIP_HOLDER", "PROBE_REF", "FER_P", "CLAMP_SCREW") if TIP_PROBE else ()): globals()[_n] = _sshk(globals()[_n], KT if (_n in _gk and TIP_PROBE) or _n == "BASE_SHAPE" else KS)
     CHAIN[:] = [(_f, _p, _sta(_c), _j) for _f, _p, _c, _j in CHAIN]
     TC[:] = [_sta(_c) for _c in TC]; CB[:] = [_sta(_c) for _c in CB]; BALL[:] = [_sva(_c) for _c in BALL]; AXIS[:] = [_sva(_c) for _c in AXIS]; FARB[:] = [_sva(_c) for _c in FARB]
     STK[:] = [tuple(_sta(_p) for _p in _t) for _t in STK]
@@ -1508,7 +1563,7 @@ def check_pose(P=None, tol=None):
     set_pose(P)
     names = list(COLL_BASE) + (["M0", "DC"] if SHOULDER_LINKS == 2 else []) + ["M1"]
     for k in range(1, NBOOM + 1):
-        names += ["Boom%d_EPn" % k, "Boom%d_Rod" % k, "Boom%d_EPf" % k]
+        names += BOOM_PARTS(k)
         if k < NBOOM and not INTER: names.append("Ball_S%d" % (k + 1))
         if k in STACKS: names += STACK_PARTS(k)
     names += list(COLL_HEAD)
@@ -1533,10 +1588,10 @@ def export_stl(folder):
     if _holder_print is not None: _holder_print.translate(V(0, 0, -_holder_print.BoundBox.ZMin))
     _clamp_print = None
     if TIP_PROBE:
-        _clamp_print = CLAMP_SCREW.copy(); _clamp_print.rotate(V(0, 0, 0), V(1, 0, 0), 90.0); _clamp_print.translate(V(0, 0, -_clamp_print.BoundBox.ZMin))        # standing on its knob, thread up               # printed standing on its end wall, cup up
+        _clamp_print = CLAMP_SCREW.copy(); _clamp_print.rotate(V(0, 0, 0), V(1, 0, 0), 0.0 if PH_SCREW_FLAT else 90.0); _clamp_print.translate(V(0, 0, -_clamp_print.optimalBoundingBox().ZMin))        # standing on its knob, thread up               # printed standing on its end wall, cup up
     os.makedirs(folder, exist_ok=True)
     jobs = [(n + ".stl", o.Shape) for n, o in OBJ.items() if ROLE[n] == "printed" and not n.startswith(("Boom", "Stand_", "Tip_"))]
-    jobs += [("End_piece_x%d.stl" % (2 * NBOOM), EP), ("Rod_x%d.stl" % NBOOM, ROD), ("Stand_base_x1.stl", _base_print), ] + ([("Stand_end_x1.stl", _stand_te_print), ("Probe_holder_x1.stl", _holder_print), ("Clamp_screw_x1.stl", _clamp_print), ("Slider_x1.stl", TIP_SLIDER_PRINT), ("Tension_screw_x1.stl", SCREW_PRINT)] if TIP_PROBE else ([("Tip_end_x2.stl", _tip_print)] if SAME_END else [("Stand_end_x1.stl", _stand_te_print), ("Tip_end_x1.stl", _tip_print)]) + [("Slider_x2.stl", TIP_SLIDER_PRINT), ("Tension_screw_x2.stl", SCREW_PRINT)])
+    jobs += ([("End_piece_x%d.stl" % NBOOM, EP), ("End_piece_rod_x%d.stl" % NBOOM, EPN)] if ROD_FUSED else [("End_piece_x%d.stl" % (2 * NBOOM), EP), ("Rod_x%d.stl" % NBOOM, ROD)]) + [("Stand_base_x1.stl", _base_print), ] + ([("Stand_end_x1.stl", _stand_te_print), ("Probe_holder_x1.stl", _holder_print), ("Clamp_screw_x1.stl", _clamp_print), ("Slider_x1.stl", TIP_SLIDER_PRINT), ("Tension_screw_x1.stl", SCREW_PRINT)] if TIP_PROBE else ([("Tip_end_x2.stl", _tip_print)] if SAME_END else [("Stand_end_x1.stl", _stand_te_print), ("Tip_end_x1.stl", _tip_print)]) + [("Slider_x2.stl", TIP_SLIDER_PRINT), ("Tension_screw_x2.stl", SCREW_PRINT)])
     for fn, shp in jobs:
         MeshPart.meshFromShape(Shape=shp, LinearDeflection=0.05 * KS, AngularDeflection=0.3).write(os.path.join(folder, fn))
     print("STL files written to", folder)
@@ -1559,11 +1614,12 @@ def export_step(folder):
         if axis is not None: c.rotate(V(0, 0, 0), V(*axis), ang)
         c.translate(V(0, 0, -c.BoundBox.ZMin)); return c
     jobs = [("Stand_base_x1", _b), ("Stand_end_x1" if (TIP_PROBE or not SAME_END) else "Stand_end_x2", _te), ("Slider_x1" if TIP_PROBE else "Slider_x2", _sl), ("Tension_screw_x1" if TIP_PROBE else "Tension_screw_x2", _sc),
-            ("M_link_x%d" % nM, _onbed(_SH_M, k=KS)), ("End_piece_x%d" % (2 * NBOOM), _onbed(EP, (1, 0, 0), 180.0)), ("Rod_x%d" % NBOOM, _onbed(ROD, (0, 1, 0), -90.0))]
+            ("M_link_x%d" % nM, _onbed(_SH_M, k=KS))]
+    jobs += [("End_piece_x%d" % NBOOM, _onbed(EP, (1, 0, 0), 180.0)), ("End_piece_rod_x%d" % NBOOM, _onbed(EPN, (1, 0, 0), 180.0))] if ROD_FUSED else [("End_piece_x%d" % (2 * NBOOM), _onbed(EP, (1, 0, 0), 180.0)), ("Rod_x%d" % NBOOM, _onbed(ROD, (0, 1, 0), -90.0))]
     if _SH_DC is not None: jobs.append(("DC_connector_x%d" % nDC, _onbed(_SH_DC, k=KS)))
     if TIP_PROBE:
         _h = TIP_HOLDER.copy(); _h.translate(V(0, 0, -_h.BoundBox.ZMin))
-        _c = CLAMP_SCREW.copy(); _c.rotate(V(0, 0, 0), V(1, 0, 0), 90.0); _c.translate(V(0, 0, -_c.BoundBox.ZMin))
+        _c = CLAMP_SCREW.copy(); _c.rotate(V(0, 0, 0), V(1, 0, 0), 0.0 if PH_SCREW_FLAT else 90.0); _c.translate(V(0, 0, -_c.optimalBoundingBox().ZMin))          # flat screw: lying on its flat side
         jobs += [("Probe_holder_x1", _h), ("Clamp_screw_x1", _c)]
     elif not SAME_END:
         _t = TE_TIP.copy(); _t.translate(V(0, 0, -TE_TIP.BoundBox.ZMin)); jobs.append(("Tip_end_x1", _t))
@@ -1671,15 +1727,15 @@ if App.GuiUp:
 # ============================== COLLISION GUARD: a move may not create a new collision ==============================
 CN = list(COLL_BASE) + (["M0", "DC"] if SHOULDER_LINKS == 2 else []) + ["M1"]
 for _k in range(1, NBOOM + 1):
-    CN += ["Boom%d_EPn" % _k, "Boom%d_Rod" % _k, "Boom%d_EPf" % _k]
+    CN += BOOM_PARTS(_k)
     if _k < NBOOM and not INTER: CN.append("Ball_S%d" % (_k + 1))
     if _k in STACKS: CN += STACK_PARTS(_k)
 CN += list(COLL_HEAD)
 SKIP_PAIRS = set()
 for _k in range(1, NBOOM + 1):
-    _t = ["Boom%d_EPn" % _k, "Boom%d_Rod" % _k, "Boom%d_EPf" % _k]
-    for _i in range(3):
-        for _j in range(_i + 1, 3): SKIP_PAIRS.add(frozenset((_t[_i], _t[_j])))
+    _t = BOOM_PARTS(_k)
+    for _i in range(len(_t)):
+        for _j in range(_i + 1, len(_t)): SKIP_PAIRS.add(frozenset((_t[_i], _t[_j])))
 
 class Guard:
     """Part-against-part overlap test. While a joint turns, only (moving part, fixed part) pairs can change, so only those are tested.
@@ -2098,3 +2154,8 @@ if App.GuiUp:
 if START_POSE and not (App.GuiUp and OPEN_PANEL):                    # without the panel: just pose the model
     try: set_pose({j: tuple(START_POSE.get(j, (0.0, 0.0, 0.0))) for j in JOINTS})
     except Exception: import traceback; traceback.print_exc()
+# show the arm only now: the neutral pose it is built in is never seen
+if App.GuiUp:
+    for _o in OBJ.values(): _o.ViewObject.Visibility = True
+    try: Gui.getDocument(doc.Name).activeView().viewIsometric(); Gui.getDocument(doc.Name).activeView().fitAll()
+    except Exception: pass
