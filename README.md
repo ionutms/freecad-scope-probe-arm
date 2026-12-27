@@ -10,16 +10,18 @@ This is the **wire pen repo** (working title: wire pen probe stand). Like [freec
 
 > **Status:** first test prints made, not yet a working arm. Three things broke and were redesigned or are still open: the slider at the ferrule (redesigned), the clamp screw, which was printed standing up (redesigned to print lying flat), and the ferrules on the wire (still open, see [Known limits](#known-limits)). The newest parts are checked in FreeCAD only. In FreeCAD 1.1 on Windows every part is a valid single solid, the neutral pose and the start pose have no overlaps, and the wire path is clear of the material. The holding margins are calculated, not measured, and in the worst case they are **below 1** (see [Holding margins](#holding-margins-read-this-before-printing)).
 
+The arm is not fixed: you can [compose your own](#composing-the-arm) from the same parts in the panel, with any number of links and with or without booms.
+
 ## The parts
 
-Default chain, two booms (joint names in brackets):
+The standard arm with two booms (joint names in brackets):
 
 ```
 base cup -> M0 -> DC -> M1 -> BOOM 1 -> M2 -> DC2 -> M3 -> BOOM 2 -> M4 -> DC3 -> M5 -> probe holder
-  [J0a]    [J0b] [J1a] [J1b]   [T1]    [J2a] [J2b] [J2c] [J2d]  [T2]  [J3a] [J3b] [J3c] [J3d]
+  [J0a]    [J0b] [J1a] [J1b]   [T1]    [J2a] [J2b] [J3a] [J3b]  [T2]  [J4a] [J4b] [J5a] [J5b]
 ```
 
-14 joints. A **J** joint is a ball in a cone seat (tilt up to 25 degrees in any direction, plus spin). A **T** joint is the twist of a boom about its rod, where the near end piece plugs into the far one. Stretched out (the picture below), the probe holder is about 315 mm from the mast (490 mm at full size); folded (the picture above) the arm stands next to the base.
+14 joints. A **J** joint is named after its link: `J3a` is the first ball of M3 (towards the base), `J3b` the second one (towards the probe). It is a ball in a cone seat (tilt up to 25 degrees in any direction, plus spin). A **T** joint is the twist of a boom about its rod, where the near end piece plugs into the far one. Stretched out (the picture below), the probe holder is about 315 mm from the mast (490 mm at full size); folded (the picture above) the arm stands next to the base.
 
 ![The arm stretched out (neutral pose)](images/stretched_iso.png)
 
@@ -39,14 +41,14 @@ base cup -> M0 -> DC -> M1 -> BOOM 1 -> M2 -> DC2 -> M3 -> BOOM 2 -> M4 -> DC3 -
 | 12 | Ferrule | bought | 2 | | At the slider: an insulated wire-end ferrule with a 4 x 4 mm plastic collar, a 1.5 mm metal tube and 14 mm overall (`FER_COLLAR_D`, `FER_COLLAR_L`, `FER_TUBE_D`, `FER_LEN`). In the probe holder: a 3.3 x 3.1 mm crimp ferrule. |
 | 13 | Ballast | bought | | | For the pocket under the base (see [Known limits](#known-limits)). |
 
-Total printed weight with the default settings: **110.4 g** (411.0 g at full size, not rebuilt with the newer parts) (PETG, 100 % fill). The numbers 1 to 10 are the same in the pictures of the [Printing](#printing) section.
+The quantities are for the standard arm. Total printed weight with the default settings: **110.4 g** (411.0 g at full size, not rebuilt with the newer parts) (PETG, 100 % fill). The numbers 1 to 10 are the same in the pictures of the [Printing](#printing) section.
 
 ![Top view of the stretched arm](images/stretched_top.png)
 
 ## Install and run
 
-1. Install [FreeCAD](https://www.freecad.org/) (1.1 was used).
-2. Copy `ProbeStand_OneBoom_Combined.FCMacro` into your FreeCAD macro folder (**Macro > Macros...** shows it).
+1. Install [FreeCAD](https://www.freecad.org/) (1.1 and 26.3 were used).
+2. Copy `ProbeStand_OneBoom_Combined.FCMacro` into your FreeCAD macro folder (**Macro > Macros...** shows it; every FreeCAD version has its own).
 3. Copy `wire_harness.py` from [freecad-wire-harness](https://github.com/ionutms/freecad-wire-harness) into the same folder. It draws the rotation gizmo. Without it the panel still opens, but the pose can then only be set from the Python console (`CTRL.set_value`).
 4. **Macro > Macros...**, pick `ProbeStand_OneBoom_Combined`, **Execute**.
 
@@ -56,41 +58,72 @@ Running the macro again builds a new document and replaces the panel; the old mo
 
 ## The panel
 
-![The Probe stand panel](images/panel.png)
+<img src="images/panel.png" alt="The Probe stand panel, with a boom just added after M0" width="356">
 
 The **Probe stand** panel docks next to the 3D view. It is not modal: it stays open while you work.
 
 | Control | What it does |
 | --- | --- |
-| Joint list | One entry per joint (see the table below). The panel opens with **J1b**, the elbow, selected. |
+| Joint list | One entry per joint (see the table below). The panel opens with **J1b**, the elbow of the standard arm, selected. |
 | `<` and `>` | Select the previous or the next joint. |
 | Gizmo step | The angle of one arrow-key step, and the snap of a ring drag: 0.1, 0.5, 1, 5, 15 or 45 degrees. |
 | Gizmo size | Size of the gizmo in the 3D view, 50 to 300 %. |
 | Reset joint | Back to neutral for the selected joint. |
-| Reset all | Back to the neutral (stretched) pose. The arm starts in `START_POSE`, the folded pose in the first picture; it stays hidden while the macro builds it and is shown once, in that pose. |
-| M length + Rebuild | Changes the length of all M links, in mm of the finished model (23 .. 73 mm; 36 .. 120 mm at full size), and rebuilds the model (about 20 to 40 seconds). The pose is kept if it is still free of collisions. |
+| Reset all | Back to the neutral (stretched) pose. The standard arm starts in `START_POSE`, the folded pose in the first picture, any other arm stretched out; it stays hidden while the macro builds it and is shown once, in that pose. |
+| Compose the arm | Choose the pieces of the arm and build it (see [Composing the arm](#composing-the-arm)). |
 | Export STEP | Asks for a folder and writes one STEP file per printed part into it, turned the way it is printed (see [STEP files](#step-files)). The files do not depend on the pose. |
 
 **Posing.** Pick a joint in the list or click a part in the 3D view, then drag a ring of the gizmo. The gizmo sits on the selected joint: the red and green rings tilt the joint about its two ring axes, the blue ring spins it about the cup axis, and a **T** joint has one ring that twists the boom about its rod. Hold **Shift** for fine steps, press the **arrow keys** for one step of the gizmo step size, press **Esc** to cancel a drag. The status bar and the Report view show the pose of the selected joint, for example `J2b: tilt 12.0 deg toward 90 deg, spin 0.0 deg` (the tilt, the direction it tilts toward, and the spin).
 
 **Collisions.** Every move is checked against the other parts. A turn that would create a new overlap stops at the last clear angle and the status bar says why (`J2b not changed: ...`). Overlaps that already exist in a pose are listed with their volume.
 
+The joints of the standard arm (another arm has its own list, by the same rule):
+
 | Joint | Where it is |
 | --- | --- |
-| J0a | stand cup, lower ball of M0 |
-| J0b | top ball of M0 in the connector DC |
-| J1a | lower ball of M1 in the connector DC |
-| J1b | top ball of M1 (the cup of boom 1) |
+| J0a, J0b | M0: first ball in the cup of the base, second ball in the connector DC |
+| J1a, J1b | M1: first ball in the connector DC, second ball in the near cup of boom 1 |
 | T1 | boom 1 twist about its rod |
-| J2a | upper ball of M2 in the end cup of boom 1 |
-| J2b | lower ball of M2 in the connector DC2 |
-| J2c | upper ball of M3 in the connector DC2 |
-| J2d | lower ball of M3 in the near cup of boom 2 |
+| J2a, J2b | M2: first ball in the far cup of boom 1, second ball in the connector DC2 |
+| J3a, J3b | M3: first ball in the connector DC2, second ball in the near cup of boom 2 |
 | T2 | boom 2 twist about its rod |
-| J3a | upper ball of M4 in the end cup of boom 2 |
-| J3b | lower ball of M4 in the connector DC3 |
-| J3c | upper ball of M5 in the connector DC3 |
-| J3d | lower ball of M5 in the cup of the probe holder |
+| J4a, J4b | M4: first ball in the far cup of boom 2, second ball in the connector DC3 |
+| J5a, J5b | M5: first ball in the connector DC3, second ball in the cup of the probe holder |
+
+## Composing the arm
+
+The arm is a row of M links. Between two links there is either a DC connector, which goes straight on, or a boom, which is an elbow. The section **Compose the arm** of the panel lists every piece from the base to the probe, with a drawing of the arm above it.
+
+![Three composed arms](images/compose_examples.png)
+
+1. Select a piece in the list, or click it in the drawing.
+2. Change the arm:
+
+| Control | What it does |
+| --- | --- |
+| + Link | Adds an M link, with a DC connector, after the selected piece. |
+| + Boom | Adds a boom, and the M link that follows it, after the selected piece. This works between any two links. |
+| Remove | Takes the selected piece out. A link and its connector or boom always go together. |
+| Selected | For a connector or a boom: makes it a connector, or a boom, and sets where the arm goes on after the boom: up, front (away from the base, towards -y), down, back, or a diagonal. |
+| M length | Length of all M links between the ball centres, in mm of the finished model (23 .. 73 mm; 36 .. 120 mm at full size). |
+| Undo | Back to the arm in the 3D view. |
+| Build | Builds the arm (about half a minute to two minutes) and replaces the model in the 3D view. The pose is kept only if just the M length changed and the pose is still free of collisions. |
+
+The text under the drawing shows how many parts to print, how far out and how high the probe is, and the length of the wire. The holding margin of the weakest joint appears after **Build**. Pieces that would hit the base, the tensioner, the table or another piece turn red. This quick test is for the stretched arm only; the exact collision test runs on the built model.
+
+An arm can have up to 20 links and 6 booms. All these arms were built in FreeCAD, with valid parts and no overlaps when stretched out (16 mm version):
+
+| Arm, from the base | Printed parts | Wire | Weakest joint |
+| --- | --- | --- | --- |
+| 2 links, boom up, 1 link | 12 | 328 mm | 0.88 |
+| 4 links, no boom | 13 | 360 mm | 0.74 |
+| 2 links, boom up, 2 links | 14 | 394 mm | 0.65 |
+| standard arm: 2 links, boom front, 2 links, boom front, 2 links | 19 | 561 mm | 0.29 |
+| 1 link, boom up, 2 links, boom front, 1 link, boom front, 2 links | 20 | 595 mm | 0.13 |
+
+Each boom costs about half of the wire tension, a link only makes the arm longer: **for an arm that holds well, use links and few booms** (see [Holding margins](#holding-margins-read-this-before-printing)). A single link without a boom does not work: the probe hits the base.
+
+A composed arm lasts until you run the macro again. To keep it, set `LINKS` and `DIRS` at the top of the macro.
 
 ## Settings
 
@@ -113,12 +146,9 @@ All settings are plain variables at the top of the macro.
 | `PH_SLOT`, `PH_SLOT_X`, `PH_SLOT_R` | 3.5, 5.2, 2.5 | Slot along the arm of the probe holder: its width (0 = none), the distance of its end from the wire axis, and the rounding where it opens into the clamp. |
 | `PH_FILL`, `PH_CUT` | True, 9 | Fill the corners between the ring and the tabs; length of the sloped cut on the upper corner of the ring (0 = none). |
 | `PH_SCREW_FLAT`, `PH_HANDLE_W`, `PH_HANDLE_L` | True, 18, 6 | Clamp screw with two flat sides, printed lying down, and the size of its handle. False = the old screw with a round knob, printed standing. |
-| `NBOOM` | 2 | Number of booms (1 .. 3). |
-| `ARM_LINKS` | 2 | What joins one boom to the next: 2 = an M - DC - M stack, 0 = one loose ball. |
-| `ELBOW_ANG` | (90, 0) | Direction in which the stack after boom 1 and boom 2 points, in degrees about the rod axis (90 = sideways to -y, 270 = +y, 0 = up, 180 = down). |
-| `TIP_ANG` | 90 | The same for the tip side after the last boom. `TIP_ANG = ELBOW_ANG[0]` gives the stretched arm, `ELBOW_ANG[0] + 180` folds it back. |
-| `TIP_LINKS` | 2 | Tip side: 2 = M - DC - M, 1 = a single M link. |
-| `M_LEN` | 36 mm (55 at full size) | Ball-centre distance of the M links (the panel's M length box). |
+| `LINKS` | (2, 2, 2) | The arm: number of M links in each section, from the base on. A DC connector sits between two links of a section, a boom between two sections. `(4,)` is an arm of four links without a boom. |
+| `DIRS` | (90, 90) | One direction per boom, in degrees about the rod axis: where the arm goes on after it (0 = up, 90 = front, towards -y, 180 = down, 270 = back). Always one entry less than `LINKS`. |
+| `M_LEN` | 36 mm (55 at full size) | Ball-centre distance of the M links (M length in the panel). |
 | `WIRE_THICK`, `WIRE_T` | 2.5, 400 | Wire diameter (mm) and tension (N, full size). The macro limits the wire to what the ball allows (2.09 mm at 16 mm) and scales the tension (151 N). |
 | `START_POSE` | T1 68.125, T2 180 | Pose at start; `{}` = all joints neutral. A pose that collides is dropped. |
 | `OPEN_PANEL`, `RUN_CHECKS` | True, True | Open the panel; print the report and the holding margins. |
@@ -129,7 +159,7 @@ All settings are plain variables at the top of the macro.
 
 The pictures are not to scale. The numbers are the part numbers of the table above. The M link and the DC connector stand on their axis (a ball or a rim on the bed), both end pieces stand on the rim of their cup, the clamp screw lies on one of its flat sides, and the base prints upside down with the deck on the bed.
 
-Print the parts in this number at the default settings: 1 stand base, 1 stand end, 1 slider, 1 tension screw, 6 M links, 3 DC connectors, 2 far end pieces, 2 near end pieces, 1 probe holder, 1 clamp screw. With other settings (`NBOOM`, `TIP_LINKS`) the numbers change; the console prints them when you press **Export STEP**.
+Print the parts in this number at the default settings: 1 stand base, 1 stand end, 1 slider, 1 tension screw, 6 M links, 3 DC connectors, 2 far end pieces, 2 near end pieces, 1 probe holder, 1 clamp screw. For another arm the panel shows the numbers, and the console prints them when you press **Export STEP**.
 
 The macro is shaped for printing (45-degree cones and fillets, teardrop holes, hexagonal windows with a 45-degree roof), but **not every part is free of overhangs**. This table was measured on the full-size STEP files in the print orientation of the picture (the 16 mm parts have the same shapes; the areas are about 0.38 times these): the area of the faces that face down and are more than 46 degrees from vertical, without the face on the bed. "Flat" means part of that area is flat roofs, which print as short bridges.
 
@@ -157,7 +187,7 @@ To get files for other settings, change them in the macro, run it and press **Ex
 
 ## STEP files
 
-The `models/` folder has a STEP file for each printed part, made at the default sizes (the 16 mm version) and turned the way the part is printed (see the picture in the Printing section). The files do not include the wire, the ferrules or the stand-in probe, which are not printed.
+The `models/` folder has a STEP file for each printed part, made at the default sizes (the 16 mm version) and turned the way the part is printed (see the picture in the Printing section). The parts are the same for every composed arm with the default M length; only the number to print changes. The files do not include the wire, the ferrules or the stand-in probe, which are not printed.
 
 | File | Part | How many to print | Size when printed (mm) |
 | --- | --- | --- | --- |
@@ -187,7 +217,7 @@ ns["export_step"](r"C:\path\to\models")
 
 ## Shopping list
 
-- About 560 mm of 2 mm wire or Dyneema string (at most 2.09 mm). The macro cuts the wire at 561 mm (549 mm of path plus 12 mm for the crimps); the wire can be a little longer for the knob.
+- About 560 mm of 2 mm wire or Dyneema string (at most 2.09 mm), for the standard arm. The macro cuts the wire at 561 mm (549 mm of path plus 12 mm for the crimps); the wire can be a little longer for the knob.
 - One insulated wire-end ferrule for the slider: 4 mm collar, 4 mm long, 1.5 mm tube, 14 mm overall (set your own size with `FER_COLLAR_D`, `FER_COLLAR_L`, `FER_TUBE_D`, `FER_LEN`).
 - One crimp ferrule for the probe holder, about 3.3 mm outside diameter and 3.1 mm long.
 - Ballast for the pocket under the base: steel shot set in epoxy, steel discs or lead sheet. See [Known limits](#known-limits) for how much.
@@ -211,18 +241,18 @@ Set `FER_COLLAR_D`, `FER_COLLAR_L`, `FER_TUBE_D` and `FER_LEN` to the size of yo
 
 For every joint the macro compares the holding torque of the wire friction with the load torque: a probe (37.9 g at 16 mm, the 100 g full-size test weight scaled like the forces), 1 N pushes down and sideways at the probe tip, and the weight of everything beyond the joint. It takes 4000 random poses with every ball tilted up to its limit and keeps the worst. A margin below 1 means that in the worst of those poses the joint may slip. With the default two-boom arm:
 
-| Joint | J0a | J0b | J1a | J1b | J2a | J2b | J2c | J2d | J3a | J3b | J3c | J3d |
+| Joint | J0a | J0b | J1a | J1b | J2a | J2b | J3a | J3b | J4a | J4b | J5a | J5b |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Margin, 16 mm | 0.44 | 0.48 | 0.51 | 0.55 | 0.29 | 0.33 | 0.38 | 0.46 | 0.29 | 0.40 | 0.55 | 1.02 |
+| Margin, 16 mm | 0.44 | 0.47 | 0.51 | 0.54 | 0.29 | 0.33 | 0.38 | 0.46 | 0.29 | 0.40 | 0.56 | 1.02 |
 | Margin, full size | 0.48 | 0.52 | 0.57 | 0.64 | 0.34 | 0.40 | 0.48 | 0.60 | 0.45 | 0.65 | 0.98 | 1.60 |
 
 The macro prints this table (with the torques) in the FreeCAD Report view every time it runs.
 
-With one boom the margins were more than twice as good (the worst joint, J2a, was 0.71). Each boom costs about half of the wire tension (0.456: the wire rubs in the two bends of the end pieces), and the load arm of the probe grows from 267 mm to 492 mm (full size). What helps: less friction in the bends (a PTFE tube or a lubricated wire: `MU_W` 0.10 gives 0.73 per boom instead of 0.456), TPU seats, a lighter probe, shorter M links, or a folded pose. The wire friction is an assumption (`MU_W` = 0.25), so real numbers need a print test.
+With one boom and the same links (2, boom up, 2) the worst joint, J2a, has 0.65 instead of 0.29. Each boom costs about half of the wire tension (0.456: the wire rubs in the two bends of the end pieces), and the load arm of the probe grows from 267 mm to 492 mm (full size). What helps: less friction in the bends (a PTFE tube or a lubricated wire: `MU_W` 0.10 gives 0.73 per boom instead of 0.456), TPU seats, a lighter probe, shorter M links, or a folded pose. The wire friction is an assumption (`MU_W` = 0.25), so real numbers need a print test.
 
 ## Size (16 mm and full size)
 
-The macro builds the **16 mm version** by default (`PRESET = 16`). `PRESET = 0` builds the earlier full-size design; the panel's Rebuild keeps the size.
+The macro builds the **16 mm version** by default (`PRESET = 16`). `PRESET = 0` builds the earlier full-size design; **Build** in the panel keeps the size.
 
 | | 16 mm (`PRESET = 16`, default) | Full size (`PRESET = 0`) |
 | --- | --- | --- |
@@ -249,13 +279,14 @@ The holding grip falls roughly with the cube of the ball size, so the 16 mm arm 
 - The 16 mm version is built and checked in FreeCAD only (see [Size](#size-16-mm-and-full-size)).
 - The new slider (`FER_SEAT`) is checked in FreeCAD only. Its floor is 3 mm instead of 0.9 mm, so for the same pull the bending stress there should be about ten times lower; that is a hand estimate, not a test. Print one and pull-test it before relying on it. The keyhole opening faces the open side of the trough (`TIP_SLOT = 1`): only the wire tension and the wire hole of the stand end keep the ferrule centred.
 - The probe holder still has the pocket for the small 3.3 x 3.1 mm crimp ferrule. An insulated wire-end ferrule does not fit there.
+- The red marks of the composer are a quick test of the stretched arm. After folding a new arm, check the pose with the gizmo: it stops at a collision.
 - The collision test uses FreeCAD boolean operations and is slow in some blocked poses. The parts of one boom are never tested against each other: they only turn about their common axis, and the boolean operation between them froze FreeCAD at some twist angles. For the two-part boom, a separate check at twelve twist angles found no overlap.
 
 ## Files
 
 | File | What it is |
 | --- | --- |
-| `ProbeStand_OneBoom_Combined.FCMacro` | The macro: parameters, every part, the wire path, the pose panel, the collision test, the holding margins and the STEP and STL export. The header of the file explains the design decisions. |
+| `ProbeStand_OneBoom_Combined.FCMacro` | The macro: parameters, every part, the wire path, the pose panel with the composer, the collision test, the holding margins and the STEP and STL export. The header of the file explains the design decisions (its older notes use earlier setting and joint names). |
 | `models/` | STEP files of all ten printed parts at the default sizes (16 mm version). |
 | `images/` | The pictures used in this README. |
 | `LICENSE` | The MIT license. |

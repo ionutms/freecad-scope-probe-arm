@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 """ProbeStand_OneBoom_Combined.FCMacro - THE probe stand macro (replaces ProbeStand_OneBoom and ProbeStand_OneBoom_Test): a flat 20 mm base (open underneath, ballast of your choice) with the wire tensioner standing on TOP of it (the tip end, upside down),
 ball links (M0 .. M5 with the default two booms; M0 .. M3 with one), double-cup connectors (DC, DC2, DC3), NBOOM booms (default 2: a second arm) and a straight TIP TENSIONER END at the free end (TIP_PROBE = True: a scope probe holder instead). No probe head, no carriage, no lead screw.
+COMPOSING THE ARM: any number of links and booms, set by LINKS and DIRS below or piece by piece in the panel (Compose the arm). Joints are named after their link: J3a / J3b = first / second ball of M3, T1 = twist of boom 1.
+  The notes below were written for older versions: NBOOM, TIP_ANG, ELBOW_ANG, ARM_LINKS and TIP_LINKS are gone (LINKS and DIRS replace them), and their joint names J2c, J2d, J3a .. J3d are now J3a, J3b, J4a .. J5b.
 
 PRINCIPLE  ONE wire (WIRE_THICK = 2.5 mm) runs through the centre of every ball. When it is tensioned (WIRE_T = 400 N at full size) it presses every ball into its conical
   seat and the friction locks all joints at once; slackening it frees them. Poses are set with the panel and the rotation gizmo (wire_harness.py), which refuse a move that creates a collision.
@@ -220,11 +222,9 @@ RB         = 13           # radius of every ball and of both cups of the boom (d
 R1         = RB           # shoulder ball J1a (base cup <-> M1): same radius as all other balls, so M1 and M2 are the same part
 BOOM_L     = 35           # cup centre to cup centre of a boom (all booms identical) = 2 x XF + rod length: 35 = a 3 mm rod; 32 = no rod (short coupler peg instead)
 BOOM_A     = 40           # cup centre -> boom axis (crank height)
-TIP_Z      = 35           # probe tip height in the neutral pose (only used with SHOULDER_LINKS = 1; with 2 links it follows from MAST_TOP)
-NBOOM      = 2            # booms: 1 = shoulder link, one boom, tip side;  2 (default) = a SECOND ARM: boom 1 -> M2 -> DC2 -> M3 -> boom 2 -> M4 -> DC3 -> M5 -> tip end (see ARM_LINKS);  3 = a third one. All booms identical
-TIP_ANG    = 90           # where the tip side (M2, DC2, M3, tip end) points = direction of the cup at the far end of the boom (deg about the rod axis): 180 = hangs down (the 159 mm long tip side then runs into the base), 90 / 270 = sideways (default), 0 = up
-ARM_LINKS  = 2            # what joins one boom to the next (only NBOOM > 1): 2 = a connector stack M - DC - M (the same stack as the tip side: two links and a double cup, joints J2a .. J2d, J3a ..), 0 = one loose ball between the two end pieces (old)
-TIP_LINKS  = 2            # tip side, mirror of the shoulder (M0, DC, M1): 2 = boom -> M2 -> connector DC2 -> M3 -> tip end (joints Jna .. Jnd);  1 = boom -> M2 -> tip end (Jna, Jnb)
+LINKS      = tuple(_OV.get("LINKS", (2, 2, 2)))       # THE ARM: number of M links in every section, from the base on; a connector DC sits between two links of a section (3 = M - DC - M - DC - M), a boom between two sections. (2,) = no boom at all
+DIRS       = tuple(_OV.get("DIRS", (90, 90)))         # one direction per boom = where the arm goes on after it (deg about the rod axis): 0 = up, 90 = front (towards -y), 180 = down, 270 = back. Always one entry less than LINKS
+LINKS_MAX, BOOMS_MAX = 20, 6                          # limits of the panel (whole arm)
 M_LEN      = _OV.get("M_LEN", 55)   # LENGTH OF THE M LINKS (also in the panel: "M length" + Rebuild) = ball-centre distance (design-size mm): M0, M1 (shoulder) and M2, M3 (tip side) are the same part, printed four times. Allowed: 36 .. 120 (shorter: the stop rings meet, longer: the rod is too slim)
 M_LEN_TIP  = _OV.get("M_LEN_TIP", 0)   # length of the tip side links M2, M3 if they should differ from M0, M1 (then they are two parts, printed twice each); 0 = the same as M_LEN. The probe tip height follows from the lengths and the stand height
 _ml0 = (M_LEN, M_LEN_TIP)
@@ -289,7 +289,6 @@ WIRE_D     = 1.5           # design-size wire diameter (only used with WIRE_FINI
 TILT_MAX   = 25.0         # tilt limit of one ball
 ZG         = 4.5          # half gap between the two cups that hold one loose ball (sets the cup rim height)
 RS         = 12.5         # boom stem radius
-ELBOW_ANG  = (90, 0)       # cup direction at the far end of boom 1 and boom 2 (deg about the rod axis; any angle): 90 = the stack between the booms runs sideways towards -y (default), 270 = towards +y, 0 = up, 180 = down; only used when NBOOM > 1. With TIP_ANG = ELBOW_ANG[0] the arm is stretched out, with TIP_ANG = ELBOW_ANG[0] + 180 it is folded back (Z)
 XF         = 16            # cup axis -> rod flange face (round spigot sits here)
 BEND_R     = 12            # radius of the rounded wire path inside every end piece (wire turns 90 deg along this arc)
 EP_CHAMFER = 2.0           # boom end pieces: 45 deg chamfer on the outer edge of the cup block, where the elbow leaves it (0 = none; max RS-side ledge: rho - RS)
@@ -336,12 +335,12 @@ if PRESET == 16:
     M_LEN = max(36.0, min(M_LEN_MAX, float(_OV["M_LEN"]))) if "M_LEN" in _OV else 36.0 * 2.0 * RB / BALL_D   # default 36 mm finished between the ball centres; the panel's M length wins
     LINK_D = M_LEN; LINK_T = M_LEN_TIP if M_LEN_TIP > 0 else M_LEN
 
-NBOOM = max(1, min(3, int(round(NBOOM))))
-INTER = NBOOM > 1 and int(round(ARM_LINKS)) == 2          # the booms are joined by an M - DC - M stack (False: one loose ball)
+# (the notes at the top of this file were written for older versions: joints are now named after their link, see CHAIN)
+NBOOM = len(LINKS) - 1                 # number of booms
+if len(DIRS) != NBOOM: raise ValueError("DIRS needs one direction per boom: %d entries for LINKS = %r" % (NBOOM, LINKS))
+LINKS = [max(1, int(round(_n))) for _n in LINKS]
+COMPOSED = (LINKS, [_a % 360 for _a in DIRS]) != ([2, 2, 2], [90, 90])      # another arm than the standard one: its first pose is the neutral one, not START_POSE
 TIP_SLOT = max(-1, min(1, int(round(TIP_SLOT))))
-HEAD_BALLS = 2                 # fixed: the tip end is a cup, it needs the head link M2
-TIP_LINKS = 2 if int(round(TIP_LINKS)) == 2 else 1
-SHOULDER_LINKS = 2        # fixed: stand cup -> M0 -> connector DC -> M1 (the mast height follows from the base, see MAST_TOP below)
 MU_W = 0.25    # wire sliding friction in the bare printed bend (assumed)
 MU_CH = MU_W        # friction of the wire on the two printed drums of the base (assumed like the other bare bends; about 0.10 with a PTFE sleeve or a lubricated wire)
 BASE_EFF = math.exp(-MU_CH * math.pi)   # tension left at the cup after the two 90 deg turns on the drums of the base (capstan: exp(-mu * pi / 2) each): 0.456 at mu = 0.25, 0.730 at 0.10
@@ -444,44 +443,96 @@ L = BOOM_L; A = BOOM_A
 def dvec(th): return V(0, -math.sin(math.radians(th)), math.cos(math.radians(th)))   # direction a cup opens in
 def tp(v): return (v.x, v.y, v.z)
 def upz(d): return d if d.z > -0.5 else d * (-1)
-HD  = LINK_T if HEAD_BALLS == 2 else 0     # distance between the last boom ball and the head pivot
-D1 = LINK_D
-if SHOULDER_LINKS == 2:      # stand cup -> M0 -> connector DC -> M1: the stand cup stays at MAST_TOP, the probe tip height follows from the stack
-    C0a = (0, 0, MAST_TOP); C0b = (0, 0, MAST_TOP + LINK_D); C1a = (0, 0, C0b[2] + DC_D)
-    N1 = C1a[2] + D1; TIP_Z = N1 - 106 - HD
-else:                        # stand cup -> M1: the mast height follows from the probe tip height TIP_Z
-    N1 = TIP_Z + 106 + HD; MAST_TOP = N1 - D1; C0a = C0b = None; C1a = (0, 0, MAST_TOP)
-C1b = (0, 0, N1); CBASE = C0a if SHOULDER_LINKS == 2 else C1a      # CBASE = centre of the ball in the stand cup
-ANG_F = [ELBOW_ANG[_i] % 360 for _i in range(NBOOM - 1)] + [TIP_ANG % 360]       # cup direction at the FAR end of each boom
-ANG_N = [180] + [(a + 180) % 360 for a in ANG_F[:NBOOM - 1]]        # cup direction at the NEAR end of each boom
-S_ARM = LINK_T + DC_D + LINK_T                                  # length of one connector stack (M - DC - M), upper ball of the first link -> lower ball of the second one
-BALL = [V(*C1b)]; AXIS = []; FARB = []                         # BALL[k] = near ball of boom k+1 (the last entry: the head ball), FARB[k] = ball in the far cup of boom k+1
-for _k in range(NBOOM):
-    _a0 = BALL[_k] - dvec(ANG_N[_k]) * A                    # rod axis point at the near cup
-    _fb = _a0 + V(L, 0, 0) + dvec(ANG_F[_k]) * A
-    AXIS.append(_a0); FARB.append(_fb)
-    BALL.append(_fb + dvec(ANG_F[_k]) * S_ARM if (INTER and _k < NBOOM - 1) else _fb)       # the next boom starts at the lower ball of the stack
-CB = [tp(_b) for _b in BALL]; C4b = tp(FARB[NBOOM - 1])     # ball centres; C4b = the head ball (far cup of the last boom)
-XH, YH = C4b[0], C4b[1]
-# the tip side (M2, DC2, M3, tip end) is built hanging straight down from the far cup of the boom, the centre of that cup is the origin (canonical frame), and placed by HEADPL:
-SPL = [App.Placement(FARB[_s], App.Rotation(V(1, 0, 0), ANG_F[_s] - 180)) for _s in range(NBOOM)]       # frame of the stack that hangs from the far cup of boom s+1: turned about the rod axis so that it points where that cup opens (180 = down)
-HEADPL = SPL[-1]                                                                     # the tip side is the last stack
-HZ4a = -HD                                                                        # lower ball of M2
-if TIP_LINKS == 2: HZ5a = HZ4a - DC_D; HZ5b = HZ5a - LINK_T; HZT = HZ5b          # M2 -> connector DC2 -> M3 -> tip end: the same stack as M0 -> DC -> M1 on the shoulder (HZ5a = upper ball of M3, HZ5b = lower ball of M3 = cup of the tip end)
-else: HZ5a = HZ5b = None; HZT = HZ4a
-def _hp(z): return tp(HEADPL.multVec(V(0, 0, z)))                                # point on the axis of the tip side (canonical z) -> global
-C4a = _hp(HZ4a); CT = _hp(HZT); C5a = _hp(HZ5a) if TIP_LINKS == 2 else None; C5b = _hp(HZ5b) if TIP_LINKS == 2 else None
-HZI5a = HZ4a - DC_D; HZI5b = HZI5a - LINK_T                                         # the same stack between two booms (always M - DC - M)
-def _hps(s, z): return tp(SPL[s].multVec(V(0, 0, z)))
-STK = [(tp(FARB[_s]), _hps(_s, HZ4a), _hps(_s, HZI5a), _hps(_s, HZI5b)) for _s in range(NBOOM)]      # per boom: (far cup centre, lower ball of the first link, upper ball of the second link, lower ball of the second link)
-STACKS = list(range(1, NBOOM + 1)) if INTER else [NBOOM]                             # the stacks s that exist (s hangs from the far cup of boom s)
-def SN(s):                                                                           # names of the parts of stack s: first link, double cup, second link (without INTER: M2, DC2, M3 as before)
-    n = s if INTER else 1
-    return ("M%d" % (2 * n), "DC%d" % (n + 1), "M%d" % (2 * n + 1))
-def STK_FULL(s): return s < NBOOM or TIP_LINKS == 2                                   # a tip side with one link has no DC and no second link
-def STACK_PARTS(s): return list(SN(s)) if STK_FULL(s) else [SN(s)[0]]
-NMLINK = 2 + sum(2 if STK_FULL(_s) else 1 for _s in STACKS)                           # number of M links: M0 .. M(NMLINK-1)
-CH = (0, 0, HZ4a); RH = RB
+# THE ARM = sections of links with booms between them. Section s (0 .. NBOOM): LINKS[s] M links with a connector DC between two of them, in one straight line in the neutral pose; section 0 starts in the cup of the base and goes up,
+# section s starts in the far cup of boom s and goes where that cup opens. The last section ends in the cup of the tip end.
+ANG_F = [_a % 360 for _a in DIRS]                                                     # cup direction at the FAR end of each boom
+SANG = [0] + ANG_F                                                                   # direction of every section (deg about the rod axis, 0 = up)
+ANG_N = [(a + 180) % 360 for a in SANG[:NBOOM]]                                       # cup direction at the NEAR end of each boom
+def LN(s): return LINK_D if s == 0 else LINK_T                                        # length of the links of section s
+def SLEN(s): return LINKS[s] * LN(s) + (LINKS[s] - 1) * DC_D                          # length of section s, first ball -> last ball
+SORG = [V(0, 0, MAST_TOP)]; SEND = []; AXIS = []; FARB = []                           # first and last ball of every section; per boom: rod axis point at the near cup, ball in the far cup
+for _s in range(NBOOM + 1):
+    SEND.append(SORG[_s] + dvec(SANG[_s]) * SLEN(_s))
+    if _s < NBOOM:
+        AXIS.append(SEND[_s] - dvec(ANG_N[_s]) * A); FARB.append(AXIS[_s] + V(L, 0, 0) + dvec(ANG_F[_s]) * A); SORG.append(FARB[_s])
+# every section is built hanging straight down from its first ball = origin (canonical frame) and placed by SPL:
+SPL = [App.Placement(SORG[_s], App.Rotation(V(1, 0, 0), SANG[_s] - 180)) for _s in range(NBOOM + 1)]
+HEADPL = SPL[-1]; HZT = -SLEN(NBOOM); CT = tp(SEND[-1])                               # the last section; HZT / CT = its last ball = cup of the tip end (canonical z / global)
+SEC = []                                                                             # per section: [(kind, name, index of the link in the section), ...] from its first ball on; links M0, M1 .. and connectors DC, DC2 .. are counted through the whole arm
+_im = _id = 0
+for _s in range(NBOOM + 1):
+    _t = []
+    for _i in range(LINKS[_s]):
+        _t.append(("M", "M%d" % _im, _i)); _im += 1
+        if _i < LINKS[_s] - 1: _id += 1; _t.append(("DC", "DC" if _id == 1 else "DC%d" % _id, _i))
+    SEC.append(_t)
+def SEC_PARTS(s): return [n for _k, n, _i in SEC[s]]
+def ARM_PARTS():
+    """all printed parts of the arm between base and tip, in order"""
+    out = SEC_PARTS(0)
+    for k in range(1, NBOOM + 1): out += BOOM_PARTS(k) + SEC_PARTS(k)
+    return out
+# ---- composing the arm (panel, section Compose): the centre line of any arm, from the same numbers as above, in finished mm ----
+_CMP = dict(z0=MAST_TOP, A=A, L=L, DC=DC_D)              # design size, before the model is scaled
+COMP_DIRS = ((0, "up"), (45, "up / front"), (90, "front"), (135, "down / front"), (180, "down"), (225, "down / back"), (270, "back"), (315, "up / back"))     # degrees about the rod axis; front = towards -y, as in the Front view
+def comp_line(links, angs, mlen):
+    """the arm with links[s] links in section s (one more section than booms) and directions angs (one per boom: where the arm goes on after it), M length mlen (finished mm): list of (kind, name, [points]) in finished mm, from the base to the probe"""
+    k = KS; A_, L_, D_ = _CMP["A"] * k, _CMP["L"] * k, _CMP["DC"] * k; p = V(0, 0, _CMP["z0"] * k); out = []; up = V(0, 0, 1); m = 0; c = 0
+    def link(p, d, m): q = p + d * mlen; out.append(("M", "M%d" % m, [p, q])); return q
+    def conn(p, d, c): q = p + d * D_; out.append(("DC", "DC%s" % ("" if c == 0 else c + 1), [p, q])); return q
+    d = up
+    for b in range(len(links)):
+        if b:
+            near = d; d = dvec(angs[b - 1] % 360); a0 = p + near * A_; a1 = a0 + V(L_, 0, 0); q = a1 + d * A_          # up into the near cup, along the rod, out of the far cup
+            out.append(("BOOM", "Boom %d" % b, [p, a0, a1, q])); p = q
+        for i in range(links[b]):
+            if i: p = conn(p, d, c); c += 1
+            p = link(p, d, m); m += 1
+    out.append(("TIP", "Probe holder", [p, p + d * (27.0 if PROBE_FINISHED else 43.8 * k), p + d * 18.0 + V(26.0, 0, 0)]))
+    out.append(("PROBE", "Probe", [p + V(26.0, 0, 0) + d * -48.0, p + V(26.0, 0, 0) + d * 72.0]))
+    return out
+def comp_joins(links, angs):
+    """the same arm as a list of what joins one link to the next: None = connector DC, a number = boom with that direction"""
+    out = []
+    for i, n in enumerate(links): out += ([angs[i - 1]] if i else []) + [None] * (n - 1)
+    return out
+def comp_sections(joins):
+    links = [1]; angs = []
+    for j in joins:
+        if j is None: links[-1] += 1
+        else: links.append(1); angs.append(j)
+    return links, angs
+def comp_parts(links):
+    """how many of each printed part: M links, DC connectors, booms (= far end pieces = near end pieces with the rod), all printed pieces"""
+    nb = len(links) - 1; nm = sum(links); nd = nm - len(links)
+    return nm, nd, nb, 6 + nm + nd + 2 * nb + (0 if ROD_ON_EP else nb)
+def _seg_gap(a, b, c, d):
+    """shortest distance of the segments ab and cd"""
+    u, v, w = b - a, d - c, a - c; A2, B2, C2, D2, E2 = u.dot(u), u.dot(v), v.dot(v), u.dot(w), v.dot(w); den = A2 * C2 - B2 * B2
+    cl = lambda x: max(0.0, min(1.0, x)); s = cl((B2 * E2 - C2 * D2) / den) if den > 1e-9 else 0.0; t = (B2 * s + E2) / C2 if C2 > 1e-9 else 0.0
+    if t < 0: t = 0.0; s = cl(-D2 / A2) if A2 > 1e-9 else 0.0
+    elif t > 1: t = 1.0; s = cl((B2 - D2) / A2) if A2 > 1e-9 else 0.0
+    return (a + u * s - c - v * t).Length
+def comp_check(line):
+    """quick test of the neutral pose on the centre line (the exact test runs after the build): what the arm would hit"""
+    k = KS; R = {"M": 9.1, "DC": 9.6, "BOOM": 15.6 * k, "TIP": 9.6, "PROBE": 6.5}; bad = []
+    if abs(k - 0.6153846) > 1e-3: R.update(M=14.8 * k, DC=15.6 * k)
+    el = [(n, kd, [(p[i], p[i + 1]) for i in range(len(p) - 1)]) for kd, n, p in line]
+    st = V(-27.08 * k / 0.6153846, 0, 0); kk = k / 0.6153846
+    for i, (n, kd, sg) in enumerate(el):
+        z = min(min(a.z - R[kd] * math.hypot(b.x - a.x, b.y - a.y) / max(1e-6, (b - a).Length), b.z - R[kd] * math.hypot(b.x - a.x, b.y - a.y) / max(1e-6, (b - a).Length)) for a, b in sg)
+        if z < -0.5: bad.append("%s is below the table" % n)
+        elif i > 0 and any(_seg_gap(a, b, V(x, y, 7 * kk), V(-x, y, 7 * kk)) < R[kd] + 6 * kk for a, b in sg for x, y in [(40 * kk, v * 10 * kk) for v in range(-4, 5)]): bad.append("%s hits the base" % n)
+        if i > 0 and any(_seg_gap(a, b, st + V(0, 0, 14 * kk), st + V(0, 0, 95 * kk)) < R[kd] + 11.0 * kk for a, b in sg): bad.append("%s hits the tensioner" % n)
+        for m, km, sm in el[:max(0, i - 1)]:
+            if {kd, km} == {"PROBE", "TIP"}: continue
+            if min(_seg_gap(a, b, c, d) for a, b in sg for c, d in sm) < R[kd] + R[km] - 0.8: bad.append("%s hits %s" % (n, m))
+    return bad
+def comp_wire(links, mlen):
+    """length of wire that the straight parts and the bends of the booms add, finished mm (only differences are used)"""
+    nm, nd, nb = comp_parts(links)[:3]
+    return nm * mlen + nd * _CMP["DC"] * KS + nb * (2 * _CMP["A"] + _CMP["L"] - 2 * (2 - math.pi / 2) * BEND_R) * KS
+RH = RB
 TE_XF = 20.5 + SLX                         # where the wire ends in a tensioner (inside the ferrule), measured along the screw axis
 BASE_PL = App.Placement(V(0, 0, 0), App.Rotation(V(0, 0, 1), 180))       # the base is built with the tensioner on +x and turned half a turn about the mast: the tensioner stands on the side away from the head
 TE_FR = App.Placement(V(XT, 0, TZ0), App.Rotation(V(0, 1, 0), -90).multiply(App.Rotation(V(1, 0, 0), 180)))      # frame of the vertical tensioner inside the base: local x (screw axis) -> up, local z (open side of the trough) -> OUTWARD, away from the mast
@@ -782,7 +833,7 @@ import hashlib, tempfile
 def _src_id():
     for _p in (globals().get("__file__"), os.path.join(App.getUserMacroDir(True), "ProbeStand_OneBoom_Combined.FCMacro")):
         try:
-            if _p and os.path.isfile(_p) and "probestand" in os.path.basename(_p).lower(): return hashlib.md5(open(_p, "rb").read()).hexdigest() + repr(sorted((k, v) for k, v in _OV.items() if k not in ("M_LEN", "M_LEN_TIP", "PRESET"))) + "|preset=%d" % PRESET
+            if _p and os.path.isfile(_p) and "probestand" in os.path.basename(_p).lower(): return hashlib.md5(open(_p, "rb").read()).hexdigest() + repr(sorted((k, v) for k, v in _OV.items() if k not in ("M_LEN", "M_LEN_TIP", "PRESET", "LINKS", "DIRS"))) + "|preset=%d" % PRESET
         except Exception: pass
     return None
 _SRC_ID = _src_id(); _CACHE = os.path.join(tempfile.gettempdir(), "ProbeStandCache")
@@ -1285,18 +1336,11 @@ def make_dc(c_lo, c_hi):
     lo = seat(RB, c_lo)[0]; lo.rotate(V(*c_lo), V(1, 0, 0), 180)         # the cone of the lower cup opens downward
     blk = blk.cut(lo).cut(seat(RB, c_hi)[0])
     return blk.cut(cyl(HOLE_R, c_hi[2] - c_lo[2], (c_lo[0], c_lo[1], c_lo[2])))
-if SHOULDER_LINKS == 2:
-    add("M0", make_link(R1, RB, C0a, LINK_D), PRINT); add("DC", make_dc(C0b, C1a), PRINT)
-add("M1", make_link(RB, RB, C1a, D1), PRINT)
-_SH_M = make_link(RB, RB, CH, LINK_T)
-_SH_DC = make_dc((0, 0, HZI5a), (0, 0, HZ4a)) if any(STK_FULL(_s) for _s in STACKS) else None
-_SH_M2 = make_link(RB, RB, (0, 0, HZI5b), LINK_T) if _SH_DC is not None else None
-for _s in STACKS:                                                                      # the stacks hang from the far cups of the booms (the last one is the tip side); every part is built once and reused
-    _mn, _dn, _m2 = SN(_s)
-    add(_mn, _SH_M.copy(), PRINT, placement=SPL[_s - 1])
-    if STK_FULL(_s): add(_dn, _SH_DC.copy(), PRINT, placement=SPL[_s - 1]); add(_m2, _SH_M2.copy(), PRINT, placement=SPL[_s - 1])
-for _k in range(1, NBOOM):
-    if not INTER: add("Ball_S%d" % (_k + 1), loose_ball(RB, (0, 0, 0)), PRINT, placement=App.Placement(BALL[_k], App.Rotation(V(0, 0, 1), upz(dvec(ANG_F[_k - 1])))))
+_LNK = {_l: make_link(R1, RB, (0, 0, -_l), _l) for _l in {LN(_s) for _s in range(NBOOM + 1)}}           # every part is built once, hanging from the origin, and reused
+_SH_M = _LNK[LN(NBOOM)]; _SH_DC = make_dc((0, 0, -DC_D), (0, 0, 0)) if max(LINKS) > 1 else None
+for _s in range(NBOOM + 1):
+    for _kd, _n, _i in SEC[_s]:
+        add(_n, (_LNK[LN(_s)] if _kd == "M" else _SH_DC).copy(), PRINT, placement=SPL[_s].multiply(App.Placement(V(0, 0, -_i * (LN(_s) + DC_D) - (LN(_s) if _kd == "DC" else 0.0)), App.Rotation())))
 # ============================== THE BOOM (rod + 2 identical end pieces; the boom is printed 3 times) ==============================
 def bend_tube(r, rb, z_top, x_end, off=30.0):
     """like bend_bore, but the seam of the quarter torus is turned by `off` deg (the boolean operations of the windows fail silently with the seam in the plane of the bend)"""
@@ -1438,15 +1482,15 @@ def _wire(pts, frame):
         if (b - a).Length > 1e-6: WSEG.append((a, b, frame))
 _BWP = [V(XT, 0, TZ0 + TE_XF), V(XT, 0, zB)] + arc_pts(XB, zB, RW, 0, -90, 12)[1:] + arc_pts(RW, zB, RW, 270, 180, 12) + [V(0, 0, MAST_TOP_B)]      # slider -> drum B -> floor -> drum A -> straight up to the cup centre
 _wire([BASE_PL.multVec(p) for p in _BWP], "BASE")
-if SHOULDER_LINKS == 2: _wire([V(*C0a), V(*C0b)], "M0"); _wire([V(*C0b), V(*C1a)], "DC")
-_wire([V(*C1a), V(*C1b)], "M1")
+def _wire_section(s):
+    for kd, n, i in SEC[s]:
+        a = i * (LN(s) + DC_D) + (LN(s) if kd == "DC" else 0.0); d = dvec(SANG[s])
+        _wire([SORG[s] + d * a, SORG[s] + d * (a + (LN(s) if kd == "M" else DC_D))], n)
+_wire_section(0)
 for _k in range(NBOOM):
     _wn = [ep_place(_k, "n").multVec(p) for p in EPW]; _wf = [ep_place(_k, "f").multVec(p) for p in reversed(EPW)]
     _wire(_wn + _wf[:1], "B%dn" % (_k + 1)); _wire(_wf, "B%df" % (_k + 1))      # the stretch along the rod axis stays with the near end piece
-    if _k + 1 in STACKS:                                                          # the stack that hangs from the far cup of this boom: far cup centre -> M -> DC -> M (-> the near cup of the next boom)
-        _P0, _P1, _P2, _P3 = STK[_k]; _mn, _dn, _m2 = SN(_k + 1)
-        _wire([_wf[-1], V(*_P1)], _mn)
-        if STK_FULL(_k + 1): _wire([V(*_P1), V(*_P2)], _dn); _wire([V(*_P2), V(*_P3)], _m2)
+    _wire_section(_k + 1)
 _wire([V(*CT), HEADPL.multVec(V(0, 0, HZT + (PH_ZCEIL - 4.5) if TIP_PROBE else HZT - (TD + TE_XF)))], "Head")                           # tip: straight down from the head pivot into the ferrule
 WPTS = [WSEG[0][0]] + [_b for _a, _b, _f in WSEG]
 WIRE_LEN = sum((_b - _a).Length for _a, _b, _f in WSEG)
@@ -1463,41 +1507,31 @@ doc.recompute()
 # ============================== POSE / DEGREES OF FREEDOM ==============================
 def _bn(k): return BOOM_PARTS(k)[:-1]
 def _bf(k): return ["Boom%d_EPf" % k]
-BODY = {"M1": ["M1"]}
-if SHOULDER_LINKS == 2: BODY["M0"] = ["M0"]; BODY["DC"] = ["DC"]
-for _k in range(1, NBOOM + 1):
-    BODY["B%dn" % _k] = _bn(_k); BODY["B%df" % _k] = _bf(_k) + (["Ball_S%d" % (_k + 1)] if (_k < NBOOM and not INTER) else [])
+BODY = {}
+for _n in [_x for _s in range(NBOOM + 1) for _x in SEC_PARTS(_s)]: BODY[_n] = [_n]
+for _k in range(1, NBOOM + 1): BODY["B%dn" % _k] = _bn(_k); BODY["B%df" % _k] = _bf(_k)
 BODY["Head"] = list(HEAD_OBJ)
 TC = [tp(AXIS[_k] + V(L / 2.0, 0, 0)) for _k in range(NBOOM)]      # a point on every rod axis; twist joints Tk turn the far end piece about the rod axis through it
-if SHOULDER_LINKS == 2:
-    CHAIN = [("M0", "BASE", C0a, "J0a"), ("DC", "M0", C0b, "J0b"), ("M1", "DC", C1a, "J1a"), ("B1n", "M1", C1b, "J1b")]
-else:
-    CHAIN = [("M1", "BASE", C1a, "J1a"), ("B1n", "M1", C1b, "J1b")]
-def _add_stack(s):
-    """stack s (hanging from the far cup of boom s): chain entries; returns (last frame, centre of its lower joint, name of that joint)"""
-    mn, dn, m2 = SN(s); P0, P1, P2, P3 = STK[s - 1]; jn = ["J%d%s" % (s + 1, _c) for _c in "abcd"]
-    BODY[mn] = [mn]; CHAIN.append((mn, "B%df" % s, P0, jn[0]))                    # a = boom cup / first link
-    if STK_FULL(s):
-        BODY[dn] = [dn]; BODY[m2] = [m2]
-        CHAIN.append((dn, mn, P1, jn[1])); CHAIN.append((m2, dn, P2, jn[2]))     # b = first link / DC, c = DC / second link
-        return m2, P3, jn[3]                                                     # d = second link / what follows
-    return mn, P1, jn[1]
-for _k in range(1, NBOOM + 1):
-    CHAIN.append(("B%df" % _k, "B%dn" % _k, TC[_k - 1], "T%d" % _k))
-    if _k < NBOOM and not INTER: CHAIN.append(("B%dn" % (_k + 1), "B%df" % _k, CB[_k], "J%d" % (_k + 1)))
-    elif _k < NBOOM:
-        _lf, _lc, _lj = _add_stack(_k); CHAIN.append(("B%dn" % (_k + 1), _lf, _lc, _lj))       # M - DC - M between boom k and boom k+1
-HJ = ["J%d%s" % (NBOOM + 1, _c) for _c in ("a", "b", "c", "d")[:2 * TIP_LINKS]]      # tip side joint names: a = boom cup / first link, b = first link / DC, c = DC / second link, d = second link / tip end (with one link: a, b)
-_lf, _lc, _lj = _add_stack(NBOOM); CHAIN.append(("Head", _lf, _lc, _lj))
-assert _lj == HJ[-1]
-JAX = {"J0a": V(0, 0, 1), "J0b": V(0, 0, 1), "J1a": V(0, 0, 1), "J1b": V(0, 0, 1)}
-for _hj in HJ: JAX[_hj] = upz(dvec(ANG_F[-1]))
-for _s in range(1, NBOOM):
-    if INTER:
-        for _c in "abcd": JAX["J%d%s" % (_s + 1, _c)] = upz(dvec(ANG_F[_s - 1]))
-for _k in range(1, NBOOM + 1):
-    JAX["T%d" % _k] = V(1, 0, 0)
-    if _k < NBOOM and not INTER: JAX["J%d" % (_k + 1)] = upz(dvec(ANG_F[_k - 1]))
+# joints: every link Mi has two, Jia = its first ball (towards the base), Jib = its other ball (towards the tip); Tk = twist of boom k
+CHAIN = []; JAX = {}; JSEC = {}; JOINT_TEXT = {}
+def _cup(s, end):                                                                    # what holds the first / last ball of section s
+    if end == "a": return "the cup of the base" if s == 0 else "the far cup of boom %d" % s
+    return "the cup of the tip end" if s == NBOOM else "the near cup of boom %d" % (s + 1)
+_par = "BASE"
+for _s in range(NBOOM + 1):
+    _d = dvec(SANG[_s]); _tx = upz(_d)
+    for _kd, _n, _i in SEC[_s]:
+        if _kd == "M":
+            _c = SORG[_s] + _d * (_i * (LN(_s) + DC_D)); _ja, _jb = "J%sa" % _n[1:], "J%sb" % _n[1:]
+            CHAIN.append((_n, _par, tp(_c), _ja)); _end = tp(_c + _d * LN(_s)); _nx = [x for x in SEC[_s] if x[0] == "DC" and x[2] == _i]
+            JOINT_TEXT[_ja] = "%s  %s, first ball in %s" % (_ja, _n, _cup(_s, "a") if _i == 0 else "the connector %s" % _par); JOINT_TEXT[_jb] = "%s  %s, second ball in %s" % (_jb, _n, "the connector %s" % _nx[0][1] if _nx else _cup(_s, "b"))
+            for _j in (_ja, _jb): JAX[_j] = _tx; JSEC[_j] = _s
+        else: CHAIN.append((_n, _par, _end, _jb))
+        _par = _n
+    if _s < NBOOM:
+        _k = _s + 1; CHAIN.append(("B%dn" % _k, _par, _end, _jb)); CHAIN.append(("B%df" % _k, "B%dn" % _k, TC[_s], "T%d" % _k)); _par = "B%df" % _k
+        JAX["T%d" % _k] = V(1, 0, 0); JOINT_TEXT["T%d" % _k] = "T%d  boom %d twist about its rod" % (_k, _k)
+    else: CHAIN.append(("Head", _par, _end, _jb))
 # ============================== SCALE: the finished model is shrunk so that the balls have the diameter BALL_D ==============================
 # Everything is built at the design size (RB = 13 mm) and then scaled once about the origin: shapes, placements, joint centres, wire path.
 # Forces scale with the cross-section (K^2: same wire stress), masses with the volume (K^3), the test weight like the forces.
@@ -1527,12 +1561,11 @@ if abs(KS - 1.0) > 1e-9 or abs(KT - 1.0) > 1e-9:
     _gk = ("TE_TIP", "TE_STAND", "TIP_SLIDER", "SCREW", "FERRULE", "BASE_SHAPE", "TIP_SLIDER_PRINT", "SCREW_PRINT")
     for _n in ("EP", "EPN", "ROD") + _gk + (("TIP_HOLDER", "PROBE_REF", "FER_P", "CLAMP_SCREW") if TIP_PROBE else ()): globals()[_n] = _sshk(globals()[_n], KT if (_n in _gk and TIP_PROBE) or _n == "BASE_SHAPE" else KS)
     CHAIN[:] = [(_f, _p, _sta(_c), _j) for _f, _p, _c, _j in CHAIN]
-    TC[:] = [_sta(_c) for _c in TC]; CB[:] = [_sta(_c) for _c in CB]; BALL[:] = [_sva(_c) for _c in BALL]; AXIS[:] = [_sva(_c) for _c in AXIS]; FARB[:] = [_sva(_c) for _c in FARB]
-    STK[:] = [tuple(_sta(_p) for _p in _t) for _t in STK]
+    TC[:] = [_sta(_c) for _c in TC]; SORG[:] = [_sva(_c) for _c in SORG]; SEND[:] = [_sva(_c) for _c in SEND]; AXIS[:] = [_sva(_c) for _c in AXIS]; FARB[:] = [_sva(_c) for _c in FARB]
     WSEG[:] = [((_a * KT, _b * KT, _f) if _f == "BASE" else (_sva(_a), _sva(_b), _f)) for _a, _b, _f in WSEG]; WPTS[:] = [WSEG[0][0]] + [_b for _a, _b, _f in WSEG]
     WIRE_LEN = sum((_b - _a).Length for _a, _b, _f in WSEG)
-    C0a = _sta(C0a) if C0a else C0a; C0b = _sta(C0b) if C0b else C0b; C1a = _sta(C1a); C1b = _sta(C1b); C4a = _sta(C4a); C4b = _sta(C4b); CT = _sta(CT); C5a = _sta(C5a) if C5a else C5a; C5b = _sta(C5b) if C5b else C5b; CBASE = _sta(CBASE); CH = _st(CH)
-    XH *= KS; YH *= KS; XP *= KS; YP *= KS; ZTIP = ZTIP * KS + DZ_ARM; WIRE_D *= KS; RB *= KS; R1 *= KS; WIRE_T *= KS * KS
+    CT = _sta(CT)
+    XP *= KS; YP *= KS; ZTIP = ZTIP * KS + DZ_ARM; WIRE_D *= KS; RB *= KS; R1 *= KS; WIRE_T *= KS * KS
     if abs(KT - KS) > 1e-9 and "Wire_BASE" in OBJ:                 # the wire in the base: drawn again with the finished wire diameter (the KT scale made it thicker)
         _sg = []
         for _a, _b, _f in WSEG:
@@ -1561,11 +1594,7 @@ def check_pose(P=None, tol=None):
     """pose the stand and list every pair of parts that overlap by more than tol mm3"""
     tol = 0.5 * KS ** 3 if tol is None else tol
     set_pose(P)
-    names = list(COLL_BASE) + (["M0", "DC"] if SHOULDER_LINKS == 2 else []) + ["M1"]
-    for k in range(1, NBOOM + 1):
-        names += BOOM_PARTS(k)
-        if k < NBOOM and not INTER: names.append("Ball_S%d" % (k + 1))
-        if k in STACKS: names += STACK_PARTS(k)
+    names = list(COLL_BASE) + ARM_PARTS()
     names += list(COLL_HEAD)
     bad = []
     for i, a in enumerate(names):
@@ -1591,7 +1620,8 @@ def export_stl(folder):
         _clamp_print = CLAMP_SCREW.copy(); _clamp_print.rotate(V(0, 0, 0), V(1, 0, 0), 0.0 if PH_SCREW_FLAT else 90.0); _clamp_print.translate(V(0, 0, -_clamp_print.optimalBoundingBox().ZMin))        # standing on its knob, thread up               # printed standing on its end wall, cup up
     os.makedirs(folder, exist_ok=True)
     jobs = [(n + ".stl", o.Shape) for n, o in OBJ.items() if ROLE[n] == "printed" and not n.startswith(("Boom", "Stand_", "Tip_"))]
-    jobs += ([("End_piece_x%d.stl" % NBOOM, EP), ("End_piece_rod_x%d.stl" % NBOOM, EPN)] if ROD_FUSED else [("End_piece_x%d.stl" % (2 * NBOOM), EP), ("Rod_x%d.stl" % NBOOM, ROD)]) + [("Stand_base_x1.stl", _base_print), ] + ([("Stand_end_x1.stl", _stand_te_print), ("Probe_holder_x1.stl", _holder_print), ("Clamp_screw_x1.stl", _clamp_print), ("Slider_x1.stl", TIP_SLIDER_PRINT), ("Tension_screw_x1.stl", SCREW_PRINT)] if TIP_PROBE else ([("Tip_end_x2.stl", _tip_print)] if SAME_END else [("Stand_end_x1.stl", _stand_te_print), ("Tip_end_x1.stl", _tip_print)]) + [("Slider_x2.stl", TIP_SLIDER_PRINT), ("Tension_screw_x2.stl", SCREW_PRINT)])
+    if NBOOM: jobs += [("End_piece_x%d.stl" % NBOOM, EP), ("End_piece_rod_x%d.stl" % NBOOM, EPN)] if ROD_FUSED else [("End_piece_x%d.stl" % (2 * NBOOM), EP), ("Rod_x%d.stl" % NBOOM, ROD)]
+    jobs += [("Stand_base_x1.stl", _base_print), ] + ([("Stand_end_x1.stl", _stand_te_print), ("Probe_holder_x1.stl", _holder_print), ("Clamp_screw_x1.stl", _clamp_print), ("Slider_x1.stl", TIP_SLIDER_PRINT), ("Tension_screw_x1.stl", SCREW_PRINT)] if TIP_PROBE else ([("Tip_end_x2.stl", _tip_print)] if SAME_END else [("Stand_end_x1.stl", _stand_te_print), ("Tip_end_x1.stl", _tip_print)]) + [("Slider_x2.stl", TIP_SLIDER_PRINT), ("Tension_screw_x2.stl", SCREW_PRINT)])
     for fn, shp in jobs:
         MeshPart.meshFromShape(Shape=shp, LinearDeflection=0.05 * KS, AngularDeflection=0.3).write(os.path.join(folder, fn))
     print("STL files written to", folder)
@@ -1615,7 +1645,7 @@ def export_step(folder):
         c.translate(V(0, 0, -c.BoundBox.ZMin)); return c
     jobs = [("Stand_base_x1", _b), ("Stand_end_x1" if (TIP_PROBE or not SAME_END) else "Stand_end_x2", _te), ("Slider_x1" if TIP_PROBE else "Slider_x2", _sl), ("Tension_screw_x1" if TIP_PROBE else "Tension_screw_x2", _sc),
             ("M_link_x%d" % nM, _onbed(_SH_M, k=KS))]
-    jobs += [("End_piece_x%d" % NBOOM, _onbed(EP, (1, 0, 0), 180.0)), ("End_piece_rod_x%d" % NBOOM, _onbed(EPN, (1, 0, 0), 180.0))] if ROD_FUSED else [("End_piece_x%d" % (2 * NBOOM), _onbed(EP, (1, 0, 0), 180.0)), ("Rod_x%d" % NBOOM, _onbed(ROD, (0, 1, 0), -90.0))]
+    if NBOOM: jobs += [("End_piece_x%d" % NBOOM, _onbed(EP, (1, 0, 0), 180.0)), ("End_piece_rod_x%d" % NBOOM, _onbed(EPN, (1, 0, 0), 180.0))] if ROD_FUSED else [("End_piece_x%d" % (2 * NBOOM), _onbed(EP, (1, 0, 0), 180.0)), ("Rod_x%d" % NBOOM, _onbed(ROD, (0, 1, 0), -90.0))]
     if _SH_DC is not None: jobs.append(("DC_connector_x%d" % nDC, _onbed(_SH_DC, k=KS)))
     if TIP_PROBE:
         _h = TIP_HOLDER.copy(); _h.translate(V(0, 0, -_h.BoundBox.ZMin))
@@ -1650,15 +1680,8 @@ def torque_margins(tension=None, mu=0.25, samples=4000, probe_g=None):
             m += probe_g / 1000.0; mo = mo + V(XP, YP, ZTIP) * (probe_g / 1000.0)
         grp.append((len(grp), m, mo * (1.0 / m)))
     tipn = V(XP, YP, ZTIP)          # test load: 100 g (probe_g) and 1 N pushes at the tail end of the tip fixture
-    RAD = {"J0a": R1, "J0b": RB, "J1a": RB, "J1b": RB}
-    for _j in range(2, NBOOM + 2): RAD["J%d" % _j] = RB
     eb = math.exp(-MU_W * math.pi / 2)            # tension kept after one sliding 90 deg bend of the end pieces (capstan)
-    TRANS = {"J0a": 0.952, "J0b": 0.952, "J1a": 0.952, "J1b": 0.952}                  # 0.952 = seat transmission; every boom adds two bends in front of the next ball
-    for _j in range(2, NBOOM + 2): TRANS["J%d" % _j] = 0.952 * eb ** (2 * (_j - 1))
-    for _hj in HJ: RAD[_hj] = RB; TRANS[_hj] = 0.952 * eb ** (2 * NBOOM)       # head joints: after all the booms
-    if INTER:
-        for _s in range(1, NBOOM):                                                  # the stacks between the booms: after s booms (two bends each)
-            for _c in "abcd": RAD["J%d%s" % (_s + 1, _c)] = RB; TRANS["J%d%s" % (_s + 1, _c)] = 0.952 * eb ** (2 * _s)
+    RAD = {j: (R1 if j == "J0a" else RB) for j in JSEC}; TRANS = {j: 0.952 * eb ** (2 * s) for j, s in JSEC.items()}          # 0.952 = seat transmission; every boom adds two bends in front of the next section
     def hold(T, R):
         N = 720; a = math.radians(60)
         av = sum(math.sqrt(1 - (math.sin(a) * math.cos(2 * math.pi * i / N)) ** 2) for i in range(N)) / N
@@ -1689,8 +1712,8 @@ def torque_margins(tension=None, mu=0.25, samples=4000, probe_g=None):
 # ============================== REPORT ==============================
 def report():
     PET = 1.27e-3; tot = 0
-    print("---- ProbeStand OneBoom (%d boom%s%s, %d tip link%s): COMBINED: base with top tensioner (H %.1f mm), tip side points %d deg (TIP_ANG), end wall face of the tip end at z=%.1f, x=%.1f, y=%.1f mm; cup directions near/far: %s ----" %
-          (NBOOM, "s" if NBOOM > 1 else "", " joined by M-DC-M stacks" if INTER else "", TIP_LINKS, "s" if TIP_LINKS == 2 else "", BASE_H * KT, TIP_ANG, ZTIP, XP, YP, [(ANG_N[k], ANG_F[k]) for k in range(NBOOM)]))
+    print("---- ProbeStand: %d boom%s, links per section %s; base with top tensioner (H %.1f mm), load point at z=%.1f, x=%.1f, y=%.1f mm; cup directions near/far: %s ----" %
+          (NBOOM, "" if NBOOM == 1 else "s", LINKS, BASE_H * KT, ZTIP, XP, YP, [(ANG_N[k], ANG_F[k]) for k in range(NBOOM)]))
     for n, o in OBJ.items():
         if ROLE[n] == "printed":
             m = o.Shape.Volume * PET; tot += m
@@ -1720,16 +1743,12 @@ if CHECK_WIRE:
 if App.GuiUp:
     try:
         import FreeCADGui as Gui
-        Gui.activeDocument().activeView().viewIsometric(); Gui.SendMsgToActiveView("ViewFit")
+        Gui.activeDocument().activeView().viewIsometric(); Gui.activeDocument().activeView().fitAll()
     except Exception as e:
         print("view not adjusted:", e)
 
 # ============================== COLLISION GUARD: a move may not create a new collision ==============================
-CN = list(COLL_BASE) + (["M0", "DC"] if SHOULDER_LINKS == 2 else []) + ["M1"]
-for _k in range(1, NBOOM + 1):
-    CN += BOOM_PARTS(_k)
-    if _k < NBOOM and not INTER: CN.append("Ball_S%d" % (_k + 1))
-    if _k in STACKS: CN += STACK_PARTS(_k)
+CN = list(COLL_BASE) + ARM_PARTS()
 CN += list(COLL_HEAD)
 SKIP_PAIRS = set()
 for _k in range(1, NBOOM + 1):
@@ -1798,24 +1817,6 @@ class Guard:
 
 # ============================== POSE CONTROLLER (shared by the gizmo and the panel) ==============================
 JOINTS = [c[3] for c in CHAIN]
-if SHOULDER_LINKS == 2:
-    JOINT_TEXT = {"J0a": "J0a  stand cup, lower ball of M0", "J0b": "J0b  top ball of M0 in the connector DC",
-                  "J1a": "J1a  lower ball of M1 in the connector DC", "J1b": "J1b  top ball of M1 (boom cup)"}
-else:
-    JOINT_TEXT = {"J1a": "J1a  shoulder ball in the base cup", "J1b": "J1b  top of the shoulder link"}
-for _k in range(1, NBOOM + 1):
-    JOINT_TEXT["T%d" % _k] = "T%d  boom%s twist about its rod" % (_k, (" %d" % _k) if NBOOM > 1 else "")
-    if _k < NBOOM and not INTER: JOINT_TEXT["J%d" % (_k + 1)] = "J%d  loose ball between boom %d and %d" % (_k + 1, _k, _k + 1)
-for _s in STACKS:
-    _mn, _dn, _m2 = SN(_s); _n = _s + 1 if INTER else NBOOM + 1; _full = STK_FULL(_s)
-    _bm = "boom" if NBOOM == 1 else "boom %d" % _s
-    JOINT_TEXT["J%da" % _n] = "J%da  %s, upper ball in the end cup of %s" % (_n, _mn, _bm if _s == NBOOM and NBOOM == 1 else ("the " + _bm if _s == NBOOM else _bm))
-    if _full:
-        JOINT_TEXT["J%db" % _n] = "J%db  lower ball of %s in the connector %s" % (_n, _mn, _dn)
-        JOINT_TEXT["J%dc" % _n] = "J%dc  upper ball of %s in the connector %s" % (_n, _m2, _dn)
-        JOINT_TEXT["J%dd" % _n] = ("J%dd  lower ball of %s in the cup of the tip end" % (_n, _m2)) if _s == NBOOM else ("J%dd  lower ball of %s in the near cup of boom %d" % (_n, _m2, _s + 1))
-    else:
-        JOINT_TEXT["J%db" % _n] = "J%db  lower ball of %s in the cup of the tip end" % (_n, _mn)
 RING_TEXT = {"X": "tilt about the X ring axis", "Y": "tilt about the Y ring axis", "Z": "spin about the cup axis"}
 
 class Ctrl:
@@ -1899,7 +1900,7 @@ class Ctrl:
         return {"heading": heading, "path": None, "problem": problem, "note": note}
     def twist_dir(self, jn):
         """direction from the rod axis to the far cup, in the gizmo frame of the twist joint"""
-        k = int(jn[1]) - 1; w = FARB[k] - V(*TC[k]); w = V(0, w.y, w.z)
+        k = int(jn[1:]) - 1; w = FARB[k] - V(*TC[k]); w = V(0, w.y, w.z)
         d = App.Rotation(V(0, 0, 1), JAX[jn]).inverted().multVec(w); d.normalize(); return d
     def commit(self, deg=0.0):
         st = self.st; self.st = None
@@ -1965,7 +1966,7 @@ class Ctrl:
 NEUTRAL_BAD = {}
 if App.GuiUp:
     import FreeCADGui as Gui
-    from PySide import QtCore, QtWidgets
+    from PySide import QtCore, QtGui, QtWidgets
     try:
         import wire_harness as _wh        # the rotate gizmo of the Wire Harness Designer (same folder as this macro)
     except Exception as _e:
@@ -2019,13 +2020,13 @@ if App.GuiUp:
         for p in (globals().get("__file__"), os.path.join(App.getUserMacroDir(True), "ProbeStand_OneBoom_Combined.FCMacro")):
             if p and os.path.isfile(p) and "probestand" in os.path.basename(p).lower(): return p      # PRESET travels in the override, so either file rebuilds the same size
         raise RuntimeError("macro file not found")
-    def _rebuild_with(ov):
-        """run this macro again with other values (ov: name -> value for the parameters the panel may change); the old model and panel are closed first, the pose is carried over"""
+    def _rebuild_with(ov, same_arm=True):
+        """run this macro again with other values (ov: name -> value for the parameters the panel may change); the old model and panel are closed first; the pose is carried over if it is the same arm (same_arm)"""
         try:
             QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.WaitCursor)
-            try: Gui.getMainWindow().statusBar().showMessage("ProbeStand: rebuilding with M length %.0f mm ..." % (ov.get("M_LEN", 0) * KS), 0)
+            try: Gui.getMainWindow().statusBar().showMessage("ProbeStand: building the arm, this takes about a minute ...", 0)
             except Exception: pass
-            p = _macro_path(); src = open(p, encoding="utf-8").read(); keep = CTRL.pdict() if CTRL is not None else None; old = doc.Name
+            p = _macro_path(); src = open(p, encoding="utf-8").read(); keep = CTRL.pdict() if (CTRL is not None and same_arm) else None; old = doc.Name
             if CTRL is not None: CTRL.teardown()
             try: App.closeDocument(old)
             except Exception as e: print("ProbeStand: old model not closed:", e)
@@ -2043,6 +2044,41 @@ if App.GuiUp:
                 if document == globals()["doc"].Name: self.ctrl.picked(obj, pos)
             except Exception as e: print("ProbeStand selection:", e)
 
+    class ArmView(QtWidgets.QWidget):
+        """line drawing of the composed arm, seen like the isometric view; parts that would hit something are red"""
+        COL = {"M": "#5b8fd6", "DC": "#a58bd0", "BOOM": "#d9a93a", "TIP": "#4c9f68", "PROBE": "#7b8494"}; WID = {"M": 7, "DC": 9, "BOOM": 10, "TIP": 7, "PROBE": 5}
+        def __init__(self): super().__init__(); self.line = []; self.bad = []; self.sel = None; self.picked = None; self.pts = []; self.setMinimumSize(150, 170); self.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Fixed)
+        def sizeHint(self): return QtCore.QSize(210, 170)
+        def show_arm(self, line, bad): self.line, self.bad = line, bad; self.update()
+        def mousePressEvent(self, e):
+            """click on a part: select it in the list"""
+            p = e.position() if hasattr(e, "position") else e.localPos(); best = None
+            for n, t in self.pts:
+                for a, b in zip(t[:-1], t[1:]):
+                    ux, uy = b.x() - a.x(), b.y() - a.y(); l2 = ux * ux + uy * uy; w = max(0.0, min(1.0, ((p.x() - a.x()) * ux + (p.y() - a.y()) * uy) / l2)) if l2 > 1e-9 else 0.0
+                    d = math.hypot(a.x() + w * ux - p.x(), a.y() + w * uy - p.y())
+                    if d < 12.0 and (best is None or d <= best[0]): best = (d, n)
+            if best and self.picked: self.picked(best[1])
+        def paintEvent(self, _e):
+            q = QtGui.QPainter(self)
+            try:
+                q.setRenderHint(QtGui.QPainter.Antialiasing); q.fillRect(self.rect(), QtGui.QColor("#1f1f1f")); k = KS / 0.6153846
+                pr = lambda p: ((p.x + p.y) * 0.7071, -(-p.x + p.y + 2 * p.z) * 0.4082)
+                base = [pr(V(x * 40 * k, y * 40 * k, 12 * k)) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; st = [pr(V(-27 * k, 0, z * k)) for z in (12, 95)]
+                P = [(kd, n, [pr(p) for p in pts]) for kd, n, pts in self.line]; al = base + st + [p for _k, _n, t in P for p in t]
+                x0, x1, y0, y1 = min(p[0] for p in al), max(p[0] for p in al), min(p[1] for p in al), max(p[1] for p in al); m = 10.0
+                sc = min((self.width() - 2 * m) / max(1.0, x1 - x0), (self.height() - 2 * m) / max(1.0, y1 - y0)); ox = (self.width() - sc * (x1 + x0)) / 2; oy = (self.height() - sc * (y1 + y0)) / 2
+                T = lambda p: QtCore.QPointF(ox + sc * p[0], oy + sc * p[1])
+                def pen(c, w): e = QtGui.QPen(QtGui.QColor(c)); e.setWidthF(max(1.5, w * sc * 1.9 * k)); e.setCapStyle(QtCore.Qt.RoundCap); e.setJoinStyle(QtCore.Qt.RoundJoin); q.setPen(e)
+                pen("#8d99a6", 1.5); q.setBrush(QtGui.QColor("#4a525b")); q.drawPolygon(QtGui.QPolygonF([T(p) for p in base])); pen("#8d99a6", 8); q.drawLine(T(st[0]), T(st[1]))
+                self.pts = [(n, [T(p) for p in t]) for _k, n, t in P]
+                for kd, n, t in P:
+                    if n == self.sel:                                        # the selected piece: white outline
+                        pen("#ffffff", self.WID[kd]); e = q.pen(); e.setWidthF(e.widthF() + 4.0); q.setPen(e)
+                        for a, b in zip(t[:-1], t[1:]): q.drawLine(T(a), T(b))
+                    pen("#e2502f" if any(b.startswith(n + " ") or b.endswith(" " + n) for b in self.bad) else self.COL[kd], self.WID[kd])
+                    for a, b in zip(t[:-1], t[1:]): q.drawLine(T(a), T(b))
+            finally: q.end()
     class Panel(QtWidgets.QDockWidget):
         def __init__(self, ctrl):
             mw = Gui.getMainWindow()
@@ -2095,22 +2131,87 @@ if App.GuiUp:
             # row 4: the two reset buttons (no overlap check button: every move is checked by the Ctrl, the neutral pose at the start; CTRL.check_all() still exists for the console)
             for k, (txt, tip, fn) in enumerate((("Reset joint", "Reset the selected joint to neutral", lambda: self.ctrl.reset(self.ctrl.sel)), ("Reset all", "Reset every joint to neutral", lambda: self.ctrl.reset()))):
                 bt = QtWidgets.QPushButton(txt); bt.setToolTip(tip); bt.clicked.connect(lambda _c=False, fn=fn: fn()); g.addWidget(bt, 4, k)
-            # rows 5-6: length of the M links (rebuilds the model; the pose is kept when it is still free of collisions)
-            cap("M length", "Ball-centre distance of the %d M links (M0 .. M%d), finished mm: %d .. %d mm. Rebuilds the whole model (about 20 s); the pose is kept when it is still free of collisions." % (NMLINK, NMLINK - 1, math.ceil(36 * KS), int(M_LEN_MAX * KS)), 5, 0, 2)
-            self.mlen = QtWidgets.QSpinBox(); self.mlen.setRange(math.ceil(36 * KS), int(M_LEN_MAX * KS)); self.mlen.setSuffix(" mm"); self.mlen.setValue(int(round(M_LEN * KS)))     # finished mm
-            self.mlen.setToolTip("Length of the %d M links (M0 .. M%d), ball centre to ball centre" % (NMLINK, NMLINK - 1))
-            bm = QtWidgets.QPushButton("Rebuild"); bm.setToolTip("Rebuild the model with this M length (about 20 s)"); bm.clicked.connect(lambda _c=False: self._rebuild_m())
-            g.addWidget(self.mlen, 6, 0); g.addWidget(bm, 6, 1)
-            # row 7: STEP export of every printed part (one file per part, no wire, ferrules or probe)
+            # row 5: compose the arm (rebuilds the model)
+            g.addWidget(self._compose_box(), 5, 0, 1, 2)
+            # row 6: STEP export of every printed part (one file per part, no wire, ferrules or probe)
             bx = QtWidgets.QPushButton("Export STEP"); bx.setToolTip("Write one STEP file per printed part (base, stand end, slider, tension screw, M link, DC connector, end piece, rod, probe holder, clamp screw) into a folder you choose")
-            bx.clicked.connect(lambda _c=False: self._export_step()); g.addWidget(bx, 7, 0, 1, 2)
+            bx.clicked.connect(lambda _c=False: self._export_step()); g.addWidget(bx, 6, 0, 1, 2)
             lay.addLayout(g)
             lay.addStretch(1)         # no status line and no results box in the panel: messages go to the FreeCAD status bar and the Report view
             return w
-        def _rebuild_m(self):
-            v = self.mlen.value()                                                    # finished mm
-            if v == int(round(M_LEN * KS)) and M_LEN_TIP <= 0: self.ctrl.say("the M links are already %d mm long" % v); return
-            QtCore.QTimer.singleShot(0, lambda: _rebuild_with({"M_LEN": float(v) / KS, "M_LEN_TIP": 0, "PRESET": PRESET}))      # after this click: the panel is replaced
+        def _compose_box(self):
+            """section Compose: choose the parts of the arm, see it as a line drawing with the parts to print, then build it"""
+            box = QtWidgets.QGroupBox("Compose the arm"); f = QtWidgets.QGridLayout(box); f.setContentsMargins(4, 4, 4, 4); f.setHorizontalSpacing(4); f.setVerticalSpacing(2); 
+            self.view = ArmView(); f.addWidget(self.view, 0, 0, 1, 3)
+            self.info = QtWidgets.QLabel(); self.info.setWordWrap(True); self.info.setTextFormat(QtCore.Qt.RichText); self.info.setMinimumWidth(10); f.addWidget(self.info, 1, 0, 1, 3)
+            self.lst = QtWidgets.QListWidget(); self.lst.setFixedHeight(128); self.lst.setToolTip("The arm piece by piece, from the base to the probe. Select a piece here or click it in the drawing"); f.addWidget(self.lst, 2, 0, 1, 3)
+            self.badd = QtWidgets.QPushButton("+ Link"); self.badd.setToolTip("Add an M link (with a connector DC) after the selected piece"); self.badd.clicked.connect(lambda _c=False: self._comp_add(None))
+            self.bboom = QtWidgets.QPushButton("+ Boom"); self.bboom.setToolTip("Add a boom (and the M link that follows it) after the selected piece"); self.bboom.clicked.connect(lambda _c=False: self._comp_add(90))
+            self.bdel = QtWidgets.QPushButton("Remove"); self.bdel.setToolTip("Remove the selected piece; a link and a connector or boom always go together"); self.bdel.clicked.connect(lambda _c=False: self._comp_del())
+            for i, w in enumerate((self.badd, self.bboom, self.bdel)): w.setMinimumWidth(10); f.addWidget(w, 3, i); f.setColumnStretch(i, 1)
+            self.kind = QtWidgets.QComboBox(); self.kind.addItem("connector DC", -1)
+            for ang, txt in COMP_DIRS: self.kind.addItem("boom, then " + txt, ang)
+            for a in ANG_F:
+                if self.kind.findData(int(a)) < 0: self.kind.addItem("boom, then %d deg" % a, int(a))
+            self.kind.setToolTip("What the selected joining piece is: a connector, or a boom and where the arm goes on after it (seen from the front)"); self.kind.setSizeAdjustPolicy(QtWidgets.QComboBox.AdjustToMinimumContentsLengthWithIcon); self.kind.setMinimumContentsLength(8); self.kind.setPlaceholderText("M link")
+            self.mlen = QtWidgets.QSpinBox(); self.mlen.setRange(math.ceil(36 * KS), int(M_LEN_MAX * KS)); self.mlen.setSuffix(" mm"); self.mlen.setValue(int(round(M_LEN * KS)))     # finished mm
+            self.mlen.setToolTip("Length of all M links, ball centre to ball centre")
+            for n, (txt, w) in enumerate((("Selected", self.kind), ("M length", self.mlen))): f.addWidget(QtWidgets.QLabel(txt), n + 4, 0); f.addWidget(w, n + 4, 1, 1, 2)
+            self.joins = comp_joins(LINKS, [int(a) for a in ANG_F]); self._cbusy = False
+            self.lst.currentRowChanged.connect(lambda _r: self._comp_changed()); self.kind.currentIndexChanged.connect(lambda _i: self._comp_kind()); self.mlen.valueChanged.connect(lambda _v: self._comp_changed()); self.view.picked = self._comp_pick
+            self.bbuild = QtWidgets.QPushButton("Build"); self.bbuild.setToolTip("Build this arm (about a minute): the model in the 3D view is replaced"); self.bbuild.clicked.connect(lambda _c=False: self._build_arm())
+            self.bback = QtWidgets.QPushButton("Undo"); self.bback.setToolTip("Back to the arm that is in the 3D view"); self.bback.clicked.connect(lambda _c=False: self._comp_reset())
+            f.addWidget(self.bback, 6, 0); f.addWidget(self.bbuild, 6, 1, 1, 2); self._comp_fill(0); return box
+        # the list: row 2k = link k, row 2k + 1 = what joins link k to link k + 1 (self.joins[k])
+        def _comp(self): return comp_sections(self.joins) + (self.mlen.value(),)
+        def _comp_built(self): return list(LINKS), [int(a) for a in ANG_F], int(round(M_LEN * KS))
+        def _comp_reset(self): lk, angs, ml = self._comp_built(); self.joins = comp_joins(lk, angs); self.mlen.setValue(ml); self._comp_fill(0)
+        def _comp_names(self):
+            out = ["M0"]; d = b = 0
+            for k, j in enumerate(self.joins):
+                if j is None: d += 1; out.append("DC" if d == 1 else "DC%d" % d)
+                else: b += 1; out.append("Boom %d" % b)
+                out.append("M%d" % (k + 1))
+            return out
+        def _comp_fill(self, row):
+            self._cbusy = True
+            try:
+                self.lst.clear(); dn = dict(COMP_DIRS)
+                for i, n in enumerate(self._comp_names()): self.lst.addItem(n if i % 2 == 0 or self.joins[i // 2] is None else "%s, then %s" % (n, dn.get(self.joins[i // 2], "%d deg" % self.joins[i // 2])))
+                self.lst.setCurrentRow(max(0, min(self.lst.count() - 1, row)))
+            finally: self._cbusy = False
+            self._comp_changed()
+        def _comp_pick(self, name):
+            nm = self._comp_names()
+            if name in ("Probe", "Probe holder"): name = nm[-1]
+            if name in nm: self.lst.setCurrentRow(nm.index(name))
+        def _comp_add(self, what):
+            row = max(0, self.lst.currentRow()); k = (row + 1) // 2; self.joins.insert(k, what); self._comp_fill(2 * k + (1 if what is not None else 2))          # after link k / after the joining piece k - 1 and its link
+        def _comp_del(self):
+            row = self.lst.currentRow()
+            if self.joins and row >= 0: self.joins.pop(max(0, (row - 1) // 2)); self._comp_fill(row if row < 2 * len(self.joins) + 1 else 2 * len(self.joins))
+        def _comp_kind(self):
+            row = self.lst.currentRow()
+            if self._cbusy or row % 2 == 0: return
+            v = int(self.kind.currentData()); self.joins[row // 2] = None if v < 0 else v; self._comp_fill(row)
+        def _comp_changed(self):
+            if self._cbusy: return
+            lk, angs, ml = self._comp(); row = self.lst.currentRow(); j = self.joins[row // 2] if row % 2 else None
+            self._cbusy = True
+            try: self.kind.setEnabled(row % 2 == 1); self.kind.setCurrentIndex(-1 if row % 2 == 0 else self.kind.findData(-1 if j is None else j))
+            finally: self._cbusy = False
+            self.badd.setEnabled(sum(lk) < LINKS_MAX); self.bboom.setEnabled(sum(lk) < LINKS_MAX and len(angs) < BOOMS_MAX); self.bdel.setEnabled(bool(self.joins)); self.view.sel = self._comp_names()[max(0, row)]
+            line = comp_line(lk, angs, ml); bad = comp_check(line); self.view.show_arm(line, bad); nm, nd, nb, tot = comp_parts(lk)
+            e = [q for kd, _n, q in line if kd == "TIP"][0][2]; wire = WIRE_LEN + CRIMP + comp_wire(lk, ml) - comp_wire(LINKS, M_LEN * KS)
+            t = "%d printed pieces: %d M, %d DC%s, 6 others<br>Probe %.0f mm out, %.0f mm high; wire about %.0f mm" % (tot, nm, nd, ", %d + %d end pieces" % (nb, nb) if nb else "", math.hypot(e.x, e.y), e.z, wire)
+            new = self._comp() != self._comp_built()
+            if not new and MARGINS: j = min(MARGINS, key=MARGINS.get); t += "<br>Weakest joint %s: holds x%.2f of the test load" % (j, MARGINS[j])
+            if bad: t += "<br><span style='color:#d9482b'><b>%s</b>%s</span>" % (bad[0], " and %d more" % (len(bad) - 1) if len(bad) > 1 else "")
+            self.info.setText(t); self.info.setToolTip("\n".join(bad)); self.bbuild.setEnabled(new); self.bback.setEnabled(new)
+        def _build_arm(self):
+            lk, angs, ml = self._comp(); b = self._comp_built()
+            ov = {"PRESET": PRESET, "LINKS": tuple(lk), "DIRS": tuple(angs), "M_LEN": M_LEN if ml == b[2] else float(ml) / KS, "M_LEN_TIP": 0}
+            QtCore.QTimer.singleShot(0, lambda: _rebuild_with(ov, same_arm=(lk, angs) == b[:2]))              # after this click: the panel is replaced
         def _export_step(self):
             start = globals().get("_STEP_DIR") or os.path.join(os.path.expanduser("~"), "Documents")
             folder = QtWidgets.QFileDialog.getExistingDirectory(self, "Folder for the STEP files", start)
@@ -2138,7 +2239,7 @@ if App.GuiUp:
             if _pk and set(_pk) == set(JOINTS):
                 if not CTRL.guard.all_overlaps(_pk): CTRL.pose = {j: list(v) for j, v in _pk.items()}; CTRL.apply(CTRL.pdict(), 0, final=True)
                 else: print("ProbeStand: the old pose collides with the new link length, all joints back to neutral")
-            elif START_POSE:                                              # first start: the pose of START_POSE (if it is free of collisions)
+            elif START_POSE and not COMPOSED:                                              # first start: the pose of START_POSE (if it is free of collisions)
                 _sp = {j: tuple(START_POSE.get(j, (0.0, 0.0, 0.0))) for j in JOINTS}
                 if not CTRL.guard.all_overlaps(_sp): CTRL.pose = {j: list(v) for j, v in _sp.items()}; CTRL.apply(CTRL.pdict(), 0, final=True)
                 else: print("ProbeStand: START_POSE collides, all joints neutral")
@@ -2151,7 +2252,7 @@ if App.GuiUp:
             CTRL.panel.sync(); CTRL.show_gizmo()
         except Exception:
             import traceback; traceback.print_exc()
-if START_POSE and not (App.GuiUp and OPEN_PANEL):                    # without the panel: just pose the model
+if START_POSE and not COMPOSED and not (App.GuiUp and OPEN_PANEL):                    # without the panel: just pose the model
     try: set_pose({j: tuple(START_POSE.get(j, (0.0, 0.0, 0.0))) for j in JOINTS})
     except Exception: import traceback; traceback.print_exc()
 # show the arm only now: the neutral pose it is built in is never seen
