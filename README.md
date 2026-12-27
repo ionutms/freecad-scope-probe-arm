@@ -27,21 +27,21 @@ base cup -> M0 -> DC -> M1 -> BOOM 1 -> M2 -> DC2 -> M3 -> BOOM 2 -> M4 -> DC3 -
 
 | # | Part | Printed or bought | How many | Each | What it does |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Stand base | printed | 1 | 25.6 g | Flat square deck, 80 mm wide and 12.3 mm high, open underneath: the pocket (about 40 cm3) takes the ballast. It holds the stand cup (the first ball seat) and guides the wire round two fixed rounded drums between lugs, with no bearings. |
+| 1 | Stand base | printed | 1 | 25.7 g | Flat square deck, 80 mm wide and 12.3 mm high, open underneath: the pocket (about 40 cm3) takes the ballast. It holds the stand cup (the first ball seat) and guides the wire round two fixed corners in an open groove, with no bearings. The groove is 2.4 mm wide, so a 2 mm wire lies half sunk in it. |
 | 2 | Stand end | printed | 1 | 7.9 g | The tensioner at the base, 76.8 mm tall. It stands on the deck, with two ears in two slots, and carries the slider and the screw. The slider starts at the top, on the screw, with 20 mm of free trough below it for pulling the wire end out and crimping the ferrule (`STAND_EXTRA`); the screw pulls it 13.6 mm (`TRAVEL_MULT`). |
 | 3 | Slider | printed | 1 | 2.6 g | Holds the wire-end ferrule at the end of the wire and runs in the stand end, with 0.25 mm of play per side. 28.3 mm long. The ferrule's plastic collar sits in a pocket on a 3 mm floor, with a fillet under it. The front end is rounded to a 45-degree cone. A keyhole opening in one side lets you slide the slider onto the ferrule after crimping. The metal tube of the ferrule runs up the thread bore. Square slots through all four sides save material (`FER_SEAT`, `SLIDER_EXTRA`, `SLIDER_POCKETS`). |
 | 4 | Tension screw | printed | 1 | 1.5 g | Printed thread (5.7 mm, 30.4 mm long with the knob) with a knob. Turning it pulls the slider and tensions the wire (151 N); 6.9 mm of thread is on the slider at the start. A 2.3 mm bore right through it, out in the middle of the knob (`FER_SCREW_BORE`, `FER_SCREW_THROUGH`), slides over the metal tube of the ferrule as you tighten. |
 | 5 | M link | printed | 6 | 5.2 g | Ball - rod - ball, 36 mm between the ball centres by default (23 .. 73 mm), with stop rings that limit the tilt. 2 mm wall. |
 | 6 | DC connector | printed | 3 | 2.5 g | Two cups back to back, 30 mm between the ball centres. |
-| 7 | Far end piece | printed | 2 | 5.1 g | The far elbow of a boom: a cup block and a bend for the wire, hollow, with open windows. Its socket takes the rod of the near end piece, and the boom twists there. |
-| 8 | Near end piece | printed | 2 | 5.8 g | The near elbow of a boom, with the boom rod built on, so a boom is two printed parts (`ROD_ON_EP`). A boom is 21.5 mm from cup centre to cup centre. |
+| 7 | Far end piece | printed | 2 | 5.2 g | The far elbow of a boom: a cup block and a bend for the wire, hollow, with open windows. Its socket takes the rod of the near end piece, and the boom twists there. |
+| 8 | Near end piece | printed | 2 | 5.9 g | The near elbow of a boom, with the boom rod built on, so a boom is two printed parts (`ROD_ON_EP`). A boom is 21.5 mm from cup centre to cup centre. |
 | 9 | Probe holder | printed | 1 | 11.2 g | The last cup, with a pocket for the wire ferrule and a full-size C-clamp for a 13 mm probe body. A slot splits the arm into two springy legs, so the clamp closes with about a third of the screw force (`PH_SLOT`). The corners at the tabs are filled (`PH_FILL`) and the upper corner of the ring is cut off (`PH_CUT`). |
 | 10 | Clamp screw | printed | 1 | 1.2 g | Printed screw (6 mm thread, 25 mm long) with two flat sides and a flat handle (18 x 6 mm), 4.2 mm thick. It closes the clamp by hand. It prints lying down, so the pull runs along the plastic lines and not across the layers (`PH_SCREW_FLAT`). |
 | 11 | Wire | bought | about 560 mm | | 2 mm wire or Dyneema string (the macro allows up to 2.09 mm). It runs through every part. |
 | 12 | Ferrule | bought | 2 | | At the slider: an insulated wire-end ferrule with a 4 x 4 mm plastic collar, a 1.5 mm metal tube and 14 mm overall (`FER_COLLAR_D`, `FER_COLLAR_L`, `FER_TUBE_D`, `FER_LEN`). In the probe holder: a 3.3 x 3.1 mm crimp ferrule. |
 | 13 | Ballast | bought | | | For the pocket under the base (see [Known limits](#known-limits)). |
 
-The quantities are for the standard arm. Total printed weight with the default settings: **110.4 g** (411.0 g at full size, not rebuilt with the newer parts) (PETG, 100 % fill). The numbers 1 to 10 are the same in the pictures of the [Printing](#printing) section.
+The quantities are for the standard arm. Total printed weight with the default settings: **111.0 g** (411.0 g at full size, not rebuilt with the newer parts) (PETG, 100 % fill). The numbers 1 to 10 are the same in the pictures of the [Printing](#printing) section.
 
 ![Top view of the stretched arm](images/stretched_top.png)
 
@@ -143,6 +143,7 @@ All settings are plain variables at the top of the macro.
 | `STAND_D` | 0 | Build the stand (base, stand end, slider, tension screw) as for balls of this diameter, so that it stays printable on a small arm; the cup of the base is still cut for the arm's ball. 0 = `BALL_D`. |
 | `PROBE_FINISHED` | True | The probe clamp keeps its real size (13 mm probe) at any `BALL_D`. |
 | `ROD_ON_EP` | True | The boom rod is part of the near end piece: two parts per boom. False = a separate rod and two equal end pieces. A long rod (`BOOM_L` more than 40) is always separate. |
+| `ROD_TIP_SLIM` | 0.25 | The round tip of the boom rod is this much thinner in diameter (finished mm): 0.25 mm of play per side in the socket. 0 gives the tighter fit of the first version (0.12 mm). |
 | `PH_SLOT`, `PH_SLOT_X`, `PH_SLOT_R` | 3.5, 5.2, 2.5 | Slot along the arm of the probe holder: its width (0 = none), the distance of its end from the wire axis, and the rounding where it opens into the clamp. |
 | `PH_FILL`, `PH_CUT` | True, 9 | Fill the corners between the ring and the tabs; length of the sloped cut on the upper corner of the ring (0 = none). |
 | `PH_SCREW_FLAT`, `PH_HANDLE_W`, `PH_HANDLE_L` | True, 18, 6 | Clamp screw with two flat sides, printed lying down, and the size of its handle. False = the old screw with a round knob, printed standing. |
@@ -171,12 +172,12 @@ The macro is shaped for printing (45-degree cones and fillets, teardrop holes, h
 | 4 | Tension screw | its knob, thread up | 0 |
 | 5 | M link | one ball | 308 (the lower ball, a sphere) |
 | 6 | DC connector | a cup rim | 6 (flat) |
-| 7 | Far end piece | the rim of its cup | 246 (161 flat) |
-| 8 | Near end piece | the rim of its cup | about 121 at 16 mm (74 flat); the far end piece measured the same way has 109 (67 flat) |
+| 7 | Far end piece | the rim of its cup | about 1 at 16 mm (0 flat): pointed windows, socket and wire hole, and a 45-degree wedge under the elbow |
+| 8 | Near end piece | the rim of its cup | about 5 at 16 mm (2 flat): a 0.45 mm lip under the rod tip |
 | 9 | Probe holder | its bed face, cup up | about 16 at 16 mm (6 flat); the slot and the cut add none |
 | 10 | Clamp screw | one of its flat sides | about 5 at 16 mm (0 flat) |
 
-The M link balls, the end pieces and the stand end are the parts that may need support or a good bridging profile. The M link touches the bed with a single point, so use a brim or supports under its lower ball.
+The M link balls and the stand end are the parts that may need support or a good bridging profile. The two end pieces are made to print without supports: switch them off there, because leftovers in the socket would stop the boom from turning. The M link touches the bed with a single point, so use a brim or supports under its lower ball.
 
 - The slider and the tension screw take the full wire tension (151 N; 400 N at full size). Print them with many walls and full infill. If the tension screw breaks, print it lying down with 100 % infill.
 - Print the clamp screw with at least 5 walls, so that the plastic lines run along the thread. A brim helps: only a narrow strip of the thread touches the bed.
@@ -191,7 +192,7 @@ The `models/` folder has a STEP file for each printed part, made at the default 
 
 | File | Part | How many to print | Size when printed (mm) |
 | --- | --- | --- | --- |
-| `models/stand_base.step` | 1 Stand base | 1 | 81.2 x 86.7 x 12.4 |
+| `models/stand_base.step` | 1 Stand base | 1 | 80.0 x 85.5 x 12.3 |
 | `models/stand_end.step` | 2 Stand end | 1 | 20.8 x 22.3 x 76.8 |
 | `models/slider.step` | 3 Slider | 1 | 10.6 x 11.8 x 28.3 |
 | `models/tension_screw.step` | 4 Tension screw | 1 | 13.3 x 13.3 x 30.4 |
@@ -260,7 +261,7 @@ The macro builds the **16 mm version** by default (`PRESET = 16`). `PRESET = 0` 
 | Wire | 2.09 mm, 151 N | 2.5 mm, 400 N |
 | M links | 36 mm between the ball centres, 2 mm wall | 55 mm, 2 mm wall |
 | Probe clamp | full size, 13 mm probe | 13 mm probe |
-| Printed | 110.4 g | 411.0 g (before the newer parts) |
+| Printed | 111.0 g | 411.0 g (before the newer parts) |
 | Worst holding margin | J2a 0.29 (37.9 g at the tip) | J2a 0.34 (100 g at the tip) |
 
 The 16 mm version is the full-size design scaled to 0.615, with walls of at least 2 mm where the scaled design got thin: the M link (8.3 mm outside, 4.3 mm hole), the lip at the mouth of the rod socket in the far end piece (rod flange 11.1 mm), the end piece cavity (2.15 mm) and the rod stub. The probe clamp and its screw keep their full size (`PROBE_FINISHED`). In FreeCAD 1.1 every part is a valid single solid and the neutral and start poses have no overlaps. **Not** checked: the wire path at full tilt, the newest parts in a real print.
@@ -275,7 +276,7 @@ The holding grip falls roughly with the cube of the ball size, so the 16 mm arm 
 - Ballast: the 0.4 kg named in the macro was worked out for the full-size arm with one boom (100 g at 267 mm); for the full-size stretched two-boom arm a rough estimate is 1.5 to 2 kg. The 16 mm arm reaches about 315 mm and needs less; it was not worked out. Clamp the base to the table, or fill the pocket with steel shot in epoxy or steel discs. The folded start pose needs much less.
 - In the start pose the lower elbow of the folded arm is 6.3 mm below the underside of the base, beside it. This is only how the model is shown; on a table the arm has to be folded less.
 - The numbers for the slotted probe holder (13.4 N before and 4.1 N now to close the clamp by 1 mm; 0.013 mm sideways for 1 N on the probe) come from a simulation with a typical stiffness of PETG, not from a test.
-- At full size, at the rod stubs of the booms the wire path comes into the material at 16 of 3245 sample points (8 per rod), counted with separate rods; not rechecked at 16 mm. The near side no longer has this step (the rod is built onto the near end piece); the far side was not rechecked. A flexible wire follows the bend, but a stiff one may rub there.
+- At 16 mm the straight wire path of the standard arm was checked from the base to the probe holder and is clear of the material everywhere. The full-size version was not rechecked.
 - The 16 mm version is built and checked in FreeCAD only (see [Size](#size-16-mm-and-full-size)).
 - The new slider (`FER_SEAT`) is checked in FreeCAD only. Its floor is 3 mm instead of 0.9 mm, so for the same pull the bending stress there should be about ten times lower; that is a hand estimate, not a test. Print one and pull-test it before relying on it. The keyhole opening faces the open side of the trough (`TIP_SLOT = 1`): only the wire tension and the wire hole of the stand end keep the ferrule centred.
 - The probe holder still has the pocket for the small 3.3 x 3.1 mm crimp ferrule. An insulated wire-end ferrule does not fit there.

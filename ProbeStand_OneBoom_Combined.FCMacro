@@ -296,6 +296,7 @@ ROD_FLANGE_R = 10.5         # boom rod: radius of its flange (design-size mm). T
 ROD_ON_EP  = True          # the boom rod is part of the NEAR end piece (EPn): a boom is 2 printed parts instead of 3. The far end piece (EPf, with the socket) is unchanged and the boom still twists there.
                            # Only for a short rod (BOOM_L - 2 XF <= 8) and the cone spigot (ROD_FLANGE_R > 0), else the separate rod is built. False = separate rod, two equal end pieces
 ROD_STUB   = 3.0           # boom rod: the small end faces of the two cones are extruded into a round stub of this length (radius R_SPIG, like a plain spigot) that centres the rod in the pocket of the end piece (0 = none). Only with ROD_FLANGE_R > 0
+ROD_TIP_SLIM = 0.25       # near end piece (ROD_ON_EP): the round tip of the rod is this much thinner in diameter than the spigot (FINISHED mm): 0.25 mm of play per side in the socket at 16 mm (0 = 0.12 mm); the cone that takes the pull keeps its size
 EP_VOID    = True          # BOOM END PIECES: hollow (closed cavity round the wire tube: in the cup block, same shape as the tensioner end, and in the upper part of the elbow); False = solid
 EP_VOID_W  = 3.0           # end piece: wall round the cavity (square to the seat cone, at the outer wall of block and elbow)
 EP_VOID_TILT = 45.0        # end piece: how far the cavity follows the elbow (deg from the vertical; at most 45: the roof of the cavity is then never steeper than 45 deg, no bridge)
@@ -664,6 +665,8 @@ PROBE_FINISHED = True                      # True: the clamp of the probe holder
 PH_F = 1.0 / KS if PROBE_FINISHED else 1.0     # probe clamp sizes -> design-size mm (the scale pass then brings them back to the finished values)
 KT = (STAND_D / (2.0 * RB) if STAND_D > 0 else KS) if TIP_PROBE else KS     # scale of the stand group (base, stand end, slider, tension screw, the wire in the base)
 KST = KS / KT                                   # the arm's ball in the stand group's design-size mm (1 = the same scale)
+RIB_G = max(RIB_G, (0.5 * WIRE_D * KS + 0.15) / KT) if RIB_G > 0 else 0.0      # the wire does not shrink with the arm, so the channel for it in the base must not either: 0.15 mm (finished) of play per side (2.4 mm wide at 16 mm)
+RIB_W = max(RIB_W, 2.0 * RIB_G + 2.0 / KT) if RIB_G > 0 else RIB_W                    # and at least 1 mm (finished) of wall on both sides of it
 MAST_TOP_B = BASE_H + ZG * KST                  # centre of the first ball in the base's own design-size mm (rim of the cup flush with the deck)
 DZ_ARM = BASE_H * (KT - KS)                     # finished mm: the arm sits this much higher, because the deck is BASE_H * KT high
 PROBE_CLR  = 0.1                           # clearance between the probe body and the bore of the clamp (per side)
@@ -1370,7 +1373,7 @@ def ep_cavity(zb, rho, er):
         zr = zapex + (rs - ra) / T30                                                                     # roof of the cavity at the inner end of the windows
         zsill = max(zs + (rc - rcs) + 0.2, zr - 0.6 - 2.0 * b - 1.0)
         for ang in EP_WIN_ANG:
-            w = Part.Face(Part.makePolygon([V(rs, -b, zsill), V(rs, b, zsill), V(rs, b, zsill + 1.0 + b), V(rs, 0, zsill + 2.0 * b + 1.0), V(rs, -b, zsill + 1.0 + b), V(rs, -b, zsill)])).extrude(V(6.0, 0, 0))
+            w = Part.Face(Part.makePolygon([V(rs, 0, zsill), V(rs, b, zsill + b), V(rs, b, zsill + 1.0 + b), V(rs, 0, zsill + 2.0 * b + 1.0), V(rs, -b, zsill + 1.0 + b), V(rs, -b, zsill + b), V(rs, 0, zsill)])).extrude(V(6.0, 0, 0))
             w.rotate(V(0, 0, 0), V(0, 0, 1), ang); tools.append(w)
         a, hv = EP_WIN_A, 2.0
         th = math.radians(tilt * 0.5); xc = er - er * math.cos(th) + 1.0; zc = er - er * math.sin(th) - 1.0         # hexagon through both side walls, in the middle of the cavity of the elbow
@@ -1379,6 +1382,17 @@ def ep_cavity(zb, rho, er):
         tools.append(side)
         cav = cav.fuse(fuse(*tools))
     return cav
+def wire_roof(ep, x_end):
+    """45 deg roof (teardrop) of the wire hole on the side that is up in print (-z), along the flat part of the bend and on to x_end"""
+    q = 0.70710678 * HOLE_R
+    tri = Part.Face(Part.makePolygon([V(BEND_R, -q, -q), V(BEND_R, 0, -2.0 * q), V(BEND_R, q, -q), V(BEND_R, 0, 0), V(BEND_R, -q, -q)]))
+    ep = ep.cut(tri.revolve(V(BEND_R, 0, BEND_R), V(0, 1, 0), 65.0))
+    return ep.cut(tri.extrude(V(x_end - BEND_R, 0, 0))) if x_end > BEND_R + 0.01 else ep
+def elbow_wedge(x):
+    """45 deg wedge under the lip of the elbow (in print; +z here): a slanted cone from the end of the stem (x, radius RS) down into the cup block. 0.05 smaller than the stem: with a shared edge the fuse drops it without an error"""
+    t, r2 = 6.0, 5.3
+    c = lambda xx, zz, rr: Part.Wire([Part.makeCircle(rr, V(xx, 0, zz), V(1, 0, 0))])
+    return Part.makeLoft([c(x, 0.0, RS - 0.05), c(x - t, RS + t - r2, r2)], True, True)
 def make_ep():
     """end piece, local frame: rod axis = x axis, cup centre at (0,0,A) opening up, rod flange at x = XF. Used at both ends of every boom.
     The wire runs down the cup axis, turns 90 deg on a smooth arc of radius BEND_R and leaves along the rod axis. The bore is
@@ -1390,17 +1404,18 @@ def make_ep():
     ep = fuse(blk, cyl(RS, A + zb + 1 - er, (0, 0, er)),                                               # cup block (chamfered), straight stem,
               bend_bore(RS, er, er, er),                                                               # quarter torus: the rounded elbow (same bend construction as the bore)
               cyl(RS, XF - er, (er, 0, 0), (1, 0, 0)))                                                 # short straight part up to the rod flange
+    ep = ep.fuse(elbow_wedge(XF))
     ep = ep.cut(seat(RB, (0, 0, A))[0])
     if ROD_CH > 0:
         ep = ep.cut(Part.makeCone(R_SOCK - 0.5, R_SOCK + ROD_CH, ROD_CH + 0.5, V(XF - ROD_CH - 0.5, 0, 0), V(1, 0, 0)))      # conical socket (45 deg), 0.5 mm deeper than the rod end
-        if ROD_ST > 0:                                                                                                                  # pocket for the stub: round below, 45 deg roof (teardrop) so the horizontal bore needs no support
+        if ROD_ST > 0:                                                                                                                  # pocket for the stub: round, with a 45 deg roof (teardrop) on the side that is up in print (-z: the part prints upside down)
             rr, q, x_a = R_SOCK, 0.70710678, XF - ROD_CH - ROD_ST - 0.5
-            ep = ep.cut(fuse(cyl(rr, ROD_ST + 1.0, (x_a, 0, 0), (1, 0, 0)), Part.Face(Part.makePolygon([V(x_a, -rr * q, rr * q), V(x_a, 0, rr * 1.41421356), V(x_a, rr * q, rr * q), V(x_a, -rr * q, rr * q)])).extrude(V(ROD_ST + 1.0, 0, 0))))
+            ep = ep.cut(fuse(cyl(rr, ROD_ST + 1.0, (x_a, 0, 0), (1, 0, 0)), Part.Face(Part.makePolygon([V(x_a, -rr * q, -rr * q), V(x_a, 0, -rr * 1.41421356), V(x_a, rr * q, -rr * q), V(x_a, -rr * q, -rr * q)])).extrude(V(ROD_ST + 1.0, 0, 0))))
     else: ep = ep.cut(cyl(R_SOCK, 4.5, (XF - 4.5, 0, 0), (1, 0, 0)))
     if EP_VOID and HOLE_R < 3.0:                                                                         # (skipped on a small model: the wire channel is then too wide for a hollow with 3 mm walls)
         ep = ep.cut(ep_cavity(zb, rho, er))
     ep = ep.cut(bend_bore(HOLE_R, BEND_R, A + zb + HOLE_UP, XF - 4.0))          # wire path (bare channel), up into the cup apex
-    return ep
+    return wire_roof(ep, XF - 4.0)
 def make_rod():
     """boom rod, local frame: rod axis = x axis, flange faces at x0 = XF and x1 = L - XF. Turned profile: round spigot with a 45 deg fillet cone (ROD_CH) into the flange (R = ROD_RF, 3 mm) at both ends, concave 45 deg cone from the flange down to the core
     (R_ROD) on a longer rod. Printed standing on a spigot end every surface is at most 45 deg from the vertical (only the 2.5 mm rim of the flange is flat), so no supports."""
@@ -1430,23 +1445,24 @@ def make_rod():
 def make_epn():
     """near end piece with the boom rod built on (ROD_ON_EP), local frame of make_ep. No socket: the stem runs on over the gap of the rod with a 45 deg cone down to the flange radius ROD_RF at x1 = L - XF, then the spigot of
     the rod (45 deg cone ROD_CH and stub ROD_ST) that turns in the socket of the far end piece. Printed like the other end piece, standing on the rim of its cup (this frame upside down: the underside is +z): the cones are 45 deg
-    there, and the underside of the stub is cut back (45 deg, then flat 1.5 mm inside the round) so that a sagging first layer cannot touch the socket."""
+    there, and the underside of the stub is cut back (45 deg on to 0.6 mm under the wire hole, then flat) so that a sagging first layer cannot touch the socket."""
     zb = -seat_depth(RB); rrim = 2.0 + (-ZG - zb) * T30; rho = rrim + 3.0
     er = max(RS + 0.5, min(float(ELBOW_R), XF - 0.5))
     chm = max(0.0, min(float(EP_CHAMFER), rho - RS - 0.2))
     blk = cyl(rho, -ZG - (zb - 2), (0, 0, A + zb - 2)) if chm <= 0 else fuse(Part.makeCone(rho - chm, rho, chm, V(0, 0, A + zb - 2), V(0, 0, 1)), cyl(rho, -ZG - (zb - 2) - chm, (0, 0, A + zb - 2 + chm)))
     x1 = L - XF; xc = max(er + 0.2, x1 - (RS - ROD_RF)); xe = x1 + ROD_CH; xt = xe + ROD_ST
-    p = [(er, 0.0), (er, RS), (xc, RS), (x1, ROD_RF), (xe, R_SPIG)] + ([(xt, R_SPIG)] if ROD_ST > 0 else []) + [(xt, 0.0)]
+    rt = R_SPIG - 0.5 * ROD_TIP_SLIM / KS if ROD_ST > 0 else R_SPIG; xt = xe + ROD_ST; xe += R_SPIG - rt                    # rt = radius of the tip; the 45 deg cone runs on down to it
+    p = [(er, 0.0), (er, RS), (xc, RS), (x1, ROD_RF), (xe, rt)] + ([(xt, rt)] if ROD_ST > 0 else []) + [(xt, 0.0)]
     neck = Part.Face(Part.makePolygon([V(x, r, 0) for x, r in p] + [V(p[0][0], p[0][1], 0)])).revolve(V(0, 0, 0), V(1, 0, 0), 360)
     if ROD_ST > 0:
-        d = min(1.5, ROD_ST)
-        q = [(xe, R_SPIG), (xe + d, R_SPIG - d), (xt + 1.0, R_SPIG - d), (xt + 1.0, R_SPIG + 1.0), (xe, R_SPIG + 1.0)]
+        d = max(0.5, min(rt - HOLE_R - 0.6 / KS, xt - xe))                                            # 0.6 mm (finished) stay under the wire hole
+        q = [(xe, rt), (xe + d, rt - d), (xt + 1.0, rt - d), (xt + 1.0, rt + 1.0), (xe, rt + 1.0)]
         neck = neck.cut(Part.Face(Part.makePolygon([V(x, -10.0, z) for x, z in q] + [V(q[0][0], -10.0, q[0][1])])).extrude(V(0, 20.0, 0)))
-    ep = fuse(blk, cyl(RS, A + zb + 1 - er, (0, 0, er)), bend_bore(RS, er, er, er)).fuse(neck)       # the neck in a second step: all four at once gave an invalid shape (FreeCAD 1.1.4)
+    ep = fuse(blk, cyl(RS, A + zb + 1 - er, (0, 0, er)), bend_bore(RS, er, er, er)).fuse(neck).fuse(elbow_wedge(xc))       # the neck in a second step: all four at once gave an invalid shape (FreeCAD 1.1.4)
     ep = ep.cut(seat(RB, (0, 0, A))[0])
     ep = ep.cut(bend_bore(HOLE_R, BEND_R, A + zb + HOLE_UP, xt + 1.0))            # wire path: cup apex -> bend -> straight out through the spigot
     if EP_VOID and HOLE_R < 3.0: ep = ep.cut(ep_cavity(zb, rho, er))
-    return ep
+    return wire_roof(ep, xt + 1.0)
 def ep_place(k, end):
     th = ANG_N[k] if end == "n" else ANG_F[k]
     rot = App.Rotation(V(1, 0, 0), th)
