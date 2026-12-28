@@ -318,6 +318,9 @@ NC = 4                                                                  # connec
 RUN_CHECKS = True
 CHECK_WIRE = False
 OPEN_PANEL = True          # open the pose panel and the rotation gizmo when the macro ends
+# colours of the parts in the 3D view and in the drawing of the panel ("#rrggbb"): M links, DC connectors, near and far end piece of a boom | base, stand end, slider, the two screws | probe holder, probe, ferrules, wire
+COLORS = {"M": "#dfe5ec", "DC": "#8695a8", "EPn": "#74d3c6", "EPf": "#1f9e90", "BASE": "#6d7b8d", "END": "#7f8da0", "SLIDER": "#aeb9c6", "SCREW": "#f2cf5b",
+          "HOLDER": "#6d7b8d", "PROBE": "#39424e", "FERRULE": "#c98a3c", "WIRE": "#f6f8fa"}
 
 # ---- SIZE: PRESET = 16 (default): 16 mm balls; 0 = the full-size design above (26 mm balls, as checked before the 16 mm version). The panel's Rebuild keeps it.
 #  16: wire 2.09 mm (what the 16 mm ball allows at 25 deg tilt), wire channel 3 mm, the probe clamp at full size (PROBE_FINISHED: a real 13 mm probe), the stand at the same scale
@@ -544,13 +547,14 @@ TIP_PL = HEADPL.multiply(App.Placement(V(0, 0, HZT), App.Rotation()))           
 TIP_TAIL_PL = HEADPL.multiply(App.Placement(V(0, 0, HZT - TD), App.Rotation(V(0, 1, 0), 90)))           # tail frame of the tip end: tail x axis -> -z, trough opens towards +x
 XP, YP, ZTIP = tp(HEADPL.multVec(V(0, 0, HZT - (TD + TE_WALL))))      # load point of the margins (test weight): outer face of the end wall of the tip end, on the wire axis
 
-PRINT = (0.76, 0.78, 0.82); STEEL = (0.42, 0.44, 0.48); TEAL = (0.10, 0.55, 0.55)
 doc = App.newDocument(DOC_NAME)
 OBJ = {}; ROLE = {}; NEUT = {}
+def rgb(key): return tuple(int(COLORS[key][i:i + 2], 16) / 255.0 for i in (1, 3, 5))
 def add(name, shape, color, role="printed", placement=None):
+    """one part of the model; color = a name of COLORS"""
     o = doc.addObject("Part::Feature", name); o.Shape = shape
     if placement is not None: o.Placement = placement; NEUT[o.Name] = placement
-    if App.GuiUp: o.ViewObject.ShapeColor = color; o.ViewObject.Visibility = False      # hidden while the macro runs: the arm is shown once, at the end, already in its start pose
+    if App.GuiUp: o.ViewObject.ShapeColor = rgb(color); o.ViewObject.Visibility = False      # hidden while the macro runs: the arm is shown once, at the end, already in its start pose
     OBJ[o.Name] = o; ROLE[o.Name] = role
     return o
 
@@ -1343,7 +1347,7 @@ _LNK = {_l: make_link(R1, RB, (0, 0, -_l), _l) for _l in {LN(_s) for _s in range
 _SH_M = _LNK[LN(NBOOM)]; _SH_DC = make_dc((0, 0, -DC_D), (0, 0, 0)) if max(LINKS) > 1 else None
 for _s in range(NBOOM + 1):
     for _kd, _n, _i in SEC[_s]:
-        add(_n, (_LNK[LN(_s)] if _kd == "M" else _SH_DC).copy(), PRINT, placement=SPL[_s].multiply(App.Placement(V(0, 0, -_i * (LN(_s) + DC_D) - (LN(_s) if _kd == "DC" else 0.0)), App.Rotation())))
+        add(_n, (_LNK[LN(_s)] if _kd == "M" else _SH_DC).copy(), _kd, placement=SPL[_s].multiply(App.Placement(V(0, 0, -_i * (LN(_s) + DC_D) - (LN(_s) if _kd == "DC" else 0.0)), App.Rotation())))
 # ============================== THE BOOM (rod + 2 identical end pieces; the boom is printed 3 times) ==============================
 def bend_tube(r, rb, z_top, x_end, off=30.0):
     """like bend_bore, but the seam of the quarter torus is turned by `off` deg (the boolean operations of the windows fail silently with the seam in the plane of the bend)"""
@@ -1478,16 +1482,16 @@ if EP_VOID and HOLE_R < 3.0:                    # collision proxy of the hollow 
     finally: EP_VOID = True
     for _k in range(NBOOM): PROXY["Boom%d_EPn" % (_k + 1)] = _EPN_PROXY.copy(); PROXY["Boom%d_EPf" % (_k + 1)] = _EP_PROXY.copy()
 for _k in range(NBOOM):
-    add("Boom%d_EPn" % (_k + 1), EPN.copy(), PRINT, placement=ep_place(_k, "n"))
-    if not ROD_FUSED: add("Boom%d_Rod" % (_k + 1), ROD.copy(), PRINT, placement=App.Placement(AXIS[_k], App.Rotation()))
-    add("Boom%d_EPf" % (_k + 1), EP.copy(), PRINT, placement=ep_place(_k, "f"))
+    add("Boom%d_EPn" % (_k + 1), EPN.copy(), "EPn", placement=ep_place(_k, "n"))
+    if not ROD_FUSED: add("Boom%d_Rod" % (_k + 1), ROD.copy(), "EPn", placement=App.Placement(AXIS[_k], App.Rotation()))
+    add("Boom%d_EPf" % (_k + 1), EP.copy(), "EPf", placement=ep_place(_k, "f"))
 # ============================== WIRE ==============================
-add("Stand_Base", BASE_SHAPE, PRINT, "printed", BASE_PL); add("Stand_TE", TE_STAND, PRINT, "printed", STAND_TE_PL); add("Tip_TE", TE_TIP, PRINT, "printed", TIP_PL) if not TIP_PROBE else None
+add("Stand_Base", BASE_SHAPE, "BASE", "printed", BASE_PL); add("Stand_TE", TE_STAND, "END", "printed", STAND_TE_PL); add("Tip_TE", TE_TIP, "END", "printed", TIP_PL) if not TIP_PROBE else None
 if TIP_PROBE:
-    add("Tip_Holder", TIP_HOLDER, PRINT, "printed", TIP_PL); add("Tip_Probe", PROBE_REF, (0.30, 0.32, 0.38), "ref", TIP_PL); add("Tip_Clamp_Screw", CLAMP_SCREW, TEAL, "printed", TIP_PL); add("Tip_Ferrule", FER_P, (0.8, 0.5, 0.2), "hw", TIP_PL)
+    add("Tip_Holder", TIP_HOLDER, "HOLDER", "printed", TIP_PL); add("Tip_Probe", PROBE_REF, "PROBE", "ref", TIP_PL); add("Tip_Clamp_Screw", CLAMP_SCREW, "SCREW", "printed", TIP_PL); add("Tip_Ferrule", FER_P, "FERRULE", "hw", TIP_PL)
 for _tag, _pl in ((("Stand", STAND_TPL),) if TIP_PROBE else (("Stand", STAND_TPL), ("Tip", TIP_TAIL_PL))):
-    add(_tag + "_Slider", TIP_SLIDER, PRINT, "printed", _pl); add(_tag + "_Screw", SCREW, TEAL, "printed", _pl)
-    add(_tag + "_Ferrule", FERRULE, (0.8, 0.5, 0.2), "hw", _pl)
+    add(_tag + "_Slider", TIP_SLIDER, "SLIDER", "printed", _pl); add(_tag + "_Screw", SCREW, "SCREW", "printed", _pl)
+    add(_tag + "_Ferrule", FERRULE, "FERRULE", "hw", _pl)
 def arc_pts(cx, cz, r, a0, a1, n=9):
     return [V(cx + r * math.cos(math.radians(a0 + (a1 - a0) * i / n)), 0, cz + r * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
 EPW = [V(0, 0, A), V(0, 0, BEND_R)] + arc_pts(BEND_R, BEND_R, BEND_R, 180, 270, 12)[1:]   # wire inside one end piece: cup centre -> rod axis
@@ -1517,7 +1521,7 @@ for _fr in dict.fromkeys(_f for _a, _b, _f in WSEG):
     for _a, _b, _f in WSEG:
         if _f != _fr: continue
         _d = _b - _a; _sg += [Part.makeCylinder(WIRE_D / 2, _d.Length, _a + _off, _d), Part.makeSphere(WIRE_D / 2, _a + _off), Part.makeSphere(WIRE_D / 2, _b + _off)]
-    add("Wire_" + _fr, Part.makeCompound(_sg), (0.9, 0.62, 0.1), "wire", None)
+    add("Wire_" + _fr, Part.makeCompound(_sg), "WIRE", "wire", None)
     if _fr != "BASE": WBODY[_fr] = ["Wire_" + _fr]
 doc.recompute()
 # ============================== POSE / DEGREES OF FREEDOM ==============================
@@ -2062,7 +2066,7 @@ if App.GuiUp:
 
     class ArmView(QtWidgets.QWidget):
         """line drawing of the composed arm, seen like the isometric view; parts that would hit something are red"""
-        COL = {"M": "#5b8fd6", "DC": "#a58bd0", "BOOM": "#d9a93a", "TIP": "#4c9f68", "PROBE": "#7b8494"}; WID = {"M": 7, "DC": 9, "BOOM": 10, "TIP": 7, "PROBE": 5}
+        KEY = {"M": "M", "DC": "DC", "TIP": "HOLDER", "PROBE": "PROBE"}; WID = {"M": 7, "DC": 9, "BOOM": 10, "TIP": 7, "PROBE": 5}
         def __init__(self): super().__init__(); self.line = []; self.bad = []; self.sel = None; self.picked = None; self.pts = []; self.setMinimumSize(150, 170); self.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Fixed)
         def sizeHint(self): return QtCore.QSize(210, 170)
         def show_arm(self, line, bad): self.line, self.bad = line, bad; self.update()
@@ -2082,17 +2086,24 @@ if App.GuiUp:
                 pr = lambda p: ((p.x + p.y) * 0.7071, -(-p.x + p.y + 2 * p.z) * 0.4082)
                 base = [pr(V(x * 40 * k, y * 40 * k, 12 * k)) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; st = [pr(V(-27 * k, 0, z * k)) for z in (12, 95)]
                 P = [(kd, n, [pr(p) for p in pts]) for kd, n, pts in self.line]; al = base + st + [p for _k, _n, t in P for p in t]
-                x0, x1, y0, y1 = min(p[0] for p in al), max(p[0] for p in al), min(p[1] for p in al), max(p[1] for p in al); m = 10.0
-                sc = min((self.width() - 2 * m) / max(1.0, x1 - x0), (self.height() - 2 * m) / max(1.0, y1 - y0)); ox = (self.width() - sc * (x1 + x0)) / 2; oy = (self.height() - sc * (y1 + y0)) / 2
+                x0, x1, y0, y1 = min(p[0] for p in al), max(p[0] for p in al), min(p[1] for p in al), max(p[1] for p in al); m = 4.0; wd = 19.0 * k          # room for the thickest line (a boom, 19 mm) and its outline
+                sc = min((self.width() - 2 * m) / (x1 - x0 + wd), (self.height() - 2 * m) / (y1 - y0 + wd)); ox = (self.width() - sc * (x1 + x0)) / 2; oy = (self.height() - sc * (y1 + y0)) / 2
                 T = lambda p: QtCore.QPointF(ox + sc * p[0], oy + sc * p[1])
-                def pen(c, w): e = QtGui.QPen(QtGui.QColor(c)); e.setWidthF(max(1.5, w * sc * 1.9 * k)); e.setCapStyle(QtCore.Qt.RoundCap); e.setJoinStyle(QtCore.Qt.RoundJoin); q.setPen(e)
-                pen("#8d99a6", 1.5); q.setBrush(QtGui.QColor("#4a525b")); q.drawPolygon(QtGui.QPolygonF([T(p) for p in base])); pen("#8d99a6", 8); q.drawLine(T(st[0]), T(st[1]))
+                def pen(c, w, more=0.0, cap=QtCore.Qt.RoundCap): e = QtGui.QPen(QtGui.QColor(c)); e.setWidthF(max(1.5, w * sc * 1.9 * k) + more); e.setCapStyle(cap); e.setJoinStyle(QtCore.Qt.RoundJoin); q.setPen(e)
+                pen(COLORS["END"], 1.5); q.setBrush(QtGui.QColor(COLORS["BASE"]).darker(150)); q.drawPolygon(QtGui.QPolygonF([T(p) for p in base])); pen(COLORS["END"], 8); q.drawLine(T(st[0]), T(st[1]))
                 self.pts = [(n, [T(p) for p in t]) for _k, n, t in P]
                 for kd, n, t in P:
-                    if n == self.sel:                                        # the selected piece: white outline
-                        pen("#ffffff", self.WID[kd]); e = q.pen(); e.setWidthF(e.widthF() + 4.0); q.setPen(e)
+                    if n == self.sel:                                        # the selected piece: orange outline
+                        pen("#ff941a", self.WID[kd], 4.0)
                         for a, b in zip(t[:-1], t[1:]): q.drawLine(T(a), T(b))
-                    pen("#e2502f" if any(b.startswith(n + " ") or b.endswith(" " + n) for b in self.bad) else self.COL[kd], self.WID[kd])
+                    bad = any(b.startswith(n + " ") or b.endswith(" " + n) for b in self.bad)
+                    if kd == "BOOM":                                         # the near and the far end piece meet in the middle of the rod
+                        h = tuple((u + w) / 2 for u, w in zip(t[1], t[2]))
+                        for c, e, i in ((COLORS["EPn"], t[0], t[1]), (COLORS["EPf"], t[3], t[2])):
+                            if bad: c = "#e2502f"
+                            pen(c, self.WID[kd], cap=QtCore.Qt.FlatCap); q.drawLine(T(i), T(h)); pen(c, self.WID[kd]); q.drawLine(T(e), T(i))
+                        continue
+                    pen("#e2502f" if bad else QtGui.QColor(COLORS[self.KEY[kd]]).lighter(150 if kd == "PROBE" else 100), self.WID[kd])          # the probe a little lighter: it is dark on dark here
                     for a, b in zip(t[:-1], t[1:]): q.drawLine(T(a), T(b))
             finally: q.end()
     class Panel(QtWidgets.QDockWidget):

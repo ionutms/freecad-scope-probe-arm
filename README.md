@@ -96,7 +96,7 @@ The arm is a row of M links. Between two links there is either a DC connector, w
 
 ![Three composed arms](images/compose_examples.png)
 
-1. Select a piece in the list, or click it in the drawing.
+1. Select a piece in the list, or click it in the drawing. It gets an orange outline there.
 2. Change the arm:
 
 | Control | What it does |
@@ -153,6 +153,7 @@ All settings are plain variables at the top of the macro.
 | `WIRE_THICK`, `WIRE_T` | 2.5, 400 | Wire diameter (mm) and tension (N, full size). The macro limits the wire to what the ball allows (2.09 mm at 16 mm) and scales the tension (151 N). |
 | `START_POSE` | T1 68.125, T2 180 | Pose at start; `{}` = all joints neutral. A pose that collides is dropped. |
 | `OPEN_PANEL`, `RUN_CHECKS` | True, True | Open the panel; print the report and the holding margins. |
+| `COLORS` | grey, teal, yellow | Colours of the parts in the 3D view and in the drawing of the panel, one `#rrggbb` value per kind of part. The STEP files have no colours. |
 
 ## Printing
 
