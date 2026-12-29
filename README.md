@@ -10,7 +10,7 @@ This is the **wire pen repo** (working title: wire pen probe stand). Like [freec
 
 > **Status:** first test prints made, not yet a working arm. Three things broke and were redesigned or are still open: the slider at the ferrule (redesigned), the clamp screw, which was printed standing up (redesigned to print lying flat), and the ferrules on the wire (still open, see [Known limits](#known-limits)). The newest parts are checked in FreeCAD only. In FreeCAD 1.1 on Windows every part is a valid single solid, the neutral pose and the start pose have no overlaps, and the wire path is clear of the material. The holding margins are calculated, not measured, and in the worst case they are **below 1** (see [Holding margins](#holding-margins-read-this-before-printing)).
 
-The arm is not fixed: you can [compose your own](#composing-the-arm) from the same parts in the panel, with any number of links and with or without booms.
+The arm is not fixed: you can [compose your own](#composing-the-arm) from the same parts in the panel, with any number of links and with or without booms. [Both ends](#the-two-ends-of-the-arm) can be swapped too: the arm can start without the base, and it can end in a second tensioner instead of the probe holder.
 
 ## The parts
 
@@ -81,14 +81,14 @@ The joints of the standard arm (another arm has its own list, by the same rule):
 
 | Joint | Where it is |
 | --- | --- |
-| J0a, J0b | M0: first ball in the cup of the base, second ball in the connector DC |
+| J0a, J0b | M0: first ball in the cup of the base (or of the tensioner, see [The two ends of the arm](#the-two-ends-of-the-arm)), second ball in the connector DC |
 | J1a, J1b | M1: first ball in the connector DC, second ball in the near cup of boom 1 |
 | T1 | boom 1 twist about its rod |
 | J2a, J2b | M2: first ball in the far cup of boom 1, second ball in the connector DC2 |
 | J3a, J3b | M3: first ball in the connector DC2, second ball in the near cup of boom 2 |
 | T2 | boom 2 twist about its rod |
 | J4a, J4b | M4: first ball in the far cup of boom 2, second ball in the connector DC3 |
-| J5a, J5b | M5: first ball in the connector DC3, second ball in the cup of the probe holder |
+| J5a, J5b | M5: first ball in the connector DC3, second ball in the cup of the probe holder (or of the second tensioner) |
 
 ## Composing the arm
 
@@ -106,8 +106,10 @@ The arm is a row of M links. Between two links there is either a DC connector, w
 | Remove | Takes the selected piece out. A link and its connector or boom always go together. |
 | Selected | For a connector or a boom: makes it a connector, or a boom, and sets where the arm goes on after the boom: up, front (away from the base, towards -y), down, back, or a diagonal. |
 | M length | Length of all M links between the ball centres, in mm of the finished model (23 .. 73 mm; 36 .. 120 mm at full size). |
+| Arm start | **base + tensioner** (the default) or **tensioner, no base** (see [below](#the-two-ends-of-the-arm)). |
+| Arm end | **probe holder** (the default) or **second tensioner** (see [below](#the-two-ends-of-the-arm)). |
 | Undo | Back to the arm in the 3D view. |
-| Build | Builds the arm (about half a minute to two minutes) and replaces the model in the 3D view. The pose is kept only if just the M length changed and the pose is still free of collisions. |
+| Build | Builds the arm (about half a minute to two minutes) and replaces the model in the 3D view. The pose is kept only if just the M length, the arm start or the arm end changed and the pose is still free of collisions. |
 
 The text under the drawing shows how many parts to print, how far out and how high the probe is, and the length of the wire. The holding margin of the weakest joint appears after **Build**. Pieces that would hit the base, the tensioner, the table or another piece turn red. This quick test is for the stretched arm only; the exact collision test runs on the built model.
 
@@ -121,9 +123,36 @@ An arm can have up to 20 links and 6 booms. All these arms were built in FreeCAD
 | standard arm: 2 links, boom front, 2 links, boom front, 2 links | 19 | 561 mm | 0.29 |
 | 1 link, boom up, 2 links, boom front, 1 link, boom front, 2 links | 20 | 595 mm | 0.13 |
 
-Each boom costs about half of the wire tension, a link only makes the arm longer: **for an arm that holds well, use links and few booms** (see [Holding margins](#holding-margins-read-this-before-printing)). A single link without a boom does not work: the probe hits the base.
+Each boom costs about half of the wire tension, a link only makes the arm longer: **for an arm that holds well, use links and few booms** (see [Holding margins](#holding-margins-read-this-before-printing)). A single link without a boom does not work on the base: the probe hits it.
 
-A composed arm lasts until you run the macro again. To keep it, set `LINKS` and `DIRS` at the top of the macro.
+A composed arm lasts until you run the macro again. To keep it, set `LINKS`, `DIRS`, `ARM_START` and `ARM_END` at the top of the macro.
+
+### The two ends of the arm
+
+![The same four links with every arm start and arm end](images/arm_ends.png)
+
+**Arm start** (`ARM_START`) is what carries the first ball of M0:
+
+- **base + tensioner** (`"base"`, the default): the stand base, with the tensioner beside M0.
+- **tensioner, no base** (`"tensioner"`): the stand end is turned over and its own cup takes the ball. The wire runs straight from the slider into M0. On the base it turns two corners first, and friction takes about half of its tension there (69 N of 151 N are left).
+
+**Arm end** (`ARM_END`) is what sits on the last ball:
+
+- **probe holder** (`"holder"`, the default).
+- **second tensioner** (`"tensioner"`): the stand end, the slider and the tension screw once more, in the place of the probe holder and its clamp screw. The wire can then be pulled from both ends, so the joints near this end hold much better.
+
+There are no new parts, the files in `models/` fit every combination. Leave out the stand base, or print the stand end, the slider and the tension screw twice. The second tensioner takes a second insulated wire-end ferrule instead of the small crimp ferrule.
+
+| Arm start | Arm end | Standard arm: printed parts | Standard arm: wire | Standard arm: weakest joint | 4 links, no boom: weakest joint |
+| --- | --- | --- | --- | --- | --- |
+| base + tensioner | probe holder | 19, 111.0 g | 561 mm | J2a 0.29 | J0a 0.74 |
+| base + tensioner | second tensioner | 20, 110.6 g | 575 mm | J0a 0.41 | J0a 1.46 |
+| tensioner, no base | probe holder | 18, 85.3 g | 514 mm | J2a 0.63 | J0a 1.63 |
+| tensioner, no base | second tensioner | 19, 85.0 g | 528 mm | J2a 0.57 | J0a 1.46 |
+
+With a second tensioner the numbers are for both screws pulled equally tight and for the test weight at the end wall of the second tensioner, which is farther out than the probe.
+
+**Without the base the arm has no foot.** Hold it by the square body of the stand end (13.8 x 16 mm), and leave the knob free to turn and the open side free for the ferrule. The macro has no holder for it yet. The composer and the collision test do not know what you mount it on, so nothing turns red at a table.
 
 ## Settings
 
@@ -140,7 +169,7 @@ All settings are plain variables at the top of the macro.
 | `FER_SEAT` | True | Slider for an insulated wire-end ferrule. The collar sits in a pocket with `FER_PLAY` of play on a `FER_FLOOR` (3 mm) floor with a `FER_FILLET` (0.6 mm) fillet. The keyhole side opening faces the `TIP_SLOT` side, the front end is a 45-degree cone, and the screw has a `FER_SCREW_BORE` (2.3 mm) bore for the metal tube, right through it with `FER_SCREW_THROUGH`. The body has `SLIDER_PLAY` (0.25 mm) of play per side. False = the old seat for a small crimp ferrule on a thin ledge, which broke. |
 | `FER_COLLAR_D`, `FER_COLLAR_L`, `FER_TUBE_D`, `FER_LEN` | 4, 4, 1.5, 14 | Size of your ferrule in finished mm: collar diameter and length, tube diameter, overall length. |
 | `SLIDER_POCKETS` | True | Square slots (turned 45 degrees: no overhang) through all four sides of the slider and its threaded bore; the slots of two opposite sides sit between those of the other two. |
-| `STAND_D` | 0 | Build the stand (base, stand end, slider, tension screw) as for balls of this diameter, so that it stays printable on a small arm; the cup of the base is still cut for the arm's ball. 0 = `BALL_D`. |
+| `STAND_D` | 0 | Build the stand (base, stand end, slider, tension screw) as for balls of this diameter, so that it stays printable on a small arm; the cup of the base is still cut for the arm's ball. 0 = `BALL_D`. Not used when a tensioner sits on a ball of the arm. |
 | `PROBE_FINISHED` | True | The probe clamp keeps its real size (13 mm probe) at any `BALL_D`. |
 | `ROD_ON_EP` | True | The boom rod is part of the near end piece: two parts per boom. False = a separate rod and two equal end pieces. A long rod (`BOOM_L` more than 40) is always separate. |
 | `ROD_TIP_SLIM` | 0.25 | The round tip of the boom rod is this much thinner in diameter (finished mm): 0.25 mm of play per side in the socket. 0 gives the tighter fit of the first version (0.12 mm). |
@@ -149,6 +178,8 @@ All settings are plain variables at the top of the macro.
 | `PH_SCREW_FLAT`, `PH_HANDLE_W`, `PH_HANDLE_L` | True, 18, 6 | Clamp screw with two flat sides, printed lying down, and the size of its handle. False = the old screw with a round knob, printed standing. |
 | `LINKS` | (2, 2, 2) | The arm: number of M links in each section, from the base on. A DC connector sits between two links of a section, a boom between two sections. `(4,)` is an arm of four links without a boom. |
 | `DIRS` | (90, 90) | One direction per boom, in degrees about the rod axis: where the arm goes on after it (0 = up, 90 = front, towards -y, 180 = down, 270 = back). Always one entry less than `LINKS`. |
+| `ARM_START` | "base" | What carries the first ball: "base" or "tensioner" (no base). See [The two ends of the arm](#the-two-ends-of-the-arm). |
+| `ARM_END` | "holder" | What sits on the last ball: "holder" (the probe holder) or "tensioner" (a second tensioner). |
 | `M_LEN` | 36 mm (55 at full size) | Ball-centre distance of the M links (M length in the panel). |
 | `WIRE_THICK`, `WIRE_T` | 2.5, 400 | Wire diameter (mm) and tension (N, full size). The macro limits the wire to what the ball allows (2.09 mm at 16 mm) and scales the tension (151 N). |
 | `START_POSE` | T1 68.125, T2 180 | Pose at start; `{}` = all joints neutral. A pose that collides is dropped. |
@@ -237,6 +268,8 @@ The slider is made for an insulated wire-end ferrule: a plastic collar with a me
 5. Drop the slider into the trough with the opening towards the open side, and turn it onto the screw.
 6. Turn the knob clockwise (seen from the knob) until the joints lock. The screw slides over the metal tube as it pulls the slider up.
 
+Without the base the steps are the same: the wire goes from M0 straight through the cup of the stand end into the trough. A second tensioner is fitted in the same way at the other end of the wire.
+
 Set `FER_COLLAR_D`, `FER_COLLAR_L`, `FER_TUBE_D` and `FER_LEN` to the size of your ferrules if they differ from 4, 4, 1.5 and 14 mm.
 
 ## Holding margins (read this before printing)
@@ -246,6 +279,9 @@ For every joint the macro compares the holding torque of the wire friction with 
 | Joint | J0a | J0b | J1a | J1b | J2a | J2b | J3a | J3b | J4a | J4b | J5a | J5b |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Margin, 16 mm | 0.44 | 0.47 | 0.51 | 0.54 | 0.29 | 0.33 | 0.38 | 0.46 | 0.29 | 0.40 | 0.56 | 1.02 |
+| Margin, 16 mm, second tensioner | 0.41 | 0.44 | 0.47 | 0.50 | 0.57 | 0.65 | 0.74 | 0.87 | 2.56 | 3.26 | 4.20 | 6.28 |
+| Margin, 16 mm, no base | 0.96 | 1.03 | 1.11 | 1.19 | 0.63 | 0.73 | 0.83 | 1.01 | 0.65 | 0.87 | 1.22 | 2.25 |
+| Margin, 16 mm, no base, second tensioner | 0.89 | 0.96 | 1.03 | 1.10 | 0.57 | 0.65 | 0.74 | 0.87 | 2.56 | 3.26 | 4.20 | 6.28 |
 | Margin, full size | 0.48 | 0.52 | 0.57 | 0.64 | 0.34 | 0.40 | 0.48 | 0.60 | 0.45 | 0.65 | 0.98 | 1.60 |
 
 The macro prints this table (with the torques) in the FreeCAD Report view every time it runs.
@@ -273,6 +309,7 @@ The holding grip falls roughly with the cube of the ball size, so the 16 mm arm 
 
 - Only partly test-printed, and not tested with a real probe.
 - **The wire ends are not solved yet.** In the test the ferrules broke under the wire tension. Wire-end ferrules are made to hold strands in a terminal, not to take a pull of 151 N. Better candidates are a stopper knot against a washer (string) or a crimped metal stop sleeve (steel wire). Rubber under the knob, to give the wire some elasticity, is being tried.
+- The arm without the base and the arm with a second tensioner are checked in FreeCAD only, not printed. Without the base you need a holder of your own.
 - Not every part prints without support (see the overhang table in the Printing section).
 - Ballast: the 0.4 kg named in the macro was worked out for the full-size arm with one boom (100 g at 267 mm); for the full-size stretched two-boom arm a rough estimate is 1.5 to 2 kg. The 16 mm arm reaches about 315 mm and needs less; it was not worked out. Clamp the base to the table, or fill the pocket with steel shot in epoxy or steel discs. The folded start pose needs much less.
 - In the start pose the lower elbow of the folded arm is 6.3 mm below the underside of the base, beside it. This is only how the model is shown; on a table the arm has to be folded less.
