@@ -281,7 +281,7 @@ BASE_CORNER = 12.0        # radius of the rounded corners of the base (outer out
 CONN_ON    = True         # LEGO-LIKE CONNECTORS: a vertical dovetail TONGUE (side +y; +x if CONN_X) and a SOCKET (side -y; -x if CONN_X) in the middle of the sides, printed with the base; any stand fits any other, side by side
 CONN_X     = False        # also a pair of connectors on the +x / -x sides (the +x side is the side of the tensioner: leave it free for the knob and the arm); with False the stands join in a row along y
 DEFAULT_JOINT = "J1b"       # the joint selected when the pose panel and gizmo open: J1b = the elbow (top ball of the shoulder link M1 in the cup of the boom end piece); any name of JOINTS (J0a, J0b, J1a, J1b, T1, J2a ... J2d); an unknown name = the first joint
-START_POSE  = {"T1": (0.0, 0.0, 64.0 if ARM_START == "clamp" else 68.125), "T2": (0.0, 0.0, 180.0)}      # the pose the stand starts in: joint -> (tilt direction, tilt, spin) deg, twist joints (0, 0, twist). Here: boom 1 twisted by 68.125 deg and boom 2 by 180 deg (the second arm folds back over the first, the probe stands up beside the base). {} = all joints neutral. "Reset all" in the panel still goes to the neutral (stretched) pose. A start pose that collides is dropped (all joints neutral)
+START_POSE  = {"T1": (0.0, 0.0, 60.0 if ARM_START == "clamp" else 68.125), "T2": (0.0, 0.0, 180.0)}      # the pose the stand starts in: joint -> (tilt direction, tilt, spin) deg, twist joints (0, 0, twist). Here: boom 1 twisted by 68.125 deg and boom 2 by 180 deg (the second arm folds back over the first, the probe stands up beside the base). {} = all joints neutral. "Reset all" in the panel still goes to the neutral (stretched) pose. A start pose that collides is dropped (all joints neutral)
 BASE_H     = 20.0         # height of the deck of the base above the table (the rim of the stand cup is flush with it; the tensioner of the stand stands on it, see the layout)
 PLUG_R     = 6.0          # stand end: radius of the round column that fills the inner part of its (unused) cup and drops into the hole of the deck (keeps the end in place)
 PLUG_OUT   = 2.5          # stand end: how far the column sticks out of the rim plane of the cup into the deck (the deck is 4 mm thick)
@@ -468,13 +468,20 @@ def SLEN(s): return LINKS[s] * LN(s) + (LINKS[s] - 1) * DC_D                    
 MAST_M0 = TD + TE_WALL + 12.2              # a tensioner on a ball of the arm: from the centre of the ball to the end of the knob (cup centre -> end wall -> knob)
 # ---- table clamp (z = 0: top of the table, the table lies at x > CLP_XE). Design-size mm; what is multiplied by CLPF is in finished mm whatever the size of the balls (table, clamp screw)
 CLPF = 1.0 / KS
-CLP_R, CLP_W = 13.0, 45.5                  # radius of the two bends of the wire (centre line; the base has RW), width of the clamp along the edge of the table
+CLP_R, CLP_W = 5.7, 45.5                  # radius of the two bends of the wire (centre line; the base has RW), width of the clamp along the edge of the table
 CLP_ZC = 0.75 * CLPF + WIRE_D / 2 + CLP_R  # height of the centres of the two bends: the wire between them runs 0.75 mm (finished) clear of the table
 CLP_ZB = CLP_ZC + RB + 2.6                 # centre of the first ball
 CLP_TOP = CLP_ZB - ZG                      # top of the clamp: the rim of the cup of M0 is flush with it and the tensioner stands on it
-CLP_XE, CLP_XS = -9.75, 16.25              # edge of the table (inner face of the back), axis of the clamp screw
+CLP_XE, CLP_XS = -42.5, -14.6              # edge of the table (inner face of the back), axis of the clamp screw
 CLP_D, CLP_P, CLP_DEPTH, CLP_CL = 14.0, 3.0, 1.0, 0.3       # clamp screw (finished mm): outer diameter, pitch, depth of the thread, gap to each side
-CLP_JAW, CLP_KNOB_R, CLP_KNOB_H = 11.0, 13.0, 9.0           # lower jaw = length of its thread; knob of the clamp screw: radius, height (finished mm)
+CLP_JAW, CLP_KNOB_R, CLP_KNOB_H = 10.0, 13.0, 9.0           # lower jaw = length of its thread; knob of the clamp screw: radius, height (finished mm)
+CLP_SCREW_FLAT, CLP_HANDLE_W, CLP_HANDLE_H = True, 28.0, 10.0          # clamp screw with two flat sides and a flat handle (width, height, finished mm), printed LYING: the layers run along the screw. False: round, with a knob, printed standing
+CLP_GAP = 40.0 if CLP_SCREW_FLAT else 80.0          # width of the two gaps in the thread of the clamp (deg): narrow for the flat screw, which has thread on two sides only
+CLP_RH = 7.3                              # half diagonal of the three rhombs through the back: at its upper end (behind the hole for the string), between the two arcs, and at 45 deg through the lower corner (0 = none)
+CLP_WAIST = 7.3                          # depth of the two cutouts in the sides of the upper jaw, between the tensioner and M0 (0 = none)
+CLP_ARCS, CLP_ARC_D = 2, 6.0             # arcs in each side of the back: number, depth. 2: print without supports; 1 = one long arc, which NEEDS SUPPORTS on the side of the bed; 0 = none
+CLP_JAW_ARC = 6.5                        # depth of the arc in each side of the lower jaw, between the back and the clamp screw (0 = none)
+CLP_GROOVE = 9.75                         # radius of the round groove for the string in the inner face
 CLP_OPEN = TABLE_MAX + 3.0                 # opening of the clamp (finished mm): the round inner corner stays clear of the edge of the thickest table
 CLP_LS = CLP_OPEN - TABLE_MIN + CLP_JAW + 1.5               # length of the thread of the clamp screw (finished mm)
 TABLE_T = max(TABLE_MIN, min(TABLE_MAX, float(TABLE_T)))
@@ -552,7 +559,7 @@ def comp_check(line, start="base"):
         if on_m0: pass                                                # no base, no table
         elif z < -0.5: bad.append("%s is below the table" % n)
         elif start == "clamp":
-            if i > 0 and any(_seg_gap(a, b, V(-32 * kk, y * kk, 8 * kk), V(17 * kk, y * kk, 8 * kk)) < R[kd] + 7 * kk for a, b in sg for y in (-7, 0, 7)): bad.append("%s hits the clamp" % n)
+            if i > 0 and any(_seg_gap(a, b, V(-31 * kk, y * kk, 8 * kk), V(7 * kk, y * kk, 8 * kk)) < R[kd] + 7 * kk for a, b in sg for y in (-7, 0, 7)): bad.append("%s hits the clamp" % n)
         elif i > 0 and any(_seg_gap(a, b, V(x, y, 7 * kk), V(-x, y, 7 * kk)) < R[kd] + 6 * kk for a, b in sg for x, y in [(40 * kk, v * 10 * kk) for v in range(-4, 5)]): bad.append("%s hits the base" % n)
         if i > 0 and any(_seg_gap(a, b, *st) < R[kd] + 11.0 * kk for a, b in sg): bad.append("%s hits the tensioner" % n)
         for m, km, sm in el[:max(0, i - 1)]:
@@ -1259,28 +1266,50 @@ def make_screw():
 def make_table_clamp(plain=False):
     """TABLE CLAMP (ARM_START = "clamp") in its place in the model: a C round the edge of the table, on top of it the cup of M0 and beside that, outside the edge, the place of the tensioner. The wire comes down out of the cup, turns round a bend of radius CLP_R,
     runs through the top of the back and turns up into the tensioner; on both sides of the back its channel is open from below, so it is easy to thread. The recess at the inner upper corner makes room for the edge of the table.
-    Printed LYING on its side (+y up), without supports: the clamping force runs along the layers. What hangs over in that position (the upper part of the cup and of the thread) is 0.4 mm deeper, so the ball and the screw do not touch it.
+    The back reaches out to the edge of the plate under the tensioner. The free ends of both jaws are round: the upper one round the axis of M0, the lower one round the clamp screw, which sits closer to the back (less bending).
+    The inner face reaches to the hole of the tensioner: a round groove runs down in it, so the string is accessible from the opening.
+    Printed LYING on its side (+y up), without supports: the clamping force runs along the layers. The round ends turn into a 45 deg flat towards both sides, so the outline looks the same left and right. The back is rounded in the same way ; three rhombs go through it (45 deg, no supports).
+    What hangs over in that position (the upper part of the cup and of the thread) is 0.4 mm deeper, so the ball and the screw do not touch it; both have this gap on both sides, so either side can lie on the bed.
     plain = True: only the outline with the cup (collision tests)"""
-    f = CLPF; R = CLP_R; hw = CLP_W / 2.0; zc, zb, zd, zr = CLP_ZC, CLP_ZB, CLP_TOP, CLP_ZC - CLP_R; xt = -XT; xd = xt + R; xe, xs = CLP_XE, CLP_XS; zl = -CLP_OPEN * f; zf = zl - CLP_JAW * f; rs = CLP_D / 2.0 * f; cs = CLP_CL * f; xj = xs + rs + cs + 5.2 * f
+    f = CLPF; R = CLP_R; hw = CLP_W / 2.0; zc, zb, zd, zr = CLP_ZC, CLP_ZB, CLP_TOP, CLP_ZC - CLP_R; xt = -XT; xd = xt + R; xe, xs = CLP_XE, CLP_XS; zl = -CLP_OPEN * f; zf = zl - CLP_JAW * f; rs = CLP_D / 2.0 * f; cs = CLP_CL * f; xj = xs + hw          # xj: the tip of the round ends
     def slab(pts, rad):                                                                                    # outline (x, z) with rounded corners, CLP_W wide
         w = rounded_wire(pts, rad, 0.0); w.rotate(V(0, 0, 0), V(1, 0, 0), 90); s = Part.Face(w); s.translate(V(0, -hw, 0)); return s.extrude(V(0, 2.0 * hw, 0))
-    def over(r, z0, z1, x):                                                                                # the 80 deg sector on the upper side when it is printed lying
-        s = Part.makeCylinder(r, z1 - z0, V(0, 0, 0), V(0, 0, 1), 80.0); s.rotate(V(0, 0, 0), V(0, 0, 1), 50.0); s.translate(V(x, 0, z0)); return s
-    jaws = slab([(xd, zd), (18.7, zd), (40.6, 9.75), (40.6, 0), (xe + 11.5, 0), (xe + 7.3, 4.2), (xe, 4.2), (xe, zl), (xj, zl), (xj, zf), (xd + 13.0, zf), (xd, zf + 13.0), (xd, zr)], [0, 6.5, 3.25, 2.4, 1.3, 0, 6.5, 6.5, 3.25, 3.25, 4.8, 4.8, 0])
-    deck = slab([(xd + 0.02, zd), (xd + 0.02, zc), (-51.2, zc), (-62.2, zd - 6.8), (-62.2, zd)], [0, 0, 3.25, 2.4, 3.25])          # under the tensioner
-    bend = cyl(R, 2.0 * hw, (xd, -hw, zc), (0, 1, 0)).common(box(xt, xd + 0.02, -hw, hw, zc - R, zc + 0.02))                       # the round corner that the wire runs round
-    b = fuse(jaws, deck, bend); b = _fil(b, 4.0, [e for e in b.Edges if e.BoundBox.YLength > 2.0 * hw - 1e-3 and e.BoundBox.XLength < 1e-3 and abs(e.BoundBox.XMin - xd) < 0.05 and abs(e.BoundBox.ZMin - zr) < 0.05][:1], "corner under the tensioner")
+    def over(r, z0, z1, x, a=90.0, w=80.0):                                                                                # the sector (w deg wide) on the upper side when it is printed lying (a = -90: the lower side)
+        s = Part.makeCylinder(r, z1 - z0, V(0, 0, 0), V(0, 0, 1), w); s.rotate(V(0, 0, 0), V(0, 0, 1), a - w / 2.0); s.translate(V(x, 0, z0)); return s
+    xb = -62.2; xo = hw + 3.0                                                                              # face on the print bed; the outline runs a little further than the round ends
+    b = slab([(xb, zd - 2.0), (xb + 2.0, zd), (xo, zd), (xo, 0), (xd + 6.0, 0), (xd + 2.5, 2.5), (xe, 2.5), (xe, zl), (xo, zl), (xo, zf), (xb + 13.0, zf), (xb, zf + 13.0)],
+             [0, 0, 0, 0, 4.0, 2.4, 3.6, 14.6, 0, 0, 8.0, 0])
+    q = hw * math.sqrt(0.5); u = 2.0 * q - hw                                                              # round ends: a quarter circle in front, 45 deg flats to both sides
+    ends = Part.Face(Part.Wire([Part.Arc(V(q, -q, 0), V(hw, 0, 0), V(q, q, 0)).toShape(), *Part.makePolygon([V(q, q, 0), V(u, hw, 0), V(0, hw, 0), V(0, -hw, 0), V(u, -hw, 0), V(q, -q, 0)]).Edges])); ends.translate(V(0, 0, zf - 2.0)); ends = ends.extrude(V(0, 0, zd - zf + 4.0))
+    cap = lambda x, z0, z1: box(0, xo + 30.0, -hw - 1.0, hw + 1.0, z0, z1).cut(ends)
+    e1 = cap(0, zl / 2.0, zd + 1.0); e2 = cap(0, zf - 1.0, zl / 2.0); e2.translate(V(xs, 0, 0)); b = b.cut(e1).cut(e2)          # upper jaw: round M0, lower jaw: round the clamp screw
+    back = cap(0, zf - 1.0, zd + 1.0); back.rotate(V(0, 0, 0), V(0, 0, 1), 180.0); back.translate(V(xb + hw, 0, 0)); b = b.cut(back)          # the back has the same round end
+    if CLP_WAIST > 0:                                                                                      # waist of the upper jaw between the tensioner and M0: one big arc that ends in 45 deg sides (an arch on the side of the bed: prints without supports)
+        d = CLP_WAIST; w = rounded_wire([(-34.3 - 3.0, hw + 3.0), (-2.8 + 3.0, hw + 3.0), (-18.55, hw - 15.75)], [0, 0, (15.75 - d) / (math.sqrt(2.0) - 1.0)], zl / 2.0); w = Part.Face(w).extrude(V(0, 0, zd + 1.0 - zl / 2.0))
+        b = b.cut(w); w = w.copy(); w.rotate(V(-18.55, 0, 0), V(0, 0, 1), 180.0); b = b.cut(w)
+    for i in range(CLP_ARCS):                                                                              # the same arcs in the sides of the back
+        d = CLP_ARC_D; m = -zl / CLP_ARCS; c = zl + (i + 0.5) * m; h = m / 2.0 - 1.1; w = Part.Wire([Part.Arc(V(c - h, hw, 0), V(c, hw - d, 0), V(c + h, hw, 0)).toShape(), *Part.makePolygon([V(c + h, hw, 0), V(c + h, hw + 3.0, 0), V(c - h, hw + 3.0, 0), V(c - h, hw, 0)]).Edges]); w.rotate(V(0, 0, 0), V(0, 1, 0), -90)
+        w = Part.Face(w); w.translate(V(xb - 1.0, 0, 0)); w = w.extrude(V(xe + 20.0 - xb, 0, 0)); b = b.cut(w); w = w.copy(); w.rotate(V(0, 0, 0), V(0, 0, 1), 180.0); w.translate(V(2.0 * xb - 2.0 + xe + 20.0 - xb, 0, 0)); b = b.cut(w)
+    if CLP_JAW_ARC > 0:                                                                                    # one arc in each side of the lower jaw, from the back to beside the clamp screw
+        d = CLP_JAW_ARC; x1 = xe + 0.4; x2 = xs - 4.4; xm = (x1 + x2) / 2.0
+        w = Part.Face(Part.Wire([Part.Arc(V(x1, hw, 0), V(xm, hw - d, 0), V(x2, hw, 0)).toShape(), *Part.makePolygon([V(x2, hw, 0), V(x2, hw + 3.0, 0), V(x1, hw + 3.0, 0), V(x1, hw, 0)]).Edges])); w.translate(V(0, 0, zf - 1.0)); w = w.extrude(V(0, 0, zl / 2.0 - zf))
+        b = b.cut(w); w = w.copy(); w.rotate(V(xm, 0, 0), V(0, 0, 1), 180.0); b = b.cut(w)
+    if CLP_RH > 0:                                                                                         # the rhombs: 45 deg sides, so they print without supports; they sit where the back is not narrowed by the arcs
+        for (x, z), ang in (((xe, -1.1), 0.0), ((xe, zl / 2.0), 0.0), ((xe + 4.0, zl + 4.0), 45.0)):
+            w = rounded_wire([(-CLP_RH, 0), (0, -CLP_RH), (CLP_RH, 0), (0, CLP_RH)], [1.6] * 4, 0.0); w.rotate(V(0, 0, 0), V(0, 1, 0), -90); k = Part.Face(w).extrude(V(-60.0, 0, 0)); k.translate(V(12.0, 0, 0)); k.rotate(V(0, 0, 0), V(0, 1, 0), -ang); k.translate(V(x, 0, z)); b = b.cut(k)
     sc, zs, _rt = seat(RB, (0, 0, zb)); z1 = zb - RB - 1.0; z2 = zd - 0.4; ra = lambda z: 2.0 + (z - zs) * T30
     cuts = [sc.common(box(-40, 40, -40, 40, z1, zb + 40)), Part.makeCone(ra(z2), ra(z2) + 0.65, 0.65, V(0, 0, z2), V(0, 0, 1))]          # the cup, cut off flat under the ball, and the 45 deg lead-in at its rim
     if not plain:
         rh, rg = HOLE_R, RIB_G; ring = lambda x: Part.makeTorus(R, rg, V(x, 0, zc), V(0, 1, 0))
-        cuts += [Part.makeCone(ra(z1) + 0.4 * f, ra(zb) + 0.4 * f, zb - z1, V(0, 0, z1), V(0, 0, 1)).common(over(40, z1, zb, 0)),
+        cuts += [Part.makeCone(ra(z1) + 0.4 * f, ra(zb) + 0.4 * f, zb - z1, V(0, 0, z1), V(0, 0, 1)).common(over(40, z1, zb, 0, a)) for a in (90.0, -90.0)] + [
                  cyl(rh, zb - zc, (0, 0, zc - 0.02)), ring(-R).common(box(-R, 6, -9, 9, zc - R - 6, zc)), box(-R, rh + 0.3, -rh - 0.3, rh + 0.3, -4, zc).cut(cyl(R, 20, (-R, -10, zc), (0, 1, 0))),          # out of the cup, round the bend, the slot below it
-                 cyl(rh, -R - xd + 5.7, (xd - 5.7, 0, zr), (1, 0, 0)), Part.makeCone(rh + 2.0, rh, 2.0, V(xe, 0, zr), V(-1, 0, 0)),
-                 ring(xd).common(box(xt - 6, xd, -9, 9, zc - R - 6, zc)), cyl(rh, zd - zc + 2.0, (xt, 0, zc - 0.02)), Part.makeCone(rh, rh + 1.3, 1.3, V(xt, 0, zd - 1.3), V(0, 0, 1))]          # through the back, round the other bend, up into the tensioner
+                 cyl(rh, -R - xd, (xd, 0, zr), (1, 0, 0)), box(max(xd, xe), -R, -rh - 0.3, rh + 0.3, -4, zr),                  # along the underside of the upper jaw, open to the table
+                 ring(xd).common(box(xt - 6, xd, -9, 9, zc - R - 6, zc)), box(xt - rh - 0.3, xd, -rh - 0.3, rh + 0.3, 0.5, zc).cut(cyl(R, 20, (xd, -10, zc), (0, 1, 0))), cyl(rh, zd - zc + 2.0, (xt, 0, zc - 0.02)), Part.makeCone(rh, rh + 1.3, 1.3, V(xt, 0, zd - 1.3), V(0, 0, 1))]          # round the other bend, up into the tensioner
+        rg2 = CLP_GROOVE; xg = xt - rh - 0.5 + rg2; ze = zl + rg2 + 1.5                                                       # round groove in the inner face, from the hole of the tensioner down to the rhomb in the lower corner: the string can be reached from the opening
+        cuts.append(cyl(rg2, zc - ze, (xg, 0, ze)).fuse(Part.makeSphere(rg2, V(xg, 0, ze))).cut(cyl(R, 40, (xd, -20, zc), (0, 1, 0))).cut(box(xd, 40, -40, 40, 0, zc + 5.0)))          # it leaves the bend of the wire and the upper jaw beside it
         ks = key_slots(); ks.rotate(V(0, 0, 0), V(0, 0, 1), 180); ks.translate(V(0, 0, zd - BASE_H)); cuts.append(ks)                    # the two ears of the tensioner
         tool = make_socket_tool(rs, CLP_P * f, CLP_DEPTH * f, (CLP_JAW + 6.0) * f, cs, (CLP_JAW + 7.0) * f, 0.0).copy(); tool.translate(V(xs, 0, zf - 3.0 * f))
-        cuts += [tool, over(rs + cs + 0.4 * f, zf - 1.0, zl + 1.0, xs)] + [Part.makeCone(rs + cs + 0.8 * f, rs + cs - CLP_DEPTH * f, (0.8 + CLP_DEPTH) * f, V(xs, 0, z), V(0, 0, d)) for z, d in ((zf - 0.001, 1), (zl + 0.001, -1))]
+        cuts += [tool, *[over(rs + cs + 0.4 * f, zf - 1.0, zl + 1.0, xs, a, CLP_GAP) for a in (90.0, -90.0)]] + [Part.makeCone(rs + cs + 0.8 * f, rs + cs - CLP_DEPTH * f, (0.8 + CLP_DEPTH) * f, V(xs, 0, z), V(0, 0, d)) for z, d in ((zf - 0.001, 1), (zl + 0.001, -1))]
     out = None
     for order in (cuts, cuts[::-1]):                                                                       # the thread is a delicate cut: if it fails, once more in the other order
         q = b
@@ -1291,8 +1320,12 @@ def make_table_clamp(plain=False):
     print("WARNING: THE TABLE CLAMP IS NOT A VALID SOLID. Do not print it; tell the macro author the FreeCAD version."); return out
 @_cached
 def make_table_screw():
-    """clamp screw of the table clamp, standing on its knob as it is printed: shoulder at z = 0, thread up, flat tip"""
+    """clamp screw of the table clamp: shoulder at z = 0, thread up, flat tip. CLP_SCREW_FLAT: two flat sides, where the round of the thread is at 45 deg, and a flat handle of the same thickness (printed lying on a flat side); else with a knob (printed standing on it)"""
     f = CLPF; st = make_stub_gen(CLP_D / 2.0 * f, CLP_P * f, CLP_DEPTH * f, CLP_LS * f, 1.2 * f, 0.0).copy()
+    if CLP_SCREW_FLAT:
+        h = CLP_D / 2.0 * f * math.sqrt(0.5); w = CLP_HANDLE_W / 2.0 * f; st = st.common(box(-20.0 * f, 20.0 * f, -h, h, -1.0 * f, (CLP_LS + 2.0) * f))
+        hd = box(-w, w, -h, h, (0.2 - CLP_HANDLE_H) * f, 0.2 * f); hd = hd.makeFillet(2.5 * f, [e for e in hd.Edges if abs(e.BoundBox.YLength - 2.0 * h) < 1e-6 and e.BoundBox.XLength < 1e-6])
+        return clean(hd.fuse(st))
     return clean(st.fuse(fluted(CLP_KNOB_R * f, CLP_KNOB_H * f, (0, 0, (0.2 - CLP_KNOB_H) * f), (0, 0, 1), 10, 2.6 * f)))
 BASE_SHAPE = _stand_cup(make_stand_base()) if ARM_START == "base" else None; TE_TIP = make_te_tip(); PH_ZBOT, PH_ZCEIL = ph_dims()[4], ph_dims()[5]; TE_STAND = TE_TIP if SAME_END else make_te_tip(PLUG_OUT); SCREW = make_screw()
 TIP_SLIDER = make_slider(TIP_SLOT, ch=TIP_CH)
@@ -1730,10 +1763,10 @@ def check_pose(P=None, tol=None):
     print("pose %s -> %s" % (P, bad if bad else "no interference"))
     return bad
 def _start_jobs():
-    """the part that carries the arm, as it is printed: the base upside down (deck on the bed), the table clamp lying on its side and its screw standing on the knob"""
+    """the part that carries the arm, as it is printed: the base upside down (deck on the bed), the table clamp lying on its side and its screw lying on a flat side"""
     out = []
-    for n, sh, ang in ([("Stand_base", BASE_SHAPE, 180.0)] if ARM_START == "base" else [("Table_clamp", CLP_SHAPE, 90.0), ("Table_clamp_screw", CLP_SCREW, 0.0)] if ARM_START == "clamp" else []):
-        c = sh.copy(); c.rotate(V(0, 0, 0), V(1, 0, 0), ang); c.translate(V(0, 0, -c.BoundBox.ZMin)); out.append((n, 1, c))
+    for n, sh, ang in ([("Stand_base", BASE_SHAPE, 180.0)] if ARM_START == "base" else [("Table_clamp", CLP_SHAPE, 90.0), ("Table_clamp_screw", CLP_SCREW, 90.0 if CLP_SCREW_FLAT else 0.0)] if ARM_START == "clamp" else []):
+        c = sh.copy(); c.rotate(V(0, 0, 0), V(1, 0, 0), ang); c.translate(V(0, 0, -c.optimalBoundingBox().ZMin)); out.append((n, 1, c))
     return out
 def _with_end(jobs):
     """jobs = [(file name, how many to print, shape)] with the parts at the end of the arm added; a part that is in the list already is only counted"""
@@ -1757,7 +1790,7 @@ def export_stl(folder):
 
 def export_step(folder):
     """one STEP file per distinct printed component (no wire, no ferrules, no dummy probe), every part in its PRINT ORIENTATION on the bed plane z = 0:
-    base upside down (table clamp on its side, its screw on the knob), stand end on its end wall, slider and tension screw standing on their ends, holder on its bed face, clamp screw on its knob, M link and DC connector
+    base upside down (table clamp on its side, its screw on a flat side), stand end on its end wall, slider and tension screw standing on their ends, holder on its bed face, clamp screw on its knob, M link and DC connector
     standing on their axis (a ball or a rim on the bed), end piece cup up (design frame turned 180 deg about x), rod standing on one end (axis x turned to z).
     The console prints how many copies of each to print (m_link.step: print six)"""
     os.makedirs(folder, exist_ok=True)
@@ -2186,9 +2219,11 @@ if App.GuiUp:
             try:
                 q.setRenderHint(QtGui.QPainter.Antialiasing); q.fillRect(self.rect(), QtGui.QColor("#1f1f1f")); k = KS / 0.6153846
                 pr = lambda p: ((p.x + p.y) * 0.7071, -(-p.x + p.y + 2 * p.z) * 0.4082)
-                base = [pr(V(x * 40 * k, y * 40 * k, 12 * k)) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))] if self.start == "base" else []; st = [pr(V(0 if self.start == "tensioner" else -27 * k, 0, z * k)) for z in {"base": (12, 95), "tensioner": (4, 78), "clamp": (17, 99)}[self.start]]
-                zl = -CLP_OPEN / k; low = [(-19, 2), (-6, 2), (-6, zl), (22, zl), (22, zl - 11 / k), (-11, zl - 11 / k), (-19, zl - 3 / k)]; top = [(-38, 16.5), (11, 16.5), (25, 6), (25, 0), (-19, 0), (-27, 9.8), (-38, 12)]; tz = -TABLE_T / k          # the clamp: back with lower jaw, upper jaw
-                cut = lambda f, y: [pr(V(x * k, y * k, z * k)) for x, z in f]; slab = [[pr(V(x * k, y * k, z * k)) for x, y, z in f] for f in ([(-6, -14, 0), (62, -14, 0), (62, 48, 0), (-6, 48, 0)], [(-6, -14, tz), (62, -14, tz), (62, -14, 0), (-6, -14, 0)], [(62, -14, tz), (62, 48, tz), (62, 48, 0), (62, -14, 0)])]          # the table
+                base = [pr(V(x * 40 * k, y * 40 * k, 12 * k)) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))] if self.start == "base" else []; st = [pr(V(0 if self.start == "tensioner" else -27 * k, 0, z * k)) for z in {"base": (12, 95), "tensioner": (4, 78), "clamp": (13, 95)}[self.start]]
+                zl = -CLP_OPEN / k; tz = -TABLE_T / k; tip = lambda y: 19.8 - abs(y) if abs(y) >= 9.9 else (196 - y * y) ** 0.5          # the clamp: tip = where its round ends stop
+                bk = lambda y: -24.3 - tip(y)          # the round back
+                low = lambda y: [(bk(y), 2), (-26, 2), (-26, zl), (tip(y) - 9, zl), (tip(y) - 9, zl - 10 / k), (max(-30, bk(y)), zl - 10 / k), (bk(y), zl - (10 - max(0, -30 - bk(y))) / k)]; top = lambda y: [(bk(y), 12), (tip(y), 12), (tip(y), 0), (bk(y), 0)]          # back with lower jaw, upper jaw
+                cut = lambda f, y: [pr(V(x * k, y * k, z * k)) for x, z in f(y)]; slab = [[pr(V(x * k, y * k, z * k)) for x, y, z in f] for f in ([(-26, -14, 0), (62, -14, 0), (62, 48, 0), (-26, 48, 0)], [(-26, -14, tz), (62, -14, tz), (62, -14, 0), (-26, -14, 0)], [(62, -14, tz), (62, 48, tz), (62, 48, 0), (62, -14, 0)])]          # the table
                 if self.start == "clamp": base = cut(low, -14) + cut(top, 14) + slab[1] + slab[2]
                 P = [(kd, n, [pr(p) for p in pts]) for kd, n, pts in self.line]; al = base + st + [p for _k, _n, t in P for p in t]
                 x0, x1, y0, y1 = min(p[0] for p in al), max(p[0] for p in al), min(p[1] for p in al), max(p[1] for p in al); m = 4.0; wd = 19.0 * k          # room for the thickest line (a boom, 19 mm) and its outline
@@ -2198,7 +2233,7 @@ if App.GuiUp:
                 def area(pts, c): q.setPen(QtCore.Qt.NoPen); q.setBrush(QtGui.QColor(c)); q.drawPolygon(QtGui.QPolygonF([T(p) for p in pts]))
                 if self.start == "base": pen(COLORS["END"], 1.5); q.setBrush(QtGui.QColor(COLORS["BASE"]).darker(150)); q.drawPolygon(QtGui.QPolygonF([T(p) for p in base]))
                 elif self.start == "clamp":
-                    dark, wood = QtGui.QColor(COLORS["BASE"]).darker(135), QtGui.QColor(COLORS["TABLE"]); pen(COLORS["SCREW"], 7, cap=QtCore.Qt.FlatCap); q.drawLine(T(pr(V(10 * k, 0, tz * k))), T(pr(V(10 * k, 0, (zl - 24 / k) * k))))
+                    dark, wood = QtGui.QColor(COLORS["BASE"]).darker(135), QtGui.QColor(COLORS["TABLE"]); pen(COLORS["SCREW"], 7, cap=QtCore.Qt.FlatCap); q.drawLine(T(pr(V(-9 * k, 0, tz * k))), T(pr(V(-9 * k, 0, (zl - 23 / k) * k))))
                     for y in range(14, -14, -1): area(cut(low, y), dark)
                     area(cut(low, -14), COLORS["BASE"])
                     for f, w in zip(slab, (150, 190, 230)): area(f, wood.darker(w))
