@@ -8,9 +8,9 @@ This is the **wire pen repo** (working title: wire pen probe stand). Like [freec
 
 > **Size:** the macro, the STEP files and the pictures are the **16 mm version** (16 mm balls, `PRESET = 16`), with a full-size clamp for a 13 mm probe. `PRESET = 0` builds the earlier full-size arm (26 mm balls). See [Size](#size-16-mm-and-full-size).
 
-> **Status:** first test prints made, not yet a working arm. Three things broke and were redesigned or are still open: the slider at the ferrule (redesigned), the clamp screw, which was printed standing up (redesigned to print lying flat), and the ferrules on the wire (still open, see [Known limits](#known-limits)). The newest parts are checked in FreeCAD only. In FreeCAD 1.1 on Windows every part is a valid single solid, the neutral pose and the start pose have no overlaps, and the wire path is clear of the material. The holding margins are calculated, not measured, and in the worst case they are **below 1** (see [Holding margins](#holding-margins-read-this-before-printing)).
+> **Status:** first test prints made, not yet a working arm. Three things broke and were redesigned or are still open: the slider at the ferrule (redesigned), the clamp screw, which was printed standing up (redesigned to print lying flat), and the ferrules on the wire (still open, see [Known limits](#known-limits)). The newest parts, the table clamp among them, are checked in FreeCAD only. In FreeCAD 1.1 on Windows every part is a valid single solid, the neutral pose and the start pose have no overlaps, and the wire path is clear of the material. The holding margins are calculated, not measured, and in the worst case they are **below 1** (see [Holding margins](#holding-margins-read-this-before-printing)).
 
-The arm is not fixed: you can [compose your own](#composing-the-arm) from the same parts in the panel, with any number of links and with or without booms. [Both ends](#the-two-ends-of-the-arm) can be swapped too: the arm can start without the base, and it can end in a second tensioner instead of the probe holder.
+The arm is not fixed: you can [compose your own](#composing-the-arm) from the same parts in the panel, with any number of links and with or without booms. [Both ends](#the-two-ends-of-the-arm) can be swapped too: the arm can start on a [table clamp](#the-table-clamp) or without a base, and it can end in a second tensioner instead of the probe holder.
 
 ## The parts
 
@@ -37,11 +37,13 @@ base cup -> M0 -> DC -> M1 -> BOOM 1 -> M2 -> DC2 -> M3 -> BOOM 2 -> M4 -> DC3 -
 | 8 | Near end piece | printed | 2 | 5.9 g | The near elbow of a boom, with the boom rod built on, so a boom is two printed parts (`ROD_ON_EP`). A boom is 21.5 mm from cup centre to cup centre. |
 | 9 | Probe holder | printed | 1 | 11.2 g | The last cup, with a pocket for the wire ferrule and a full-size C-clamp for a 13 mm probe body. A slot splits the arm into two springy legs, so the clamp closes with about a third of the screw force (`PH_SLOT`). The corners at the tabs are filled (`PH_FILL`) and the upper corner of the ring is cut off (`PH_CUT`). |
 | 10 | Clamp screw | printed | 1 | 1.2 g | Printed screw (6 mm thread, 25 mm long) with two flat sides and a flat handle (18 x 6 mm), 4.2 mm thick. It closes the clamp by hand. It prints lying down, so the pull runs along the plastic lines and not across the layers (`PH_SCREW_FLAT`). |
-| 11 | Wire | bought | about 560 mm | | 2 mm wire or Dyneema string (the macro allows up to 2.09 mm). It runs through every part. |
-| 12 | Ferrule | bought | 2 | | At the slider: an insulated wire-end ferrule with a 4 x 4 mm plastic collar, a 1.5 mm metal tube and 14 mm overall (`FER_COLLAR_D`, `FER_COLLAR_L`, `FER_TUBE_D`, `FER_LEN`). In the probe holder: a 3.3 x 3.1 mm crimp ferrule. |
-| 13 | Ballast | bought | | | For the pocket under the base (see [Known limits](#known-limits)). |
+| 11 | Table clamp | printed | 1, instead of the stand base | 37.2 g | A C-clamp for the edge of a table, 15 to 40 mm thick, with the first ball seat and the place for the stand end on top. See [The table clamp](#the-table-clamp). |
+| 12 | Table clamp screw | printed | 1, with the table clamp | 9.1 g | 14 mm thread with two flat sides and a flat handle (28 x 10 mm), 49.3 mm long and 9.9 mm thick. It prints lying down, like the clamp screw (`CLP_SCREW_FLAT`). |
+| 13 | Wire | bought | about 560 mm | | 2 mm wire or Dyneema string (the macro allows up to 2.09 mm). It runs through every part. |
+| 14 | Ferrule | bought | 2 | | At the slider: an insulated wire-end ferrule with a 4 x 4 mm plastic collar, a 1.5 mm metal tube and 14 mm overall (`FER_COLLAR_D`, `FER_COLLAR_L`, `FER_TUBE_D`, `FER_LEN`). In the probe holder: a 3.3 x 3.1 mm crimp ferrule. |
+| 15 | Ballast | bought | | | For the pocket under the base (see [Known limits](#known-limits)). Not needed with the table clamp. |
 
-The quantities are for the standard arm. Total printed weight with the default settings: **111.0 g** (411.0 g at full size, not rebuilt with the newer parts) (PETG, 100 % fill). The numbers 1 to 10 are the same in the pictures of the [Printing](#printing) section.
+The quantities are for the standard arm on the stand base. Total printed weight with the default settings: **111.0 g** (411.0 g at full size, not rebuilt with the newer parts) (PETG, 100 % fill). The numbers 1 to 12 are the same in the pictures of the [Printing](#printing) section.
 
 ![Top view of the stretched arm](images/stretched_top.png)
 
@@ -106,7 +108,7 @@ The arm is a row of M links. Between two links there is either a DC connector, w
 | Remove | Takes the selected piece out. A link and its connector or boom always go together. |
 | Selected | For a connector or a boom: makes it a connector, or a boom, and sets where the arm goes on after the boom: up, front (away from the base, towards -y), down, back, or a diagonal. |
 | M length | Length of all M links between the ball centres, in mm of the finished model (23 .. 73 mm; 36 .. 120 mm at full size). |
-| Arm start | **base + tensioner** (the default) or **tensioner, no base** (see [below](#the-two-ends-of-the-arm)). |
+| Arm start | **base + tensioner** (the default), **tensioner, no base** or **table clamp + tensioner** (see [below](#the-two-ends-of-the-arm)). |
 | Arm end | **probe holder** (the default) or **second tensioner** (see [below](#the-two-ends-of-the-arm)). |
 | Undo | Back to the arm in the 3D view. |
 | Build | Builds the arm (about half a minute to two minutes) and replaces the model in the 3D view. The pose is kept only if just the M length, the arm start or the arm end changed and the pose is still free of collisions. |
@@ -129,11 +131,12 @@ A composed arm lasts until you run the macro again. To keep it, set `LINKS`, `DI
 
 ### The two ends of the arm
 
-![The same four links with every arm start and arm end](images/arm_ends.png)
+![The same four links with every arm start and arm end: stand base, table clamp or no base; probe holder or second tensioner](images/arm_ends.png)
 
 **Arm start** (`ARM_START`) is what carries the first ball of M0:
 
 - **base + tensioner** (`"base"`, the default): the stand base, with the tensioner beside M0.
+- **table clamp + tensioner** (`"clamp"`): a printed clamp on the edge of a table instead of the base, with the tensioner beside M0 as on the base (see [The table clamp](#the-table-clamp)). The wire turns two corners in it too, so the joints hold as well as on the base.
 - **tensioner, no base** (`"tensioner"`): the stand end is turned over and its own cup takes the ball. The wire runs straight from the slider into M0. On the base it turns two corners first, and friction takes about half of its tension there (69 N of 151 N are left).
 
 **Arm end** (`ARM_END`) is what sits on the last ball:
@@ -141,18 +144,41 @@ A composed arm lasts until you run the macro again. To keep it, set `LINKS`, `DI
 - **probe holder** (`"holder"`, the default).
 - **second tensioner** (`"tensioner"`): the stand end, the slider and the tension screw once more, in the place of the probe holder and its clamp screw. The wire can then be pulled from both ends, so the joints near this end hold much better.
 
-There are no new parts, the files in `models/` fit every combination. Leave out the stand base, or print the stand end, the slider and the tension screw twice. The second tensioner takes a second insulated wire-end ferrule instead of the small crimp ferrule.
+The files in `models/` fit every combination. Print the stand base, or the table clamp with its screw, or neither; for a second tensioner print the stand end, the slider and the tension screw twice. The second tensioner takes a second insulated wire-end ferrule instead of the small crimp ferrule.
 
 | Arm start | Arm end | Standard arm: printed parts | Standard arm: wire | Standard arm: weakest joint | 4 links, no boom: weakest joint |
 | --- | --- | --- | --- | --- | --- |
 | base + tensioner | probe holder | 19, 111.0 g | 561 mm | J2a 0.29 | J0a 0.74 |
 | base + tensioner | second tensioner | 20, 110.6 g | 575 mm | J0a 0.41 | J0a 1.46 |
+| table clamp + tensioner | probe holder | 20, 131.7 g | 559 mm | J2a 0.29 | J0a 0.74 |
+| table clamp + tensioner | second tensioner | 21, 131.3 g | 572 mm | J0a 0.41 | J0a 1.46 |
 | tensioner, no base | probe holder | 18, 85.3 g | 514 mm | J2a 0.63 | J0a 1.63 |
 | tensioner, no base | second tensioner | 19, 85.0 g | 528 mm | J2a 0.57 | J0a 1.46 |
 
 With a second tensioner the numbers are for both screws pulled equally tight and for the test weight at the end wall of the second tensioner, which is farther out than the probe.
 
 **Without the base the arm has no foot.** Hold it by the square body of the stand end (13.8 x 16 mm), and leave the knob free to turn and the open side free for the ferrule. The macro has no holder for it yet. The composer and the collision test do not know what you mount it on, so nothing turns red at a table.
+
+### The table clamp
+
+![The arm on the table clamp, the clamp from the front and from the side](images/table_clamp.png)
+
+Set **Arm start** to **table clamp + tensioner** (`ARM_START = "clamp"`). The clamp replaces the stand base and its ballast: the arm stands at the edge of the table, and the tensioner stands just outside the edge.
+
+| What the table needs | Size |
+| --- | --- |
+| Thickness | 15 to 40 mm (`TABLE_MIN`, `TABLE_MAX`) |
+| Flat space on top, from the edge | 40 mm |
+| Flat space below, from the edge | 31 mm |
+| Free height below the table, for the screw and its handle | about 50 mm |
+
+- For a table thinner than 15 mm, put a piece of wood between the screw and the table. A thin piece under the tip of the screw also protects a soft table.
+- The wire comes down out of the first cup, runs along the underside of the upper jaw and turns up into the tensioner. The channel is open from below, and a round groove in the inner face of the back leads down from the hole of the tensioner, so the wire is easy to reach. **Thread the wire before you put the clamp on the table.**
+- The arcs in the sides and the three square holes in the back save material. The clamp is the same on both sides, so either side can lie on the bed.
+- The collision test knows the table: a move that would push the arm into it is stopped. The macro draws only a piece of the table (`TABLE_T` thick), but it tests against the whole top.
+- The size of the table and of the clamp screw does not change with `PRESET`.
+
+For one table only, lower `TABLE_MAX`: the clamp and its screw get shorter, stiffer and lighter (up to 30 mm: 34.4 + 7.7 g instead of 37.2 + 9.1 g).
 
 ## Settings
 
@@ -178,21 +204,27 @@ All settings are plain variables at the top of the macro.
 | `PH_SCREW_FLAT`, `PH_HANDLE_W`, `PH_HANDLE_L` | True, 18, 6 | Clamp screw with two flat sides, printed lying down, and the size of its handle. False = the old screw with a round knob, printed standing. |
 | `LINKS` | (2, 2, 2) | The arm: number of M links in each section, from the base on. A DC connector sits between two links of a section, a boom between two sections. `(4,)` is an arm of four links without a boom. |
 | `DIRS` | (90, 90) | One direction per boom, in degrees about the rod axis: where the arm goes on after it (0 = up, 90 = front, towards -y, 180 = down, 270 = back). Always one entry less than `LINKS`. |
-| `ARM_START` | "base" | What carries the first ball: "base" or "tensioner" (no base). See [The two ends of the arm](#the-two-ends-of-the-arm). |
+| `ARM_START` | "base" | What carries the first ball: "base", "clamp" (the [table clamp](#the-table-clamp)) or "tensioner" (no base). See [The two ends of the arm](#the-two-ends-of-the-arm). |
 | `ARM_END` | "holder" | What sits on the last ball: "holder" (the probe holder) or "tensioner" (a second tensioner). |
+| `TABLE_MIN`, `TABLE_MAX` | 15, 40 | Table clamp: the thinnest and the thickest table it fits (mm). |
+| `TABLE_T` | 25 | Thickness of the table that is shown with the clamp (mm). It does not change the clamp. |
+| `CLP_JAW` | 10 | Thickness of the lower jaw, which is the length of its thread (finished mm). |
+| `CLP_SCREW_FLAT`, `CLP_HANDLE_W`, `CLP_HANDLE_H` | True, 28, 10 | Table clamp screw with two flat sides, printed lying down, and the size of its handle (finished mm). False = a round screw with a knob, printed standing. |
+| `CLP_WAIST`, `CLP_JAW_ARC`, `CLP_ARCS`, `CLP_ARC_D` | 7.3, 6.5, 2, 6 | Table clamp: depth of the arcs in the sides of the upper jaw and of the lower jaw, number and depth of the arcs in the back. 0 = none. These and the next two are in design mm: times 0.615 for the 16 mm version. |
+| `CLP_RH`, `CLP_GROOVE` | 7.3, 9.75 | Table clamp: half the diagonal of the holes in the back (0 = none), and the radius of the groove for the wire. |
 | `M_LEN` | 36 mm (55 at full size) | Ball-centre distance of the M links (M length in the panel). |
 | `WIRE_THICK`, `WIRE_T` | 2.5, 400 | Wire diameter (mm) and tension (N, full size). The macro limits the wire to what the ball allows (2.09 mm at 16 mm) and scales the tension (151 N). |
-| `START_POSE` | T1 68.125, T2 180 | Pose at start; `{}` = all joints neutral. A pose that collides is dropped. |
+| `START_POSE` | T1 68.125 (60 on the table clamp), T2 180 | Pose at start; `{}` = all joints neutral. A pose that collides is dropped. |
 | `OPEN_PANEL`, `RUN_CHECKS` | True, True | Open the panel; print the report and the holding margins. |
 | `COLORS` | grey, teal, yellow | Colours of the parts in the 3D view and in the drawing of the panel, one `#rrggbb` value per kind of part. The STEP files have no colours. |
 
 ## Printing
 
-![The ten printed parts in print orientation](images/print_orientation.png)
+![The twelve printed parts in print orientation](images/print_orientation.png)
 
-The pictures are not to scale. The numbers are the part numbers of the table above. The M link and the DC connector stand on their axis (a ball or a rim on the bed), both end pieces stand on the rim of their cup, the clamp screw lies on one of its flat sides, and the base prints upside down with the deck on the bed.
+The pictures are not to scale. The numbers are the part numbers of the table above. The M link and the DC connector stand on their axis (a ball or a rim on the bed), both end pieces stand on the rim of their cup, the clamp screw and the table clamp screw lie on one of their flat sides, the table clamp lies on its side, and the base prints upside down with the deck on the bed.
 
-Print the parts in this number at the default settings: 1 stand base, 1 stand end, 1 slider, 1 tension screw, 6 M links, 3 DC connectors, 2 far end pieces, 2 near end pieces, 1 probe holder, 1 clamp screw. For another arm the panel shows the numbers, and the console prints them when you press **Export STEP**.
+Print the parts in this number at the default settings: 1 stand base, 1 stand end, 1 slider, 1 tension screw, 6 M links, 3 DC connectors, 2 far end pieces, 2 near end pieces, 1 probe holder, 1 clamp screw. With the table clamp, print 1 table clamp and 1 table clamp screw instead of the stand base. For another arm the panel shows the numbers, and the console prints them when you press **Export STEP**.
 
 The macro is shaped for printing (45-degree cones and fillets, teardrop holes, hexagonal windows with a 45-degree roof), but **not every part is free of overhangs**. This table was measured on the full-size STEP files in the print orientation of the picture (the 16 mm parts have the same shapes; the areas are about 0.38 times these): the area of the faces that face down and are more than 46 degrees from vertical, without the face on the bed. "Flat" means part of that area is flat roofs, which print as short bridges.
 
@@ -208,11 +240,14 @@ The macro is shaped for printing (45-degree cones and fillets, teardrop holes, h
 | 8 | Near end piece | the rim of its cup | about 5 at 16 mm (2 flat): a 0.45 mm lip under the rod tip |
 | 9 | Probe holder | its bed face, cup up | about 16 at 16 mm (6 flat); the slot and the cut add none |
 | 10 | Clamp screw | one of its flat sides | about 5 at 16 mm (0 flat) |
+| 11 | Table clamp | its side | about 975 at 16 mm (153 flat): the arcs, which print as low arches, and the upper half of the round holes, the cup and the thread |
+| 12 | Table clamp screw | one of its flat sides | about 19 at 16 mm (2 flat) |
 
 The M link balls and the stand end are the parts that may need support or a good bridging profile. The two end pieces are made to print without supports: switch them off there, because leftovers in the socket would stop the boom from turning. The M link touches the bed with a single point, so use a brim or supports under its lower ball.
 
 - The slider and the tension screw take the full wire tension (151 N; 400 N at full size). Print them with many walls and full infill. If the tension screw breaks, print it lying down with 100 % infill.
 - Print the clamp screw with at least 5 walls, so that the plastic lines run along the thread. A brim helps: only a narrow strip of the thread touches the bed.
+- The table clamp is made to print without supports: the arches are low, and what hangs over in the cup and in the thread is 0.4 mm deeper, so that the ball and the screw do not touch it. Use 6 walls and 20 % infill (about 28 g and 2 h 10 min in a slicer; with 4 walls 23 g and 1 h 50 min).
 - PETG, 0.2 mm layers and 4 walls were assumed for all masses and strength estimates.
 - Overhangs were measured on the models, not tested on a printer.
 
@@ -220,12 +255,12 @@ To get files for other settings, change them in the macro, run it and press **Ex
 
 ## STEP files
 
-The `models/` folder has a STEP file for each printed part, made at the default sizes (the 16 mm version) and turned the way the part is printed (see the picture in the Printing section). The parts are the same for every composed arm with the default M length; only the number to print changes. The files do not include the wire, the ferrules or the stand-in probe, which are not printed.
+The `models/` folder has a STEP file for each printed part, made at the default sizes (the 16 mm version, the table clamp for tables of 15 to 40 mm) and turned the way the part is printed (see the picture in the Printing section). The parts are the same for every composed arm with the default M length; only the number to print changes. The files do not include the wire, the ferrules or the stand-in probe, which are not printed.
 
 | File | Part | How many to print | Size when printed (mm) |
 | --- | --- | --- | --- |
 | `models/stand_base.step` | 1 Stand base | 1 | 80.0 x 85.5 x 12.3 |
-| `models/stand_end.step` | 2 Stand end | 1 | 20.8 x 22.3 x 76.8 |
+| `models/stand_end.step` | 2 Stand end | 1 | 19.2 x 22.3 x 76.8 |
 | `models/slider.step` | 3 Slider | 1 | 10.6 x 11.8 x 28.3 |
 | `models/tension_screw.step` | 4 Tension screw | 1 | 13.3 x 13.3 x 30.4 |
 | `models/m_link.step` | 5 M link | 6 | 18.2 x 18.2 x 49.4 |
@@ -234,6 +269,8 @@ The `models/` folder has a STEP file for each printed part, made at the default 
 | `models/end_piece_rod.step` | 8 Near end piece | 2 | 25.2 x 19.2 x 29.5 |
 | `models/probe_holder.step` | 9 Probe holder | 1 | 54.7 x 22.5 x 24.2 |
 | `models/clamp_screw.step` | 10 Clamp screw | 1 | 18 x 31 x 4.2 |
+| `models/table_clamp.step` | 11 Table clamp | 1, instead of the stand base | 52.3 x 65.1 x 28.0 |
+| `models/table_clamp_screw.step` | 12 Table clamp screw | 1, with the table clamp | 28.0 x 49.3 x 9.9 |
 
 Many slicers (PrusaSlicer, for example) open STEP files directly; for other slicers, convert the file to STL. These files only fit the default sizes. For other sizes, run the macro and press **Export STEP**.
 
@@ -248,14 +285,16 @@ exec(compile(src, mac, "exec"), ns)
 ns["export_step"](r"C:\path\to\models")
 ```
 
+This writes the parts of the arm that is set at the top of the macro. For the two files of the table clamp, add `"PS_OVERRIDE": {"ARM_START": "clamp"}` to `ns`.
+
 ## Shopping list
 
 - About 560 mm of 2 mm wire or Dyneema string (at most 2.09 mm), for the standard arm. The macro cuts the wire at 561 mm (549 mm of path plus 12 mm for the crimps); the wire can be a little longer for the knob.
 - One insulated wire-end ferrule for the slider: 4 mm collar, 4 mm long, 1.5 mm tube, 14 mm overall (set your own size with `FER_COLLAR_D`, `FER_COLLAR_L`, `FER_TUBE_D`, `FER_LEN`).
 - One crimp ferrule for the probe holder, about 3.3 mm outside diameter and 3.1 mm long.
-- Ballast for the pocket under the base: steel shot set in epoxy, steel discs or lead sheet. See [Known limits](#known-limits) for how much.
+- Ballast for the pocket under the base (not with the table clamp): steel shot set in epoxy, steel discs or lead sheet. See [Known limits](#known-limits) for how much.
 - An oscilloscope probe with a 13 mm body (`PROBE_D` in the macro).
-- Optional: PTFE tape in the channel of the wire guide in the base, to lower the friction.
+- Optional: PTFE tape in the channel of the wire guide in the base or in the table clamp, to lower the friction.
 
 ## Fitting the ferrule and tensioning
 
@@ -268,7 +307,7 @@ The slider is made for an insulated wire-end ferrule: a plastic collar with a me
 5. Drop the slider into the trough with the opening towards the open side, and turn it onto the screw.
 6. Turn the knob clockwise (seen from the knob) until the joints lock. The screw slides over the metal tube as it pulls the slider up.
 
-Without the base the steps are the same: the wire goes from M0 straight through the cup of the stand end into the trough. A second tensioner is fitted in the same way at the other end of the wire.
+On the table clamp the steps are the same; thread the wire through the clamp before it goes on the table. Without the base they are the same too: the wire goes from M0 straight through the cup of the stand end into the trough. A second tensioner is fitted in the same way at the other end of the wire.
 
 Set `FER_COLLAR_D`, `FER_COLLAR_L`, `FER_TUBE_D` and `FER_LEN` to the size of your ferrules if they differ from 4, 4, 1.5 and 14 mm.
 
@@ -284,7 +323,7 @@ For every joint the macro compares the holding torque of the wire friction with 
 | Margin, 16 mm, no base, second tensioner | 0.89 | 0.96 | 1.03 | 1.10 | 0.57 | 0.65 | 0.74 | 0.87 | 2.56 | 3.26 | 4.20 | 6.28 |
 | Margin, full size | 0.48 | 0.52 | 0.57 | 0.64 | 0.34 | 0.40 | 0.48 | 0.60 | 0.45 | 0.65 | 0.98 | 1.60 |
 
-The macro prints this table (with the torques) in the FreeCAD Report view every time it runs.
+On the table clamp the margins are the same as on the base. The macro prints this table (with the torques) in the FreeCAD Report view every time it runs.
 
 With one boom and the same links (2, boom up, 2) the worst joint, J2a, has 0.65 instead of 0.29. Each boom costs about half of the wire tension (0.456: the wire rubs in the two bends of the end pieces), and the load arm of the probe grows from 267 mm to 492 mm (full size). What helps: less friction in the bends (a PTFE tube or a lubricated wire: `MU_W` 0.10 gives 0.73 per boom instead of 0.456), TPU seats, a lighter probe, shorter M links, or a folded pose. The wire friction is an assumption (`MU_W` = 0.25), so real numbers need a print test.
 
@@ -310,9 +349,10 @@ The holding grip falls roughly with the cube of the ball size, so the 16 mm arm 
 - Only partly test-printed, and not tested with a real probe.
 - **The wire ends are not solved yet.** In the test the ferrules broke under the wire tension. Wire-end ferrules are made to hold strands in a terminal, not to take a pull of 151 N. Better candidates are a stopper knot against a washer (string) or a crimped metal stop sleeve (steel wire). Rubber under the knob, to give the wire some elasticity, is being tried.
 - The arm without the base and the arm with a second tensioner are checked in FreeCAD only, not printed. Without the base you need a holder of your own.
+- The table clamp is checked in FreeCAD and in a simulation only, not printed. With its screw pulling 300 N (very tight for a printed screw turned by hand), the simulation gives a pull of 28 MPa and a pressure of 40 MPa in PETG with 6 walls and 20 % infill, and 33 and 48 MPa with 4 walls. PETG takes about 45 to 50 MPa, so 4 walls leave little reserve. Print one and test it before you trust it with a probe over your circuit. Plastic also gives way slowly: tighten the screw again after a while.
 - Not every part prints without support (see the overhang table in the Printing section).
-- Ballast: the 0.4 kg named in the macro was worked out for the full-size arm with one boom (100 g at 267 mm); for the full-size stretched two-boom arm a rough estimate is 1.5 to 2 kg. The 16 mm arm reaches about 315 mm and needs less; it was not worked out. Clamp the base to the table, or fill the pocket with steel shot in epoxy or steel discs. The folded start pose needs much less.
-- In the start pose the lower elbow of the folded arm is 6.3 mm below the underside of the base, beside it. This is only how the model is shown; on a table the arm has to be folded less.
+- Ballast: the 0.4 kg named in the macro was worked out for the full-size arm with one boom (100 g at 267 mm); for the full-size stretched two-boom arm a rough estimate is 1.5 to 2 kg. The 16 mm arm reaches about 315 mm and needs less; it was not worked out. Use the table clamp instead of the base, clamp the base to the table, or fill the pocket with steel shot in epoxy or steel discs. The folded start pose needs much less.
+- In the start pose on the stand base the lower elbow of the folded arm is 6.3 mm below the underside of the base, beside it. This is only how the model is shown; on a table the arm has to be folded less. On the table clamp the start pose stays 2.9 mm above the table.
 - The numbers for the slotted probe holder (13.4 N before and 4.1 N now to close the clamp by 1 mm; 0.013 mm sideways for 1 N on the probe) come from a simulation with a typical stiffness of PETG, not from a test.
 - At 16 mm the straight wire path of the standard arm was checked from the base to the probe holder and is clear of the material everywhere. The full-size version was not rechecked.
 - The 16 mm version is built and checked in FreeCAD only (see [Size](#size-16-mm-and-full-size)).
@@ -326,7 +366,7 @@ The holding grip falls roughly with the cube of the ball size, so the 16 mm arm 
 | File | What it is |
 | --- | --- |
 | `ProbeStand_OneBoom_Combined.FCMacro` | The macro: parameters, every part, the wire path, the pose panel with the composer, the collision test, the holding margins and the STEP and STL export. The header of the file explains the design decisions (its older notes use earlier setting and joint names). |
-| `models/` | STEP files of all ten printed parts at the default sizes (16 mm version). |
+| `models/` | STEP files of all twelve printed parts at the default sizes (16 mm version). |
 | `images/` | The pictures used in this README. |
 | `LICENSE` | The MIT license. |
 
