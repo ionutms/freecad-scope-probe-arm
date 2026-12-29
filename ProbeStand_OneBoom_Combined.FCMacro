@@ -1003,7 +1003,7 @@ def make_te_tip(plug=0.0):
     tail = Part.Face(rr_outline(-RS, 10.0, -13.0, 13.0, 6.0, 3.0, zbot)).extrude(V(0, 0, (zb - 1.5) - zbot))
     tail = tail.makeChamfer(1.0, [e for e in tail.Edges if abs(e.BoundBox.ZMin - zbot) < 1e-6 and abs(e.BoundBox.ZMax - zbot) < 1e-6])
     blk = cyl(rho, -ZG - z0, (0, 0, z0))
-    blk = blk.makeFillet(1.2, [e for e in blk.Edges if e.Curve.__class__.__name__ == "Circle" and abs(e.Curve.Center.z + ZG) < 1e-6])         # rounded outer edge of the rim
+    blk = blk.makeFillet(1.2, [e for e in blk.Edges if e.Curve.__class__.__name__ == "Circle" and abs(e.Curve.Location.z + ZG) < 1e-6])         # rounded outer edge of the rim
     slope = 0.8; hs = (rho - 5.0) / slope                                                                                                  # radius shrinks 0.8 mm per mm of height: 38.7 deg from vertical
     skirt = Part.makeCone(rho - slope * hs, rho, hs, V(0, 0, z0 - hs), V(0, 0, 1))
     te = fuse(blk, skirt, tail)
@@ -1066,7 +1066,7 @@ def make_probe_holder(thread=True):
     (a clearance hole in the -y tab, a printed THREADED HOLE in the +y tab for the plastic clamp screw, make_clamp_screw): the screw closes the C and clamps the probe."""
     zb, rho, z0, zsk, zbot, zc = ph_dims()
     blk = cyl(rho, -ZG - z0, (0, 0, z0))
-    blk = blk.makeFillet(1.2, [e for e in blk.Edges if e.Curve.__class__.__name__ == "Circle" and abs(e.Curve.Center.z + ZG) < 1e-6])
+    blk = blk.makeFillet(1.2, [e for e in blk.Edges if e.Curve.__class__.__name__ == "Circle" and abs(e.Curve.Location.z + ZG) < 1e-6])
     skirt = Part.makeCone(6.0, rho, z0 - zsk, V(0, 0, zsk), V(0, 0, 1)); neck = cyl(6.0, zsk - zbot + 0.01, (0, 0, zbot))
     f = PH_F; off = PH_OFF * f; hh = PH_H * f                                                                    # clamp sizes in design-size mm (PROBE_FINISHED: they stay at their finished value)
     ro = (PROBE_D / 2.0 + PROBE_CLR + PH_WALL) * f; rbo = (PROBE_D / 2.0 + PROBE_CLR) * f; g = PH_GAP / 2.0 * f; tl = ro + 9.5 * f
