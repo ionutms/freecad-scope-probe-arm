@@ -6,7 +6,7 @@ This is the **wire pen repo** (working title: wire pen probe stand). Like [freec
 
 ![The start pose: the second arm folded back over the first, the probe standing up beside the base](images/start_pose.png)
 
-> **Size:** the macro, the STEP files and the pictures are the **16 mm version** (16 mm balls, `PRESET = 16`), with a full-size clamp for a 13 mm probe. `PRESET = 0` builds the earlier full-size arm (26 mm balls). See [Size](#size-16-mm-and-full-size).
+> **Size:** the macro, the STEP files and the pictures are the **16 mm version** (16 mm balls, `PRESET = 16`), with a full-size clamp for a probe body of 12 mm ([you can change it](#the-probe)). `PRESET = 0` builds the earlier full-size arm (26 mm balls). See [Size](#size-16-mm-and-full-size).
 
 > **Status:** first test prints made, not yet a working arm. Three things broke and were redesigned or are still open: the slider at the ferrule (redesigned), the clamp screw, which was printed standing up (redesigned to print lying flat), and the ferrules on the wire (still open, see [Known limits](#known-limits)). The newest parts, the table clamp among them, are checked in FreeCAD only. In FreeCAD 1.1 on Windows every part is a valid single solid, the neutral pose and the start pose have no overlaps, and the wire path is clear of the material. The holding margins are calculated, not measured, and in the worst case they are **below 1** (see [Holding margins](#holding-margins-read-this-before-printing)).
 
@@ -35,7 +35,7 @@ base cup -> M0 -> DC -> M1 -> BOOM 1 -> M2 -> DC2 -> M3 -> BOOM 2 -> M4 -> DC3 -
 | 6 | DC connector | printed | 3 | 2.5 g | Two cups back to back, 30 mm between the ball centres. |
 | 7 | Far end piece | printed | 2 | 5.2 g | The far elbow of a boom: a cup block and a bend for the wire, hollow, with open windows. Its socket takes the rod of the near end piece, and the boom twists there. |
 | 8 | Near end piece | printed | 2 | 5.9 g | The near elbow of a boom, with the boom rod built on, so a boom is two printed parts (`ROD_ON_EP`). A boom is 21.5 mm from cup centre to cup centre. |
-| 9 | Probe holder | printed | 1 | 11.2 g | The last cup, with a pocket for the wire ferrule and a full-size C-clamp for a 13 mm probe body. A slot splits the arm into two springy legs, so the clamp closes with about a third of the screw force (`PH_SLOT`). The corners at the tabs are filled (`PH_FILL`) and the upper corner of the ring is cut off (`PH_CUT`). |
+| 9 | Probe holder | printed | 1 | 11.0 g | The last cup, with a pocket for the wire ferrule and a full-size C-clamp for the body of the probe (12 mm, see [The probe](#the-probe)). A slot splits the arm into two springy legs, so the clamp closes with about a third of the screw force (`PH_SLOT`). The corners at the tabs are filled (`PH_FILL`) and the upper corner of the ring is cut off (`PH_CUT`). |
 | 10 | Clamp screw | printed | 1 | 1.2 g | Printed screw (6 mm thread, 25 mm long) with two flat sides and a flat handle (18 x 6 mm), 4.2 mm thick. It closes the clamp by hand. It prints lying down, so the pull runs along the plastic lines and not across the layers (`PH_SCREW_FLAT`). |
 | 11 | Table clamp | printed | 1, instead of the stand base | 37.2 g | A C-clamp for the edge of a table, 15 to 40 mm thick, with the first ball seat and the place for the stand end on top. See [The table clamp](#the-table-clamp). |
 | 12 | Table clamp screw | printed | 1, with the table clamp | 9.1 g | 14 mm thread with two flat sides and a flat handle (28 x 10 mm), 49.3 mm long and 9.9 mm thick. It prints lying down, like the clamp screw (`CLP_SCREW_FLAT`). |
@@ -43,7 +43,7 @@ base cup -> M0 -> DC -> M1 -> BOOM 1 -> M2 -> DC2 -> M3 -> BOOM 2 -> M4 -> DC3 -
 | 14 | Ferrule | bought | 2 | | At the slider: an insulated wire-end ferrule with a 4 x 4 mm plastic collar, a 1.5 mm metal tube and 14 mm overall (`FER_COLLAR_D`, `FER_COLLAR_L`, `FER_TUBE_D`, `FER_LEN`). In the probe holder: a 3.3 x 3.1 mm crimp ferrule. |
 | 15 | Ballast | bought | | | For the pocket under the base (see [Known limits](#known-limits)). Not needed with the table clamp. |
 
-The quantities are for the standard arm on the stand base. Total printed weight with the default settings: **111.0 g** (411.0 g at full size, not rebuilt with the newer parts) (PETG, 100 % fill). The numbers 1 to 12 are the same in the pictures of the [Printing](#printing) section.
+The quantities are for the standard arm on the stand base. Total printed weight with the default settings: **110.8 g** (411.0 g at full size, not rebuilt with the newer parts) (PETG, 100 % fill). The numbers 1 to 12 are the same in the pictures of the [Printing](#printing) section.
 
 ![Top view of the stretched arm](images/stretched_top.png)
 
@@ -60,7 +60,7 @@ Running the macro again builds a new document and replaces the panel; the old mo
 
 ## The panel
 
-<img src="images/panel.png" alt="The Probe stand panel, with a boom just added after M0" width="356">
+<img src="images/panel.png" alt="The Probe stand panel, with an arm on the table clamp" width="356">
 
 The **Probe stand** panel docks next to the 3D view. It is not modal: it stays open while you work.
 
@@ -110,8 +110,9 @@ The arm is a row of M links. Between two links there is either a DC connector, w
 | M length | Length of all M links between the ball centres, in mm of the finished model (23 .. 73 mm; 36 .. 120 mm at full size). |
 | Arm start | **base + tensioner** (the default), **tensioner, no base** or **table clamp + tensioner** (see [below](#the-two-ends-of-the-arm)). |
 | Arm end | **probe holder** (the default) or **second tensioner** (see [below](#the-two-ends-of-the-arm)). |
+| Probe body, Guard, Nose, Probe length, Clamp to tip | The size of your probe (see [The probe](#the-probe)). Only for an arm that ends in the probe holder. |
 | Undo | Back to the arm in the 3D view. |
-| Build | Builds the arm (about half a minute to two minutes) and replaces the model in the 3D view. The pose is kept only if just the M length, the arm start or the arm end changed and the pose is still free of collisions. |
+| Build | Builds the arm (about half a minute to two minutes) and replaces the model in the 3D view. The pose is kept only if just the M length, the arm start, the arm end or the probe changed and the pose is still free of collisions. |
 
 The text under the drawing shows how many parts to print, how far out and how high the probe is, and the length of the wire. The holding margin of the weakest joint appears after **Build**. Pieces that would hit the base, the tensioner, the table or another piece turn red. This quick test is for the stretched arm only; the exact collision test runs on the built model.
 
@@ -148,16 +149,32 @@ The files in `models/` fit every combination. Print the stand base, or the table
 
 | Arm start | Arm end | Standard arm: printed parts | Standard arm: wire | Standard arm: weakest joint | 4 links, no boom: weakest joint |
 | --- | --- | --- | --- | --- | --- |
-| base + tensioner | probe holder | 19, 111.0 g | 561 mm | J2a 0.29 | J0a 0.74 |
+| base + tensioner | probe holder | 19, 110.8 g | 561 mm | J2a 0.29 | J0a 0.74 |
 | base + tensioner | second tensioner | 20, 110.6 g | 575 mm | J0a 0.41 | J0a 1.46 |
-| table clamp + tensioner | probe holder | 20, 131.7 g | 559 mm | J2a 0.29 | J0a 0.74 |
+| table clamp + tensioner | probe holder | 20, 131.5 g | 559 mm | J2a 0.29 | J0a 0.74 |
 | table clamp + tensioner | second tensioner | 21, 131.3 g | 572 mm | J0a 0.41 | J0a 1.46 |
-| tensioner, no base | probe holder | 18, 85.3 g | 514 mm | J2a 0.63 | J0a 1.63 |
+| tensioner, no base | probe holder | 18, 85.2 g | 514 mm | J2a 0.63 | J0a 1.63 |
 | tensioner, no base | second tensioner | 19, 85.0 g | 528 mm | J2a 0.57 | J0a 1.46 |
 
 With a second tensioner the numbers are for both screws pulled equally tight and for the test weight at the end wall of the second tensioner, which is farther out than the probe.
 
 **Without the base the arm has no foot.** Hold it by the square body of the stand end (13.8 x 16 mm), and leave the knob free to turn and the open side free for the ferrule. The macro has no holder for it yet. The composer and the collision test do not know what you mount it on, so nothing turns red at a table.
+
+### The probe
+
+![The probe in its clamp, with the five sizes](images/probe_dimensions.png)
+
+The macro shows a common passive scope probe in the holder, without its hook, ground lead and cable. It is not printed; the collision test uses it. Measure your probe and set its size in the panel, or at the top of the macro:
+
+| Panel | Setting | Default | Range | What it changes |
+| --- | --- | --- | --- | --- |
+| Probe body | `PROBE_D0` | 12 mm | 8 to 16 mm | The probe **and the printed probe holder**: the hole of the clamp is 0.2 mm wider than the body, its opening 0.81 times the body (`PH_GAP`). |
+| Guard | `PROBE_GUARD` | 20 mm | body + 2 to 30 mm | Only the probe that is shown and tested for collisions. |
+| Nose | `PROBE_NOSE` | 5.3 mm | 3 to 12 mm | Only the probe. |
+| Probe length | `PROBE_LEN` | 157 mm | 90 to 220 mm | Only the probe: from the tip to the end of the cable boot. |
+| Clamp to tip | `PROBE_OUT` | 45 mm | 25 to 90 mm | Only the probe. |
+
+`models/probe_holder.step` is made for a body of 12 mm. For another probe, set the body, press **Build** and use **Export STEP**; the other parts stay the same.
 
 ### The table clamp
 
@@ -196,7 +213,8 @@ All settings are plain variables at the top of the macro.
 | `FER_COLLAR_D`, `FER_COLLAR_L`, `FER_TUBE_D`, `FER_LEN` | 4, 4, 1.5, 14 | Size of your ferrule in finished mm: collar diameter and length, tube diameter, overall length. |
 | `SLIDER_POCKETS` | True | Square slots (turned 45 degrees: no overhang) through all four sides of the slider and its threaded bore; the slots of two opposite sides sit between those of the other two. |
 | `STAND_D` | 0 | Build the stand (base, stand end, slider, tension screw) as for balls of this diameter, so that it stays printable on a small arm; the cup of the base is still cut for the arm's ball. 0 = `BALL_D`. Not used when a tensioner sits on a ball of the arm. |
-| `PROBE_FINISHED` | True | The probe clamp keeps its real size (13 mm probe) at any `BALL_D`. |
+| `PROBE_D0`, `PROBE_GUARD`, `PROBE_NOSE`, `PROBE_LEN`, `PROBE_OUT` | 12, 20, 5.3, 157, 45 | The probe, in finished mm (see [The probe](#the-probe)). Only `PROBE_D0` changes a printed part. |
+| `PROBE_FINISHED` | True | The probe clamp keeps its real size at any `BALL_D`. |
 | `ROD_ON_EP` | True | The boom rod is part of the near end piece: two parts per boom. False = a separate rod and two equal end pieces. A long rod (`BOOM_L` more than 40) is always separate. |
 | `ROD_TIP_SLIM` | 0.25 | The round tip of the boom rod is this much thinner in diameter (finished mm): 0.25 mm of play per side in the socket. 0 gives the tighter fit of the first version (0.12 mm). |
 | `PH_SLOT`, `PH_SLOT_X`, `PH_SLOT_R` | 3.5, 5.2, 2.5 | Slot along the arm of the probe holder: its width (0 = none), the distance of its end from the wire axis, and the rounding where it opens into the clamp. |
@@ -238,7 +256,7 @@ The macro is shaped for printing (45-degree cones and fillets, teardrop holes, h
 | 6 | DC connector | a cup rim | 6 (flat) |
 | 7 | Far end piece | the rim of its cup | about 1 at 16 mm (0 flat): pointed windows, socket and wire hole, and a 45-degree wedge under the elbow |
 | 8 | Near end piece | the rim of its cup | about 5 at 16 mm (2 flat): a 0.45 mm lip under the rod tip |
-| 9 | Probe holder | its bed face, cup up | about 16 at 16 mm (6 flat); the slot and the cut add none |
+| 9 | Probe holder | its bed face, cup up | about 14 at 16 mm (6 flat); the slot and the cut add none |
 | 10 | Clamp screw | one of its flat sides | about 5 at 16 mm (0 flat) |
 | 11 | Table clamp | its side | about 975 at 16 mm (153 flat): the arcs, which print as low arches, and the upper half of the round holes, the cup and the thread |
 | 12 | Table clamp screw | one of its flat sides | about 19 at 16 mm (2 flat) |
@@ -255,7 +273,7 @@ To get files for other settings, change them in the macro, run it and press **Ex
 
 ## STEP files
 
-The `models/` folder has a STEP file for each printed part, made at the default sizes (the 16 mm version, the table clamp for tables of 15 to 40 mm) and turned the way the part is printed (see the picture in the Printing section). The parts are the same for every composed arm with the default M length; only the number to print changes. The files do not include the wire, the ferrules or the stand-in probe, which are not printed.
+The `models/` folder has a STEP file for each printed part, made at the default sizes (the 16 mm version, the probe holder for a probe body of 12 mm, the table clamp for tables of 15 to 40 mm) and turned the way the part is printed (see the picture in the Printing section). The parts are the same for every composed arm with the default M length; only the number to print changes. The files do not include the wire, the ferrules or the stand-in probe, which are not printed.
 
 | File | Part | How many to print | Size when printed (mm) |
 | --- | --- | --- | --- |
@@ -267,7 +285,7 @@ The `models/` folder has a STEP file for each printed part, made at the default 
 | `models/dc_connector.step` | 6 DC connector | 3 | 19.2 x 19.2 x 24.6 |
 | `models/end_piece.step` | 7 Far end piece | 2 | 19.4 x 19.2 x 29.5 |
 | `models/end_piece_rod.step` | 8 Near end piece | 2 | 25.2 x 19.2 x 29.5 |
-| `models/probe_holder.step` | 9 Probe holder | 1 | 54.7 x 22.5 x 24.2 |
+| `models/probe_holder.step` | 9 Probe holder | 1 | 54.2 x 21.7 x 24.2 |
 | `models/clamp_screw.step` | 10 Clamp screw | 1 | 18 x 31 x 4.2 |
 | `models/table_clamp.step` | 11 Table clamp | 1, instead of the stand base | 52.3 x 65.1 x 28.0 |
 | `models/table_clamp_screw.step` | 12 Table clamp screw | 1, with the table clamp | 28.0 x 49.3 x 9.9 |
@@ -293,7 +311,7 @@ This writes the parts of the arm that is set at the top of the macro. For the tw
 - One insulated wire-end ferrule for the slider: 4 mm collar, 4 mm long, 1.5 mm tube, 14 mm overall (set your own size with `FER_COLLAR_D`, `FER_COLLAR_L`, `FER_TUBE_D`, `FER_LEN`).
 - One crimp ferrule for the probe holder, about 3.3 mm outside diameter and 3.1 mm long.
 - Ballast for the pocket under the base (not with the table clamp): steel shot set in epoxy, steel discs or lead sheet. See [Known limits](#known-limits) for how much.
-- An oscilloscope probe with a 13 mm body (`PROBE_D` in the macro).
+- An oscilloscope probe with a 12 mm body, or another one from 8 to 16 mm (see [The probe](#the-probe)). Measure it before you print the probe holder.
 - Optional: PTFE tape in the channel of the wire guide in the base or in the table clamp, to lower the friction.
 
 ## Fitting the ferrule and tensioning
@@ -317,7 +335,7 @@ For every joint the macro compares the holding torque of the wire friction with 
 
 | Joint | J0a | J0b | J1a | J1b | J2a | J2b | J3a | J3b | J4a | J4b | J5a | J5b |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Margin, 16 mm | 0.44 | 0.47 | 0.51 | 0.54 | 0.29 | 0.33 | 0.38 | 0.46 | 0.29 | 0.40 | 0.56 | 1.02 |
+| Margin, 16 mm | 0.44 | 0.47 | 0.51 | 0.54 | 0.29 | 0.33 | 0.38 | 0.46 | 0.29 | 0.40 | 0.56 | 1.03 |
 | Margin, 16 mm, second tensioner | 0.41 | 0.44 | 0.47 | 0.50 | 0.57 | 0.65 | 0.74 | 0.87 | 2.56 | 3.26 | 4.20 | 6.28 |
 | Margin, 16 mm, no base | 0.96 | 1.03 | 1.11 | 1.19 | 0.63 | 0.73 | 0.83 | 1.01 | 0.65 | 0.87 | 1.22 | 2.25 |
 | Margin, 16 mm, no base, second tensioner | 0.89 | 0.96 | 1.03 | 1.10 | 0.57 | 0.65 | 0.74 | 0.87 | 2.56 | 3.26 | 4.20 | 6.28 |
@@ -336,8 +354,8 @@ The macro builds the **16 mm version** by default (`PRESET = 16`). `PRESET = 0` 
 | Ball | 16 mm | 26 mm |
 | Wire | 2.09 mm, 151 N | 2.5 mm, 400 N |
 | M links | 36 mm between the ball centres, 2 mm wall | 55 mm, 2 mm wall |
-| Probe clamp | full size, 13 mm probe | 13 mm probe |
-| Printed | 111.0 g | 411.0 g (before the newer parts) |
+| Probe clamp | full size, 12 mm probe | 12 mm probe |
+| Printed | 110.8 g | 411.0 g (before the newer parts) |
 | Worst holding margin | J2a 0.29 (37.9 g at the tip) | J2a 0.34 (100 g at the tip) |
 
 The 16 mm version is the full-size design scaled to 0.615, with walls of at least 2 mm where the scaled design got thin: the M link (8.3 mm outside, 4.3 mm hole), the lip at the mouth of the rod socket in the far end piece (rod flange 11.1 mm), the end piece cavity (2.15 mm) and the rod stub. The probe clamp and its screw keep their full size (`PROBE_FINISHED`). In FreeCAD 1.1 every part is a valid single solid and the neutral and start poses have no overlaps. **Not** checked: the wire path at full tilt, the newest parts in a real print.

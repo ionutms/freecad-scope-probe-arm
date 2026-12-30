@@ -15,10 +15,10 @@ THE BASE (tensioning from the TOP, 20 mm high, open underneath, rounded for prin
   A flat SQUARE box, 130 x 130 mm with rounded corners (BASE_R = 65 = half the width, BASE_CORNER = 12) and 20 mm high (BASE_H = 20), open at the bottom: there is NO bottom plate. It stands on its 4 mm wall and on a stiffening ring (r 40-43). The deck (4 mm) carries the stand cup, a conical
   hole whose rim is flush with the deck top (MAST_TOP = BASE_H + ZG = 24.5 mm above the table: the ball sits 4.5 mm above the deck, its lower pole hangs 4.5 mm below the deck underside), a collar under it (R 18, 3.5 mm: stiffens the deck
   and the top of the rib that guides the wire), a round hole for the wire (4 mm, STAND_HOLE_R) at XT = 44 mm from the mast (on the side AWAY from the head), beside the end of the rib.
-  SCOPE PROBE HOLDER (ARM_END = "holder", in the place of a second tensioner; PROBE_D = 13, PROBE_CLR, PROBE_LEN, PROBE_OUT, PH_OFF = 26, PH_H, PH_WALL, PH_GAP, PH_TAB, PH_ARM, PH_THREAD_D, PH_THREAD_P, PH_THREAD_DEPTH, PH_SCREW_L, PH_SOCK, PH_KNOB_R): the last link M3 ends in a holder instead of the tip end, slider and screw. The wire is tensioned at the stand end only (the stand end,
+  SCOPE PROBE HOLDER (ARM_END = "holder", in the place of a second tensioner; PROBE_D0 = 12, PROBE_CLR, PROBE_LEN, PROBE_OUT, PH_OFF = 26, PH_H, PH_WALL, PH_GAP, PH_TAB, PH_ARM, PH_THREAD_D, PH_THREAD_P, PH_THREAD_DEPTH, PH_SCREW_L, PH_SOCK, PH_KNOB_R): the last link M3 ends in a holder instead of the tip end, slider and screw. The wire is tensioned at the stand end only (the stand end,
   slider and screw are unchanged); at the tip it ends in a crimped ferrule that sits in a pocket under the cup block (open to the bed, 45 deg lead-in) and pulls up into the cup, so the cup carries the 400 N. The probe does NOT run along the wire axis (its cable end would run into the wire and the cup): it lies PH_OFF = 26 mm beside it, parallel to the tip side axis, on the side away from the boom
-  (+x of the tip side frame), the tip PROBE_OUT = 45 mm below the clamp. Clamp: a C ring (bore PROBE_D + 2 * PROBE_CLR, wall 3 mm, 18 mm high, opening PH_GAP = 10.5 mm towards +x so the probe snaps in from the side) with two 6 mm tabs (they reach 45 mm from the wire axis, so that both screw holes are full, closed holes with material all round) and a PRINTED plastic clamp screw across them (6 mm, pitch 1.5, 45 deg flanks like the tension screw, fluted knob, 25 mm stub that goes right through the +y tab and sticks out 2.5 mm; Clamp_screw_x1.stl, printed standing on its knob; the thread is printed in the +y tab as a full THROUGH hole, a full teardrop clearance hole in the -y tab): the screw closes the C
-  and clamps the probe by hand, no nut, no metal. The holder is printed standing on its bed face, cup up, without supports (cup block, skirt, hollow cavity and windows as the end piece): the only flat roof is the pocket ceiling (4.4 mm bridge). A stand-in of the probe (Tip_Probe, PROBE_LEN = 120 mm, not printed) moves with the holder and
+  (+x of the tip side frame), the tip PROBE_OUT = 45 mm below the clamp. Clamp: a C ring (bore PROBE_D + 2 * PROBE_CLR, wall 3 mm, 18 mm high, opening PH_GAP = 0.81 x the probe (9.7 mm) towards +x so the probe snaps in from the side) with two 6 mm tabs (they reach 45 mm from the wire axis, so that both screw holes are full, closed holes with material all round) and a PRINTED plastic clamp screw across them (6 mm, pitch 1.5, 45 deg flanks like the tension screw, fluted knob, 25 mm stub that goes right through the +y tab and sticks out 2.5 mm; Clamp_screw_x1.stl, printed standing on its knob; the thread is printed in the +y tab as a full THROUGH hole, a full teardrop clearance hole in the -y tab): the screw closes the C
+  and clamps the probe by hand, no nut, no metal. The holder is printed standing on its bed face, cup up, without supports (cup block, skirt, hollow cavity and windows as the end piece): the only flat roof is the pocket ceiling (4.4 mm bridge). A common scope probe (Tip_Probe: PROBE_D, PROBE_GUARD, PROBE_NOSE, PROBE_LEN, PROBE_OUT, also in the panel; not printed) moves with the holder and
   takes part in the collision tests. The margins use the 100 g test weight 10 mm below the clamp, on the probe axis. Checked at BALL_D = 26: valid single solids (holder 18.4 cm3 / 23.4 g, clamp screw 1.2 cm3 / 1.5 g, through the +y tab, the screw clears the threaded hole: 0 mm3 common), neutral pose without overlaps, wire 0 of 1385 sample points in material, holding margins as in the status line of the panel (J0a 0.8 ... J2d 2.9). Not checked: the miniature (the probe does not scale), the clamp in a real print.
   LENGTH OF THE M LINKS (M_LEN, M_LEN_TIP; in the panel: "M length" box + Rebuild, 36 .. 120 mm, it sets all four M links and rebuilds the model in about 20 s, closing the old one; the pose is carried over if it is still free of collisions): M_LEN = ball-centre distance of M0, M1, M2 and M3 (default 55 mm); M_LEN_TIP > 0 gives the tip side links M2, M3 their own length (then print M0 + M1 and M2 + M3 as two different parts). Limited to 36 .. 120 mm (the range checked in FreeCAD at
   BALL_D = 26: 36, 45, 55, 80, 120 and 70 / 40: valid solids, neutral pose without overlaps, the rounded rod follows). The wire is cut to the new length (45: 544 mm, 55: 584 mm, 80: 684 mm, 120: 844 mm), the probe tip height and the reach follow from the lengths, and the holding margins change:
@@ -333,7 +333,7 @@ COLORS = {"M": "#dfe5ec", "DC": "#8695a8", "EPn": "#74d3c6", "EPf": "#1f9e90", "
           "HOLDER": "#6d7b8d", "PROBE": "#39424e", "FERRULE": "#c98a3c", "WIRE": "#f6f8fa", "TABLE": "#c8b48c"}
 
 # ---- SIZE: PRESET = 16 (default): 16 mm balls; 0 = the full-size design above (26 mm balls, as checked before the 16 mm version). The panel's Rebuild keeps it.
-#  16: wire 2.09 mm (what the 16 mm ball allows at 25 deg tilt), wire channel 3 mm, the probe clamp at full size (PROBE_FINISHED: a real 13 mm probe), the stand at the same scale
+#  16: wire 2.09 mm (what the 16 mm ball allows at 25 deg tilt), wire channel 3 mm, the probe clamp at full size (PROBE_FINISHED: a real scope probe), the stand at the same scale
 #      (base 80 x 85 mm, tension screw thread 5.7 mm), M links 36 mm between the ball centres by default (the panel's M length box, finished mm). Walls of at least 2 mm where the
 #      scaled design gets thin: M link 2 mm (middle 8.3 mm outside, 4.3 mm hole), end piece cavity 2.15 mm, rod stub 2 mm, end piece socket lip 2 mm (rod flange 11.1 mm).
 #      BUILT in FreeCAD: valid solids, neutral pose and start pose without overlaps. Holding margins with 37.9 g at the tip (the test weight scaled from 100 g): J0a 0.4 ... J2a 0.3,
@@ -698,9 +698,10 @@ TE_WIN_S   = 4.0                           # end: strut between two windows of t
 TE_WIN_ANG = (0.0, 45.0, 135.0, 180.0, 225.0, 315.0)   # end: directions of the windows of the cup block (deg about the cup axis from +x; the ears are at 90 and 270)
 TE_WIN_B   = 4.0                           # end: half width of the windows of the cup block
 # SCOPE PROBE HOLDER (ARM_END = "holder"): cup, wire anchor and clamp for the probe body; the wire is tensioned at the start of the arm only
-PROBE_D    = 13.0                          # probe body diameter
+PROBE_D0   = 12.0                          # probe: diameter of its straight body (finished mm, 8 .. 16). The clamp of the probe holder is made for it
+PROBE_D    = max(8.0, min(16.0, float(_OV.get("PROBE_D", PROBE_D0))))          # the diameter that is built (the panel can change it)
 PROBE_FINISHED = True                      # True: the clamp of the probe holder (PROBE_D .. PH_KNOB_R below, the arm and the clamp screw) is in mm of the FINISHED model, so a smaller BALL_D still takes a real
-                                           # 13 mm scope probe (only the cup of the holder shrinks with the balls); False: design-size mm, the clamp shrinks with BALL_D like everything else
+                                           # scope probe (only the cup of the holder shrinks with the balls); False: design-size mm, the clamp shrinks with BALL_D like everything else
 PH_F = 1.0 / KS if PROBE_FINISHED else 1.0     # probe clamp sizes -> design-size mm (the scale pass then brings them back to the finished values)
 KT = STAND_D / (2.0 * RB) if STAND_D > 0 else KS     # scale of the stand group (base, stand end, slider, tension screw, the wire in the base)
 KST = KS / KT                                   # the arm's ball in the stand group's design-size mm (1 = the same scale)
@@ -709,12 +710,15 @@ RIB_W = max(RIB_W, 2.0 * RIB_G + 2.0 / KT) if RIB_G > 0 else RIB_W              
 MAST_TOP_B = BASE_H + ZG * KST                  # centre of the first ball in the base's own design-size mm (rim of the cup flush with the deck)
 DZ_ARM = BASE_H * (KT - KS)                     # finished mm: the arm sits this much higher, because the deck is BASE_H * KT high
 PROBE_CLR  = 0.1                           # clearance between the probe body and the bore of the clamp (per side)
-PROBE_LEN  = 120.0                         # length of the probe (only the stand-in solid that is used for the collision tests and the picture)
-PROBE_OUT  = 45.0                          # how far the probe sticks out below the clamp (the tip end of the stand-in)
+PROBE_GUARD = max(PROBE_D + 2.0, min(30.0, float(_OV.get("PROBE_GUARD", 20.0))))          # probe: diameter of its finger guard (finished mm, from the body + 2 up to 30)
+PROBE_NOSE = max(3.0, min(12.0, PROBE_D, float(_OV.get("PROBE_NOSE", 5.3))))          # probe: diameter of the thin nose in front of the guard (finished mm, 3 .. 12, not thicker than the body)
+PROBE_LEN  = _OV.get("PROBE_LEN", 157.0)   # probe: from its tip to the end of its cable boot (finished mm). The probe is not printed, it is shown and used for the collision tests
+PROBE_OUT  = max(25.0, min(90.0, float(_OV.get("PROBE_OUT", 45.0))))          # probe: from the clamp to its tip (finished mm, 25 .. 90); its finger guard sits right below the clamp
 PH_OFF     = 26.0                          # axis of the probe beside the wire axis (+x of the tip side frame, away from the boom): the probe lies beside the last link, its cable end up
 PH_H       = 18.0                          # height of the clamp ring
 PH_WALL    = 3.0                           # wall of the clamp ring
-PH_GAP     = 10.5                          # opening of the C (smaller than the probe: it snaps in from the side); the plastic screw across the two tabs closes it
+PH_GAP     = 10.5 * PROBE_D / 13.0         # opening of the C (0.81 x the probe: 9.7 mm for a 12 mm probe; smaller than the probe: it snaps in from the side); the plastic screw across the two tabs closes it
+PROBE_LEN  = max(PROBE_OUT + PH_H + 40.0, min(220.0, float(PROBE_LEN)))          # room for the body and the boot behind the clamp
 PH_TAB     = 6.0                           # thickness of each tab
 PH_ARM     = 10.0                          # height of the arm between the wire anchor and the clamp (it lies on the bed)
 PH_SLOT     = 3.5                           # width of the slot along the arm, open to the bore of the clamp (0 = none): it splits the arm into two legs that bend, so the screw closes the clamp with less force
@@ -875,7 +879,7 @@ import hashlib, tempfile
 def _src_id():
     for _p in (globals().get("__file__"), os.path.join(App.getUserMacroDir(True), "ProbeStand_OneBoom_Combined.FCMacro")):
         try:
-            if _p and os.path.isfile(_p) and "probestand" in os.path.basename(_p).lower(): return hashlib.md5(open(_p, "rb").read()).hexdigest() + repr(sorted((k, v) for k, v in _OV.items() if k not in ("M_LEN", "M_LEN_TIP", "PRESET", "LINKS", "DIRS", "ARM_START", "ARM_END"))) + "|preset=%d|stand=%g|same=%d" % (PRESET, STAND_D, SAME_END)
+            if _p and os.path.isfile(_p) and "probestand" in os.path.basename(_p).lower(): return hashlib.md5(open(_p, "rb").read()).hexdigest() + repr(sorted((k, v) for k, v in _OV.items() if k not in ("M_LEN", "M_LEN_TIP", "PRESET", "LINKS", "DIRS", "ARM_START", "ARM_END", "PROBE_GUARD", "PROBE_NOSE", "PROBE_LEN", "PROBE_OUT"))) + "|preset=%d|stand=%g|same=%d" % (PRESET, STAND_D, SAME_END)
         except Exception: pass
     return None
 _SRC_ID = _src_id(); _CACHE = os.path.join(tempfile.gettempdir(), "ProbeStandCache")
@@ -1128,10 +1132,25 @@ def make_probe_holder(thread=True):
         tool = make_socket_tool(rm, PH_THREAD_P * f, PH_THREAD_DEPTH * f, PH_SOCK * f, THREAD_CL * f, (PH_SOCK + SOCKET_EXTRA) * f, THREAD_CH * f).copy()                   # printed thread in the +y tab: mouth on its inner face, going outwards
         tool.rotate(V(0, 0, 0), V(1, 0, 0), -90.0); tool.translate(V(xs, g, zs)); h = h.cut(tool)
     return h.removeSplitter()
-def probe_ref():
-    """stand-in of the probe (collision tests, picture): body of PROBE_D with a tapered tip, its axis at PH_OFF beside the wire axis, the tip PROBE_OUT below the bed face of the holder"""
-    f = PH_F; zb, rho, z0, zsk, zbot, zc = ph_dims(); z1 = zbot - PROBE_OUT * f
-    return fuse(Part.makeCone(1.0 * f, PROBE_D / 2.0 * f, 20.0 * f, V(PH_OFF * f, 0, z1), V(0, 0, 1)), cyl(PROBE_D / 2.0 * f, (PROBE_LEN - 20.0) * f, (PH_OFF * f, 0, z1 + 20.0 * f)))
+def probe_ref(plain=False):
+    """a common passive scope probe (not printed; collision tests, picture), its axis at PH_OFF beside the wire axis, the tip PROBE_OUT below the bed face of the holder, the cable end up: pin, metal barrel, nose, finger guard, body of PROBE_D
+    with the 1X/10X switch in the opening of the clamp, marker ring, cable boot. Without its hook, ground lead and cable. plain = without the notches and the switch (collision tests)"""
+    f = PH_F; z0 = ph_dims()[4] - PROBE_OUT * f; x0 = PH_OFF * f; D = PROBE_D; g = PROBE_GUARD; e = PROBE_NOSE; t = min(4.8, e); zc = PROBE_OUT - 0.3; zg = zc - 9.0; top = PROBE_OUT + PH_H; rest = PROBE_LEN - top; zr = top + 0.41 * rest; zt = top + 0.7 * rest; ze = PROBE_LEN
+    P = lambda x, y, z: V(x0 + x * f, y * f, z0 + z * f); E = []; at = [P(0, 0, 0)]
+    def go(*q):
+        for z, d in q:
+            c = P(d / 2.0, 0, z)
+            if (c - at[0]).Length > 1e-6: E.append(Part.makeLine(at[0], c)); at[0] = c
+    go((0, 0.2), (1.2, 1.1), (4.1, 1.1), (4.1, 2.5), (4.6, 2.5), (4.6, t), (9.6, t), (9.6, e), (zg, e), (zg, g - 0.8), (zg + 0.4, g), (zg + 2.4, g), (zg + 2.8, g - 0.8))
+    c = [P((D + (g - 0.8 - D) * (1.0 - math.sin(t))) / 2.0, 0, zg + 2.8 + 6.2 * (1.0 - math.cos(t))) for t in [math.pi * i / 20.0 for i in range(11)]]; b = Part.BSplineCurve(); b.interpolate(c); E.append(b.toShape()); at[0] = c[-1]          # hollow curve behind the guard
+    go((zr, D), (zr, D + 1.0), (zr + 2.5, D + 1.0), (zr + 2.5, D), (zr + 0.35 * (zt - zr) + 1.0, D), (zt, 0.79 * D), (ze - 0.5, 0.65 * D), (ze, 0.56 * D), (ze, 0.0), (0, 0.0))
+    s = Part.Face(Part.Wire(E)).revolve(P(0, 0, 0), V(0, 0, 1), 360)
+    if plain: return s
+    def bx(xa, xb, w, za, zb, a=0.0): q = box(x0 + xa * f, x0 + xb * f, -w * f, w * f, z0 + za * f, z0 + zb * f); q.rotate(P(0, 0, 0), V(0, 0, 1), a); return q
+    n = max(3, int((ze - zt) / 4.0)); h = (ze - zt - 3.0) / n
+    for i in range(n):
+        for a in range(0, 360, 90): s = s.cut(bx(0.29 * D, 0.6 * D, 0.18 * D, zt + 1.5 + i * h, zt + 1.5 + (i + 0.45) * h, a + 45.0 * (i % 2)))
+    return s.cut(bx(D / 2.0 - 0.8, D / 2.0 + 0.2, 1.5, zc + 2.0, zc + 11.0)).fuse(bx(D / 2.0 - 0.9, D / 2.0 + 0.1, 1.4, zc + 2.3, zc + 5.9)).removeSplitter()
 def fer_dims():
     """FER_SEAT slider, design-size mm of the tail frame (axis x): front face, floor top, pocket top (= bottom of the thread socket, x = 23.5), collar radius, pocket radius, wire hole radius,
     body half width (y) and half depth (z, centred like the old block: the trough is y +-10, z -9 .. open)"""
@@ -1362,16 +1381,17 @@ def end_holder():
     """the probe holder with its clamp screw; the probe is only shown"""
     h = make_probe_holder(); c = make_clamp_screw(); cp = c.copy(); cp.rotate(V(0, 0, 0), V(1, 0, 0), 0.0 if PH_SCREW_FLAT else 90.0)          # flat screw: printed lying on its flat side, else standing on its knob
     return dict(parts=[("Tip_Holder", h, "HOLDER", "printed", TIP_PL), ("Tip_Probe", probe_ref(), "PROBE", "ref", TIP_PL), ("Tip_Clamp_Screw", c, "SCREW", "printed", TIP_PL), ("Tip_Ferrule", cyl(FER_R, 5, (0, 0, PH_ZCEIL - 5.0)), "FERRULE", "hw", TIP_PL)],
-                coll=["Tip_Holder", "Tip_Probe"], hull={"Tip_Holder": make_probe_holder(thread=False)},          # the holder without the helical socket of the clamp screw
+                coll=["Tip_Holder", "Tip_Probe"], hull={"Tip_Holder": make_probe_holder(thread=False), "Tip_Probe": probe_ref(plain=True)},          # the holder without the helical socket of the clamp screw, the probe without its small details
                 load=V(PH_OFF * PH_F, 0, PH_ZBOT - 10.0 * PH_F), step=[("Probe_holder", h), ("Clamp_screw", cp)])          # the test weight hangs on the probe, 10 mm below the clamp
 def end_tensioner():
     """a second tensioner: the stand end, the slider and the tension screw once more; the test weight hangs at its end wall, on the wire axis"""
     return dict(parts=[("Tip_TE", TE_TIP, "END", "printed", TIP_PL), ("Tip_Slider", TIP_SLIDER, "SLIDER", "printed", TIP_TAIL_PL), ("Tip_Screw", SCREW, "SCREW", "printed", TIP_TAIL_PL), ("Tip_Ferrule", FERRULE, "FERRULE", "hw", TIP_TAIL_PL)],
                 coll=["Tip_TE", "Tip_Slider", "Tip_Screw"], hull={"Tip_Slider": _SL_HULL_TIP, "Tip_Screw": _SC_HULL},
                 load=V(0, 0, -(TD + TE_WALL)), step=[("Stand_end", TE_TIP), ("Slider", TIP_SLIDER_PRINT), ("Tension_screw", SCREW_PRINT)])
+PROBE_SHOW = [PROBE_OUT, PROBE_LEN]          # the probe in the drawing of the panel (finished mm)
 END_PARTS = {
     "holder": dict(text="probe holder", cup="the cup of the probe holder", pieces=2, wire=4.5 - PH_ZCEIL, pull=False, build=end_holder,
-                   line=lambda p, d, k: [("TIP", "Probe holder", [p, p + d * (27.0 if PROBE_FINISHED else 43.8 * k), p + d * 18.0 + V(26.0, 0, 0)]), ("PROBE", "Probe", [p + V(26.0, 0, 0) + d * -48.0, p + V(26.0, 0, 0) + d * 72.0])]),
+                   line=lambda p, d, k: [("TIP", "Probe holder", [p, p + d * (27.0 if PROBE_FINISHED else 43.8 * k), p + d * 18.0 + V(26.0, 0, 0)]), ("PROBE", "Probe", [p + V(26.0, 0, 0) + d * (27.0 + PROBE_SHOW[0] - PROBE_SHOW[1]), p + V(26.0, 0, 0) + d * (27.0 + PROBE_SHOW[0])])]),
     "tensioner": dict(text="second tensioner", cup="the second tensioner", pieces=3, wire=TD + TE_XF, pull=True, build=end_tensioner,
                    line=lambda p, d, k: [("TENS", "Second tensioner", [p, p + d * (_CMP["z"]["tensioner"] * k)])]),
 }
@@ -2352,15 +2372,30 @@ if App.GuiUp:
             self.cstart.setToolTip("What carries the first ball: the base with the tensioner beside M0, or only the tensioner, directly on M0 (the wire then runs straight and about twice the force reaches the arm), or a clamp for the edge of a table with the tensioner beside M0")
             self.cend.setToolTip("What sits on the last ball: the probe holder, or a second tensioner (the same three parts once more; the wire can then be pulled from both ends)")
             for n, (txt, w) in enumerate((("Selected", self.kind), ("M length", self.mlen), ("Arm start", self.cstart), ("Arm end", self.cend))): f.addWidget(QtWidgets.QLabel(txt), n + 4, 0); f.addWidget(w, n + 4, 1, 1, 2)
+            self.pbox = QtWidgets.QWidget(); pg = QtWidgets.QGridLayout(self.pbox); pg.setContentsMargins(0, 2, 0, 2); pg.setHorizontalSpacing(4); pg.setVerticalSpacing(1); self.pdia, self.pgrd, self.pnos = (QtWidgets.QDoubleSpinBox() for _ in range(3)); self.plen, self.pout = QtWidgets.QSpinBox(), QtWidgets.QSpinBox(); seen = " It is only shown and used for the collision test"
+            for w, lo, hi in ((self.pdia, 8.0, 16.0), (self.pgrd, 10.0, 30.0), (self.pnos, 3.0, 12.0)): w.setDecimals(1); w.setSingleStep(0.1); w.setRange(lo, hi)
+            self.plen.setRange(90, 220); self.pout.setRange(25, 90)          # the probe: three diameters in one row, two lengths in the next
+            for w, txt, row, col, wide, tip in ((self.pdia, "Probe body \u00d8", 0, 0, 2, "Diameter of the straight body of your probe. The clamp of the probe holder is made for it, so measure it before you print the holder"), (self.pgrd, "Guard \u00d8", 0, 2, 2, "Diameter of the finger guard, at least 2 mm more than the body." + seen),
+                                                (self.pnos, "Nose \u00d8", 0, 4, 2, "Diameter of the thin nose in front of the finger guard." + seen), (self.plen, "Probe length", 2, 0, 3, "From the tip of the probe to the end of its cable boot." + seen), (self.pout, "Clamp to tip", 2, 3, 3, "From the clamp to the tip of the probe." + seen)):
+                w.setSuffix(" mm"); w.setKeyboardTracking(False); w.setMinimumWidth(10); w.setToolTip(tip); q = QtWidgets.QLabel(txt); q.setToolTip(tip); q.setMinimumWidth(10); pg.addWidget(q, row, col, 1, wide); pg.addWidget(w, row + 1, col, 1, wide)
+            for c in range(6): pg.setColumnStretch(c, 1)
+            f.addWidget(self.pbox, 8, 0, 1, 3)
+            self._probe_reset()
             self.joins = comp_joins(LINKS, [int(a) for a in ANG_F]); self._cbusy = False
-            self.lst.currentRowChanged.connect(lambda _r: self._comp_changed()); self.kind.currentIndexChanged.connect(lambda _i: self._comp_kind()); self.mlen.valueChanged.connect(lambda _v: self._comp_changed()); self.cstart.currentIndexChanged.connect(lambda _i: self._comp_changed()); self.cend.currentIndexChanged.connect(lambda _i: self._comp_changed()); self.view.picked = self._comp_pick
+            self.lst.currentRowChanged.connect(lambda _r: self._comp_changed()); self.kind.currentIndexChanged.connect(lambda _i: self._comp_kind()); self.mlen.valueChanged.connect(lambda _v: self._comp_changed()); self.cstart.currentIndexChanged.connect(lambda _i: self._comp_changed()); self.cend.currentIndexChanged.connect(lambda _i: self._comp_changed()); [w.valueChanged.connect(lambda _v: self._comp_changed()) for w in self._probe_fields()]; self.view.picked = self._comp_pick
             self.bbuild = QtWidgets.QPushButton("Build"); self.bbuild.setToolTip("Build this arm (about a minute): the model in the 3D view is replaced"); self.bbuild.clicked.connect(lambda _c=False: self._build_arm())
             self.bback = QtWidgets.QPushButton("Undo"); self.bback.setToolTip("Back to the arm that is in the 3D view"); self.bback.clicked.connect(lambda _c=False: self._comp_reset())
-            f.addWidget(self.bback, 8, 0); f.addWidget(self.bbuild, 8, 1, 1, 2); self._comp_fill(0); return box
+            f.addWidget(self.bback, 9, 0); f.addWidget(self.bbuild, 9, 1, 1, 2); self._comp_fill(0); return box
         # the list: row 2k = link k, row 2k + 1 = what joins link k to link k + 1 (self.joins[k])
         def _comp(self): return comp_sections(self.joins) + (self.mlen.value(), self.cstart.currentData(), self.cend.currentData())
         def _comp_built(self): return list(LINKS), [int(a) for a in ANG_F], int(round(M_LEN * KS)), ARM_START, ARM_END
-        def _comp_reset(self): lk, angs, ml, st, en = self._comp_built(); self.joins = comp_joins(lk, angs); self.mlen.setValue(ml); self.cstart.setCurrentIndex(self.cstart.findData(st)); self.cend.setCurrentIndex(self.cend.findData(en)); self._comp_fill(0)
+        def _probe_fields(self): return self.pdia, self.pgrd, self.pnos, self.plen, self.pout
+        def _probe(self): return tuple(round(w.value(), 1) for w in self._probe_fields())          # body, guard, nose, length, clamp to tip
+        def _probe_built(self): return tuple(round(float(x), 1) for x in (PROBE_D, PROBE_GUARD, PROBE_NOSE, round(PROBE_LEN), round(PROBE_OUT)))
+        def _probe_reset(self):
+            self.pgrd.setMinimum(10.0)
+            for w, x in zip(self._probe_fields(), self._probe_built()): w.setValue(int(x) if w in (self.plen, self.pout) else x)
+        def _comp_reset(self): self._cbusy = True; self._probe_reset(); self._cbusy = False; lk, angs, ml, st, en = self._comp_built(); self.joins = comp_joins(lk, angs); self.mlen.setValue(ml); self.cstart.setCurrentIndex(self.cstart.findData(st)); self.cend.setCurrentIndex(self.cend.findData(en)); self._comp_fill(0)
         def _comp_names(self):
             out = ["M0"]; d = b = 0
             for k, j in enumerate(self.joins):
@@ -2395,16 +2430,20 @@ if App.GuiUp:
             try: self.kind.setEnabled(row % 2 == 1); self.kind.setCurrentIndex(-1 if row % 2 == 0 else self.kind.findData(-1 if j is None else j))
             finally: self._cbusy = False
             self.badd.setEnabled(sum(lk) < LINKS_MAX); self.bboom.setEnabled(sum(lk) < LINKS_MAX and len(angs) < BOOMS_MAX); self.bdel.setEnabled(bool(self.joins)); self.view.sel = self._comp_names()[max(0, row)]
-            line = comp_line(lk, angs, ml, st, en); bad = comp_check(line, st); self.view.show_arm(line, bad, st); nm, nd, nb, tot = comp_parts(lk, st, en)
+            self.pbox.setEnabled(en == "holder"); self._cbusy = True
+            try: self.pgrd.setMinimum(self.pdia.value() + 2.0); self.pnos.setMaximum(min(12.0, self.pdia.value()))          # the guard is wider than the body, the nose is not
+            finally: self._cbusy = False
+            PROBE_SHOW[:] = [self.pout.value(), max(self.plen.value(), self.pout.value() + PH_H + 40.0)]; line = comp_line(lk, angs, ml, st, en); bad = comp_check(line, st); self.view.show_arm(line, bad, st); nm, nd, nb, tot = comp_parts(lk, st, en)
             e = [q for kd, _n, q in line if kd not in ("M", "DC", "BOOM")][0][-1]; wire = WIRE_LEN + CRIMP + comp_wire(lk, ml) - comp_wire(LINKS, M_LEN * KS) + START_WIRE[st] - START_WIRE[ARM_START] + (END_PARTS[en]["wire"] - END_PARTS[ARM_END]["wire"]) * KS
             t = "%d printed pieces: %d M, %d DC%s, %d others<br>%s %.0f mm out, %.0f mm high; wire about %.0f mm" % (tot, nm, nd, ", %d + %d end pieces" % (nb, nb) if nb else "", START_PARTS[st][1] + END_PARTS[en]["pieces"], "Probe" if any(kd == "PROBE" for kd, _n, _q in line) else "End", math.hypot(e.x, e.y), e.z, wire)
-            new = self._comp() != self._comp_built()
+            new = self._comp() != self._comp_built() or (en == "holder" and self._probe() != self._probe_built())
             if not new and MARGINS: j = min(MARGINS, key=MARGINS.get); t += "<br>Weakest joint %s: holds x%.2f of the test load" % (j, MARGINS[j])
             if bad: t += "<br><span style='color:#d9482b'><b>%s</b>%s</span>" % (bad[0], " and %d more" % (len(bad) - 1) if len(bad) > 1 else "")
             self.info.setText(t); self.info.setToolTip("\n".join(bad)); self.bbuild.setEnabled(new); self.bback.setEnabled(new)
         def _build_arm(self):
             lk, angs, ml, st, en = self._comp(); b = self._comp_built()
-            ov = {"PRESET": PRESET, "LINKS": tuple(lk), "DIRS": tuple(angs), "M_LEN": M_LEN if ml == b[2] else float(ml) / KS, "M_LEN_TIP": 0, "ARM_START": st, "ARM_END": en}
+            ov = {"PRESET": PRESET, "LINKS": tuple(lk), "DIRS": tuple(angs), "M_LEN": M_LEN if ml == b[2] else float(ml) / KS, "M_LEN_TIP": 0, "ARM_START": st, "ARM_END": en}; pd, pg, pn, pl, po = self._probe(); ov.update(PROBE_GUARD=pg, PROBE_NOSE=pn, PROBE_LEN=float(pl), PROBE_OUT=float(po))
+            if abs(pd - PROBE_D0) > 0.01: ov["PROBE_D"] = pd
             QtCore.QTimer.singleShot(0, lambda: _rebuild_with(ov, same_arm=(lk, angs) == b[:2]))              # after this click: the panel is replaced
         def _export_step(self):
             start = globals().get("_STEP_DIR") or os.path.join(os.path.expanduser("~"), "Documents")
