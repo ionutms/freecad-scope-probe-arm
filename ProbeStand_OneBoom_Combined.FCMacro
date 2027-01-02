@@ -15,10 +15,10 @@ THE BASE (tensioning from the TOP, 20 mm high, open underneath, rounded for prin
   A flat SQUARE box, 130 x 130 mm with rounded corners (BASE_R = 65 = half the width, BASE_CORNER = 12) and 20 mm high (BASE_H = 20), open at the bottom: there is NO bottom plate. It stands on its 4 mm wall and on a stiffening ring (r 40-43). The deck (4 mm) carries the stand cup, a conical
   hole whose rim is flush with the deck top (MAST_TOP = BASE_H + ZG = 24.5 mm above the table: the ball sits 4.5 mm above the deck, its lower pole hangs 4.5 mm below the deck underside), a collar under it (R 18, 3.5 mm: stiffens the deck
   and the top of the rib that guides the wire), a round hole for the wire (4 mm, STAND_HOLE_R) at XT = 44 mm from the mast (on the side AWAY from the head), beside the end of the rib.
-  SCOPE PROBE HOLDER (ARM_END = "holder", in the place of a second tensioner; PROBE_D0 = 12, PROBE_CLR, PROBE_LEN, PROBE_OUT, PH_OFF = 26, PH_H, PH_WALL, PH_GAP, PH_TAB, PH_ARM, PH_THREAD_D, PH_THREAD_P, PH_THREAD_DEPTH, PH_SCREW_L, PH_SOCK, PH_KNOB_R): the last link M3 ends in a holder instead of the tip end, slider and screw. The wire is tensioned at the stand end only (the stand end,
+  SCOPE PROBE HOLDER (ARM_END = "holder", in the place of a second tensioner; PROBE_D0 = 12, PROBE_CLR, PROBE_LEN, PROBE_FRONT, PROBE_OUT, PH_OFF = 26, PH_H, PH_WALL, PH_GAP, PH_TAB, PH_ARM, PH_THREAD_D, PH_THREAD_P, PH_THREAD_DEPTH, PH_SCREW_L, PH_SOCK, PH_KNOB_R): the last link M3 ends in a holder instead of the tip end, slider and screw. The wire is tensioned at the stand end only (the stand end,
   slider and screw are unchanged); at the tip it ends in a crimped ferrule that sits in a pocket under the cup block (open to the bed, 45 deg lead-in) and pulls up into the cup, so the cup carries the 400 N. The probe does NOT run along the wire axis (its cable end would run into the wire and the cup): it lies PH_OFF = 26 mm beside it, parallel to the tip side axis, on the side away from the boom
-  (+x of the tip side frame), the tip PROBE_OUT = 45 mm below the clamp. Clamp: a C ring (bore PROBE_D + 2 * PROBE_CLR, wall 3 mm, 18 mm high, opening PH_GAP = 0.81 x the probe (9.7 mm) towards +x so the probe snaps in from the side) with two 6 mm tabs (they reach 45 mm from the wire axis, so that both screw holes are full, closed holes with material all round) and a PRINTED plastic clamp screw across them (6 mm, pitch 1.5, 45 deg flanks like the tension screw, fluted knob, 25 mm stub that goes right through the +y tab and sticks out 2.5 mm; Clamp_screw_x1.stl, printed standing on its knob; the thread is printed in the +y tab as a full THROUGH hole, a full teardrop clearance hole in the -y tab): the screw closes the C
-  and clamps the probe by hand, no nut, no metal. The holder is printed standing on its bed face, cup up, without supports (cup block, skirt, hollow cavity and windows as the end piece): the only flat roof is the pocket ceiling (4.4 mm bridge). A common scope probe (Tip_Probe: PROBE_D, PROBE_GUARD, PROBE_NOSE, PROBE_LEN, PROBE_OUT, also in the panel; not printed) moves with the holder and
+  (+x of the tip side frame), the tip PROBE_OUT = 45 mm below the clamp when the model is built (the slider "Slide" of the panel moves the probe along the straight part of its body). Clamp: a C ring (bore PROBE_D + 2 * PROBE_CLR, wall 3 mm, 18 mm high, opening PH_GAP = 0.81 x the probe (9.7 mm) towards +x so the probe snaps in from the side) with two 6 mm tabs (they reach 45 mm from the wire axis, so that both screw holes are full, closed holes with material all round) and a PRINTED plastic clamp screw across them (6 mm, pitch 1.5, 45 deg flanks like the tension screw, fluted knob, 25 mm stub that goes right through the +y tab and sticks out 2.5 mm; Clamp_screw_x1.stl, printed standing on its knob; the thread is printed in the +y tab as a full THROUGH hole, a full teardrop clearance hole in the -y tab): the screw closes the C
+  and clamps the probe by hand, no nut, no metal. The holder is printed standing on its bed face, cup up, without supports (cup block, skirt, hollow cavity and windows as the end piece): the only flat roof is the pocket ceiling (4.4 mm bridge). A common scope probe (Tip_Probe: PROBE_D, PROBE_GUARD, PROBE_NOSE, PROBE_FRONT, PROBE_LEN, also in the panel; not printed) moves with the holder and
   takes part in the collision tests. The margins use the 100 g test weight 10 mm below the clamp, on the probe axis. Checked at BALL_D = 26: valid single solids (holder 18.4 cm3 / 23.4 g, clamp screw 1.2 cm3 / 1.5 g, through the +y tab, the screw clears the threaded hole: 0 mm3 common), neutral pose without overlaps, wire 0 of 1385 sample points in material, holding margins as in the status line of the panel (J0a 0.8 ... J2d 2.9). Not checked: the miniature (the probe does not scale), the clamp in a real print.
   LENGTH OF THE M LINKS (M_LEN, M_LEN_TIP; in the panel: "M length" box + Rebuild, 36 .. 120 mm, it sets all four M links and rebuilds the model in about 20 s, closing the old one; the pose is carried over if it is still free of collisions): M_LEN = ball-centre distance of M0, M1, M2 and M3 (default 55 mm); M_LEN_TIP > 0 gives the tip side links M2, M3 their own length (then print M0 + M1 and M2 + M3 as two different parts). Limited to 36 .. 120 mm (the range checked in FreeCAD at
   BALL_D = 26: 36, 45, 55, 80, 120 and 70 / 40: valid solids, neutral pose without overlaps, the rounded rod follows). The wire is cut to the new length (45: 544 mm, 55: 584 mm, 80: 684 mm, 120: 844 mm), the probe tip height and the reach follow from the lengths, and the holding margins change:
@@ -713,12 +713,14 @@ PROBE_CLR  = 0.1                           # clearance between the probe body an
 PROBE_GUARD = max(PROBE_D + 2.0, min(30.0, float(_OV.get("PROBE_GUARD", 20.0))))          # probe: diameter of its finger guard (finished mm, from the body + 2 up to 30)
 PROBE_NOSE = max(3.0, min(12.0, PROBE_D, float(_OV.get("PROBE_NOSE", 5.3))))          # probe: diameter of the thin nose in front of the guard (finished mm, 3 .. 12, not thicker than the body)
 PROBE_LEN  = _OV.get("PROBE_LEN", 157.0)   # probe: from its tip to the end of its cable boot (finished mm). The probe is not printed, it is shown and used for the collision tests
-PROBE_OUT  = max(25.0, min(90.0, float(_OV.get("PROBE_OUT", 45.0))))          # probe: from the clamp to its tip (finished mm, 25 .. 90); its finger guard sits right below the clamp
+PROBE_FRONT = max(20.0, min(80.0, float(_OV.get("PROBE_FRONT", 38.5))))          # probe: from its tip to the back of its finger guard (finished mm, 20 .. 80); behind it the body narrows to PROBE_D over 6.2 mm
 PH_OFF     = 26.0                          # axis of the probe beside the wire axis (+x of the tip side frame, away from the boom): the probe lies beside the last link, its cable end up
 PH_H       = 18.0                          # height of the clamp ring
 PH_WALL    = 3.0                           # wall of the clamp ring
 PH_GAP     = 10.5 * PROBE_D / 13.0         # opening of the C (0.81 x the probe: 9.7 mm for a 12 mm probe; smaller than the probe: it snaps in from the side); the plastic screw across the two tabs closes it
-PROBE_LEN  = max(PROBE_OUT + PH_H + 40.0, min(220.0, float(PROBE_LEN)))          # room for the body and the boot behind the clamp
+PROBE_LEN  = max(PROBE_FRONT + PH_H + 46.5, min(220.0, float(PROBE_LEN)))          # room for the body and the boot behind the clamp
+PROBE_SLIDE = (PROBE_FRONT + 6.5, PROBE_FRONT + 6.5 + 0.41 * (PROBE_LEN - PROBE_FRONT - 6.5 - PH_H))          # the clamp can sit anywhere on the straight part of the body: lowest and highest distance from the clamp to the tip
+PROBE_OUT  = max(PROBE_SLIDE[0], min(PROBE_SLIDE[1], float(_OV.get("PROBE_OUT", 45.0))))          # from the clamp to the tip when the model is built (finished mm); the slider "Slide" of the panel moves the probe (joint P1)
 PH_TAB     = 6.0                           # thickness of each tab
 PH_ARM     = 10.0                          # height of the arm between the wire anchor and the clamp (it lies on the bed)
 PH_SLOT     = 3.5                           # width of the slot along the arm, open to the bore of the clamp (0 = none): it splits the arm into two legs that bend, so the screw closes the clamp with less force
@@ -880,7 +882,7 @@ import hashlib, tempfile
 def _src_id():
     for _p in (globals().get("__file__"), os.path.join(App.getUserMacroDir(True), "ProbeStand_OneBoom_Combined.FCMacro")):
         try:
-            if _p and os.path.isfile(_p) and "probestand" in os.path.basename(_p).lower(): return hashlib.md5(open(_p, "rb").read()).hexdigest() + repr(sorted((k, v) for k, v in _OV.items() if k not in ("M_LEN", "M_LEN_TIP", "PRESET", "LINKS", "DIRS", "ARM_START", "ARM_END", "PROBE_GUARD", "PROBE_NOSE", "PROBE_LEN", "PROBE_OUT", "MM_GUARD", "MM_NEEDLE", "MM_FRONT", "MM_END", "MM_OUT", "MM_LEN", "MM_TIPS"))) + "|preset=%d|stand=%g|same=%d" % (PRESET, STAND_D, SAME_END)
+            if _p and os.path.isfile(_p) and "probestand" in os.path.basename(_p).lower(): return hashlib.md5(open(_p, "rb").read()).hexdigest() + repr(sorted((k, v) for k, v in _OV.items() if k not in ("M_LEN", "M_LEN_TIP", "PRESET", "LINKS", "DIRS", "ARM_START", "ARM_END", "PROBE_GUARD", "PROBE_NOSE", "PROBE_LEN", "PROBE_OUT", "PROBE_FRONT", "MM_STRAIGHT", "MM_GUARD", "MM_NEEDLE", "MM_FRONT", "MM_END", "MM_OUT", "MM_LEN", "MM_TIPS"))) + "|preset=%d|stand=%g|same=%d" % (PRESET, STAND_D, SAME_END)
         except Exception: pass
     return None
 _SRC_ID = _src_id(); _CACHE = os.path.join(tempfile.gettempdir(), "ProbeStandCache")
@@ -1139,7 +1141,7 @@ def make_probe_holder(thread=True):
 def probe_ref(plain=False):
     """a common passive scope probe (not printed; collision tests, picture), its axis at PH_OFF beside the wire axis, the tip PROBE_OUT below the bed face of the holder, the cable end up: pin, metal barrel, nose, finger guard, body of PROBE_D
     with the 1X/10X switch in the opening of the clamp, marker ring, cable boot. Without its hook, ground lead and cable. plain = without the notches and the switch (collision tests)"""
-    f = PH_F; z0 = ph_dims()[4] - PROBE_OUT * f; x0 = PH_OFF * f; D = PROBE_D; g = PROBE_GUARD; e = PROBE_NOSE; t = min(4.8, e); zc = PROBE_OUT - 0.3; zg = zc - 9.0; top = PROBE_OUT + PH_H; rest = PROBE_LEN - top; zr = top + 0.41 * rest; zt = top + 0.7 * rest; ze = PROBE_LEN
+    f = PH_F; z0 = ph_dims()[4] - PROBE_OUT * f; x0 = PH_OFF * f; D = PROBE_D; g = PROBE_GUARD; e = PROBE_NOSE; t = min(4.8, e); zg = PROBE_FRONT - 2.8; zc = zg + 9.0; top = PROBE_FRONT + 6.5 + PH_H; rest = PROBE_LEN - top; zr = top + 0.41 * rest; zt = top + 0.7 * rest; ze = PROBE_LEN
     P = lambda x, y, z: V(x0 + x * f, y * f, z0 + z * f); E = []; at = [P(0, 0, 0)]
     def go(*q):
         for z, d in q:
@@ -1163,8 +1165,10 @@ MM_THICK  = max(MM_D, min(20.0, float(_OV.get("MM_THICK", 13.0))))              
 MM_GUARD  = max(MM_D + 1.0, min(30.0, float(_OV.get("MM_GUARD", 21.0))))               # diameter of its finger guard
 MM_NEEDLE = max(3.0, min(40.0, float(_OV.get("MM_NEEDLE", 17.0))))                     # length of its bare needle; behind it a nose up to the guard
 MM_FRONT  = max(MM_NEEDLE + 9.0, min(75.0, float(_OV.get("MM_FRONT", 41.0))))          # from the tip to the back of the guard: the clamp sits behind it
-MM_OUT    = max(MM_FRONT + 1.0, min(95.0, float(_OV.get("MM_OUT", 45.0))))             # from the clamp to the tip: slide the probe down to open wider
-MM_LEN    = max(MM_OUT + 35.0, min(220.0, float(_OV.get("MM_LEN", 138.0))))            # from the tip to the end of the body, where the cable comes out
+MM_STRAIGHT = max(20.0, min(100.0, float(_OV.get("MM_STRAIGHT", 40.0))))               # length of the straight part of the body behind the guard, before it gets thicker: the clamp can sit anywhere on it (a guess, measure yours)
+MM_LEN    = max(MM_FRONT + MM_STRAIGHT + 14.0, min(220.0, float(_OV.get("MM_LEN", 138.0))))            # from the tip to the end of the body, where the cable comes out
+MM_SLIDE  = (MM_FRONT + 1.0, MM_FRONT + MM_STRAIGHT - 18.0)                            # lowest and highest distance from the clamp (18 mm high) to the tip
+MM_OUT    = max(MM_SLIDE[0], min(MM_SLIDE[1], float(_OV.get("MM_OUT", 45.0))))         # from the clamp to the tip when the model is built; the sliders "Slide" of the panel move the probes (joints P1 = red, P2 = black). Further down = the tips open wider
 MM_END    = max(3.0, min(MM_THICK, float(_OV.get("MM_END", 9.0))))                     # diameter at that end
 MM_TIPS   = max(2.0, min(100.0, float(_OV.get("MM_TIPS", 30.0))))                      # distance between the tips in the neutral pose (joint S1 = 0)
 MM_WEIGHT = 50.0                           # test weight for the holding margins: two probes with the hanging part of their cables (g, a guess)
@@ -1189,10 +1193,22 @@ def mm_lean(tips):
     """lean of the probes (deg, + = the tips point to each other) for a distance of the tips"""
     a, b, c = MM_AX, MM_UP + MM_OUT, tips / 2.0 - MM_R
     return math.degrees(math.acos(max(-1.0, min(1.0, c / math.hypot(a, b)))) - math.atan2(b, a))
-def mm_tips(psi):
-    """distance of the tips when the arms are turned by psi (deg, + = open) from the neutral pose"""
-    l = math.radians(mm_lean(MM_TIPS) - psi); return 2.0 * (MM_R + MM_AX * math.cos(l) - (MM_UP + MM_OUT) * math.sin(l))
-def mm_psi(tips): return mm_lean(MM_TIPS) - mm_lean(tips)
+def mm_gap(psi, a=0.0, b=0.0):
+    """the tips when the arms are turned by psi (deg, + = open) from the neutral pose and the red / black probe is pushed a / b mm further down: how far apart sideways, and how much deeper the black one is (both in the frame of the head)"""
+    l = math.radians(mm_lean(MM_TIPS) - psi); return 2.0 * (MM_R + MM_AX * math.cos(l)) - (2.0 * (MM_UP + MM_OUT) + a + b) * math.sin(l), (b - a) * math.cos(l)
+def mm_tips(psi, a=0.0, b=0.0): return math.hypot(*mm_gap(psi, a, b))          # the real distance between the two tips
+def mm_psi(tips, a=0.0, b=0.0):
+    """the other way round: how far the arms must turn for this distance of the tips"""
+    if abs(a) + abs(b) < 1e-9: return mm_lean(MM_TIPS) - mm_lean(tips)
+    n = mm_lean(MM_TIPS); lo, hi = n - 36.0, n + 62.0
+    for f in (lambda p: mm_gap(p, a, b)[0] > 0.99, lambda p: mm_tips(p, a, b) > tips):          # first: where the tips are beside each other, then the distance
+        q = hi
+        for _ in range(50):
+            m = 0.5 * (lo + q)
+            if f(m): q = m
+            else: lo = m
+        lo = q
+    return lo
 def _mm_move(s, pl):
     """move the geometry itself: the shape keeps no placement"""
     c = s.copy(); c.Placement = pl.multiply(s.Placement); m = c.Placement.toMatrix(); c.Placement = App.Placement(); c.transformShape(m, True); c.Placement = App.Placement(); return c
@@ -1294,7 +1310,7 @@ def make_mm_head(thread=True):
     return _mm_fin(h.removeSplitter())
 def mm_probe_ref(side=1, plain=False):
     """a multimeter probe (not printed): needle, nose, finger guard, body (straight where the clamp sits, then up to its thickest place and down to the cable end). plain = straight lines, for the collision tests"""
-    n, g, d, l, f = MM_NEEDLE, MM_GUARD / 2.0, MM_D / 2.0, MM_LEN, MM_FRONT; s0 = MM_OUT + MM_H + 2.0; st = min(max(s0 + 8.0, 0.71 * l), l - 5.0); w = lambda u: u * u * (3.0 - 2.0 * u); t, e = MM_THICK / 2.0, MM_END / 2.0; k = 3 if plain else 6
+    n, g, d, l, f = MM_NEEDLE, MM_GUARD / 2.0, MM_D / 2.0, MM_LEN, MM_FRONT; s0 = MM_FRONT + MM_STRAIGHT; st = min(max(s0 + 8.0, 0.71 * l), l - 5.0); w = lambda u: u * u * (3.0 - 2.0 * u); t, e = MM_THICK / 2.0, MM_END / 2.0; k = 3 if plain else 6
     up = [(d, s0)] + [(d + (t - d) * w(i / float(k)), s0 + (st - s0) * i / k) for i in range(1, k + 1)] + [(t + (e - t) * w(0.5 * i / k) * 2.0, st + (l - st) * i / k) for i in range(1, k + 1)]
     low = [(0, 0), (1, 2.5), (1, n), (min(2.2, 0.4 * d), n), (0.95 * d, f - 4.0), (g, f - 4.0), (g, f), (d, f), (d, s0)]; q = lambda p: [V(x, 0, z) for x, z in p]
     if plain: ed = [Part.makePolygon(q(low + up[1:] + [(0, l), (0, 0)]))]
@@ -1534,7 +1550,7 @@ def end_holder():
     """the probe holder with its clamp screw; the probe is only shown"""
     h = make_probe_holder(); c = make_clamp_screw(); cp = c.copy(); cp.rotate(V(0, 0, 0), V(1, 0, 0), 0.0 if PH_SCREW_FLAT else 90.0)          # flat screw: printed lying on its flat side, else standing on its knob
     return dict(parts=[("Tip_Holder", h, "HOLDER", "printed", TIP_PL), ("Tip_Probe", probe_ref(), "PROBE", "ref", TIP_PL), ("Tip_Clamp_Screw", c, "SCREW", "printed", TIP_PL), ("Tip_Ferrule", cyl(FER_R, 5, (0, 0, PH_ZCEIL - 5.0)), "FERRULE", "hw", TIP_PL)],
-                coll=["Tip_Holder", "Tip_Probe"], hull={"Tip_Holder": make_probe_holder(thread=False), "Tip_Probe": probe_ref(plain=True)},          # the holder without the helical socket of the clamp screw, the probe without its small details
+                slide=[("Slide", "Head", "Tip_Probe", V(0, 0, -1), V(PH_OFF, 0, PH_ZBOT / PH_F - PROBE_OUT))], range=PROBE_SLIDE, out=PROBE_OUT, coll=["Tip_Holder", "Tip_Probe"], hull={"Tip_Holder": make_probe_holder(thread=False), "Tip_Probe": probe_ref(plain=True)},          # the holder without the helical socket of the clamp screw, the probe without its small details
                 load=V(PH_OFF * PH_F, 0, PH_ZBOT - 10.0 * PH_F), step=[("Probe_holder", h), ("Clamp_screw", cp)])          # the test weight hangs on the probe, 10 mm below the clamp
 def end_tensioner():
     """a second tensioner: the stand end, the slider and the tension screw once more; the test weight hangs at its end wall, on the wire axis"""
@@ -1543,15 +1559,16 @@ def end_tensioner():
                 load=V(0, 0, -(TD + TE_WALL)), step=[("Stand_end", TE_TIP), ("Slider", TIP_SLIDER_PRINT), ("Tension_screw", SCREW_PRINT)])
 def end_multimeter():
     """the head for two multimeter probes: head, two arms with gears, four equal screws; the probes are only shown. move = the parts that the joint S1 turns: (frame, parts, hinge, sense)"""
-    h, ar, al, sc = make_mm_head(), make_mm_arm(1), make_mm_arm(-1), make_mm_screw(); pr = {1: _mm_arm_pl(1), -1: _mm_arm_pl(-1)}; raw = _mm_screw(); parts = [("Tip_Head", h, "HOLDER", "printed", TIP_PL)]; hull = {"Tip_Head": make_mm_head(thread=False)}; move = []
+    h, ar, al, sc = make_mm_head(), make_mm_arm(1), make_mm_arm(-1), make_mm_screw(); pr = {1: _mm_arm_pl(1), -1: _mm_arm_pl(-1)}; raw = _mm_screw(); parts = [("Tip_Head", h, "HOLDER", "printed", TIP_PL)]; hull = {"Tip_Head": make_mm_head(thread=False)}; move = []; sl = []
     for sd, n, arm, col in ((1, "R", ar, "EPn"), (-1, "L", al, "EPf")):
         cs = _mm_fin(_mm_move(raw, _mm_screw_pl("clamp", sd))); parts += [("Tip_Arm_" + n, arm, col, "printed", pr[sd]), ("Tip_Clamp_Screw_" + n, cs, "SCREW", "printed", pr[sd]), ("Tip_Probe_" + n, mm_probe_ref(sd), "MM_RED" if sd > 0 else "MM_BLACK", "ref", pr[sd])]
         parts.append(("Tip_Hinge_Screw_" + n, _mm_fin(_mm_move(raw, _mm_screw_pl("hinge", sd))), "SCREW", "printed", TIP_PL)); hull["Tip_Arm_" + n] = make_mm_arm(sd, thread=False)
         q = cyl(3.0, MM_SL, (0, 0, 0)).fuse(box(-7.5, 7.5, -2.1, 2.1, -6, 0)); hull["Tip_Clamp_Screw_" + n] = _mm_fin(_mm_move(q, _mm_screw_pl("clamp", sd))); hull["Tip_Probe_" + n] = mm_probe_ref(sd, plain=True)
+        sl.append(("Slide" + n, "Arm" + n, "Tip_Probe_" + n, App.Rotation(V(0, 1, 0), sd * mm_lean(MM_TIPS)).multVec(V(0, 0, -1)), (lambda q: V(sd * q.x, 0, q.z - MM_BALL))(_mm_probe_pl(MM_LEAN0).multVec(V(0, 0, -MM_OUT)))))
         move.append(("Arm" + n, ["Tip_Arm_" + n, "Tip_Clamp_Screw_" + n, "Tip_Probe_" + n], V(sd * MM_R / KS, 0, -MM_BALL / KS), sd))
     parts.append(("Tip_Ferrule", fuse(cyl(FER_COLLAR_D / 2.0 / KS, FER_COLLAR_L / KS, (0, 0, PH_ZCEIL - FER_COLLAR_L / KS)), cyl(FER_TUBE_D / 2.0 / KS, (FER_LEN - FER_COLLAR_L) / KS, (0, 0, PH_ZCEIL - FER_LEN / KS))), "FERRULE", "hw", TIP_PL)); l = math.radians(mm_lean(MM_TIPS))
     def lie(q, a, v=V(1, 0, 0)): q = q.copy(); q.rotate(V(0, 0, 0), v, a); return q
-    return dict(parts=parts, coll=["Tip_Head"] + [n for _f, q, _c, _s in move for n in q], hull=hull, move=move, weight=MM_WEIGHT, load=V(0, 0, -(MM_BALL + MM_AX * math.sin(l) + (MM_UP + MM_OUT - MM_LEN / 2.0) * math.cos(l)) / KS),
+    return dict(parts=parts, coll=["Tip_Head"] + [n for _f, q, _c, _s in move for n in q], hull=hull, move=move, slide=sl, range=MM_SLIDE, out=MM_OUT, weight=MM_WEIGHT, load=V(0, 0, -(MM_BALL + MM_AX * math.sin(l) + (MM_UP + MM_OUT - MM_LEN / 2.0) * math.cos(l)) / KS),
                 step=[("Multimeter_head", h), ("Multimeter_arm_right", lie(ar, -MM_LEAN0, V(0, 1, 0))), ("Multimeter_arm_left", lie(al, MM_LEAN0, V(0, 1, 0)))] + [("Multimeter_screw", lie(sc, 90.0))] * 4)
 def _mm_line(p, d, k):
     """the head in the drawing of the panel: down to the hinges, then the two probes"""
@@ -1585,7 +1602,8 @@ def _located(n):
     if n not in PROXY: return OBJ[n].Shape
     sh = PROXY[n].copy(); sh.Placement = OBJ[n].Placement; return sh
 BASE_OBJ = [_q[0] for _q in STARTP["parts"]] + ["Stand_TE", "Stand_Slider", "Stand_Screw", "Stand_Ferrule"]
-MOVE = ENDP.get("move", []); HEAD_OBJ = [_q[0] for _q in ENDP["parts"] if not any(_q[0] in _m[1] for _m in MOVE)]
+MOVE = ENDP.get("move", []); SLIDE = ENDP.get("slide", []); SLIDE_RANGE = ENDP.get("range", (0.0, 0.0)); SLIDE_OUT = ENDP.get("out", 0.0)          # the probes slide in their clamps: (frame, its parent, part, direction to the tip, the tip in the shape (finished mm))
+HEAD_OBJ = [_q[0] for _q in ENDP["parts"] if not any(_q[0] in _m[1] for _m in MOVE) and _q[0] not in [_m[2] for _m in SLIDE]]
 COLL_BASE = STARTP["coll"] + ["Stand_TE", "Stand_Slider", "Stand_Screw"]; COLL_HEAD = list(ENDP["coll"])       # parts that take part in the collision tests
 
 # ============================== LINKS (ball - rod - ball) AND LOOSE BALLS ==============================
@@ -1881,8 +1899,10 @@ for _s in range(NBOOM + 1):
     else: CHAIN.append(("Head", _par, _end, _jb))
 # S1 = the distance between the tips of the multimeter probes: the right arm turns by S1, the left one by the same angle the other way (S1m, never shown: it has no value of its own)
 for _f, _ns, _c, _sd in MOVE:
-    _j = "S1" if _sd > 0 else "S1m"; CHAIN.append((_f, "Head", tp(TIP_PL.multVec(_c)), _j)); BODY[_f] = list(_ns); JAX[_j] = TIP_PL.Rotation.multVec(V(0, -1, 0))
+    _j = "S1" if _sd > 0 else "S1m"; CHAIN.append((_f, "Head", tp(TIP_PL.multVec(_c)), _j)); BODY[_f] = [_n for _n in _ns if _n not in [_m[2] for _m in SLIDE]]; JAX[_j] = TIP_PL.Rotation.multVec(V(0, -1, 0))
 if MOVE: JOINT_TEXT["S1"] = "S1  multimeter probes, distance between the tips"
+# P1, P2 = the probes slide in their clamps (P1 = the scope probe or the red probe, P2 = the black one); value: mm further down than SLIDE_OUT. They have sliders in the panel, no rings
+for _i, (_f, _p, _n, _d, _q) in enumerate(SLIDE): CHAIN.append((_f, _p, (0.0, 0.0, 0.0), "P%d" % (_i + 1))); BODY[_f] = [_n]; JAX["P%d" % (_i + 1)] = TIP_PL.Rotation.multVec(_d)
 def turns(jn): return jn[0] in "TS"                                 # a joint with one angle only: twist of a boom, multimeter arms
 def pose_of(P, jn):
     if jn == "S1m": return (0.0, 0.0, -P.get("S1", (0, 0, 0))[2])
@@ -1931,6 +1951,9 @@ if abs(KS - 1.0) > 1e-9 or abs(KT - 1.0) > 1e-9:
 PROBE_G = ENDP.get("weight") or 100.0 * KS * KS        # test weight at the end wall of the tip end (g): 100 g at full size, scaled like the forces
 CRIMP = 20.0 * KS                # wire allowance for the two crimps (mm)
 MARGINS = {}
+def joint_pl(jn, phi, beta, psi, c):
+    """the movement of a joint in the neutral model: a turn about its centre, or a slide"""
+    return App.Placement(JAX[jn] * psi, App.Rotation()) if jn[0] == "P" else App.Placement(V(0, 0, 0), joint_rot(jn, phi, beta, psi), V(*c))
 def joint_rot(jn, phi, beta, psi):
     if turns(jn): return App.Rotation(JAX[jn], psi)           # twist about the rod axis, turn about the hinge (phi, beta unused)
     a = V(-math.sin(math.radians(phi)), math.cos(math.radians(phi)), 0)
@@ -1942,8 +1965,8 @@ def set_pose(P=None):
     P = P or {}; pl = {"BASE": App.Placement()}
     for frame, parent, c, jn in CHAIN:
         phi, beta, psi = pose_of(P, jn)
-        if not turns(jn) and abs(beta) > TILT_MAX + 1e-6: print("WARNING %s tilt %.1f exceeds the ball limit %.0f deg" % (jn, beta, TILT_MAX))
-        pl[frame] = pl[parent].multiply(App.Placement(V(0, 0, 0), joint_rot(jn, phi, beta, psi), V(*c)))
+        if jn[0] == "J" and abs(beta) > TILT_MAX + 1e-6: print("WARNING %s tilt %.1f exceeds the ball limit %.0f deg" % (jn, beta, TILT_MAX))
+        pl[frame] = pl[parent].multiply(joint_pl(jn, phi, beta, psi, c))
         for o in BODY[frame] + WBODY.get(frame, []): OBJ[o].Placement = pl[frame].multiply(NEUT.get(o, App.Placement()))
     doc.recompute()
 def check_pose(P=None, tol=None):
@@ -2027,7 +2050,7 @@ def torque_margins(tension=None, mu=0.25, samples=4000, probe_g=None):
             for so in OBJ[n].Shape.Solids:
                 mm = so.Volume * dens / 1000.0; m += mm; mo = mo + so.CenterOfMass * mm
         return m, mo
-    CHAIN = [c for c in globals()["CHAIN"] if c[3][0] != "S"]; extra = [n for m in MOVE for n in m[1]]          # the arms of the multimeter head belong to the head
+    CHAIN = [c for c in globals()["CHAIN"] if c[3][0] not in "SP"]; extra = [n for m in MOVE for n in m[1]]          # the arms of the multimeter head belong to the head
     jn = [c[3] for c in CHAIN]; grp = []
     for frame, parent, c, name in CHAIN:
         m, mo = mass_com([n for n in BODY[frame] + (extra if frame == "Head" else []) if ROLE[n] != "ref"])
@@ -2114,6 +2137,8 @@ for _k in range(1, NBOOM + 1):
         for _j in range(_i + 1, len(_t)): SKIP_PAIRS.add(frozenset((_t[_i], _t[_j])))
 for _m in MOVE: SKIP_PAIRS |= {frozenset(("Tip_Head", _n)) for _n in _m[1] if "Probe" not in _n}          # the arms clear the head at every angle that S1 allows (tested for probes of 8, 11 and 16 mm): no need to test them while they move
 
+for _f, _p, _n, _d, _q in SLIDE: SKIP_PAIRS |= {frozenset((_n, _o)) for _o in (["Tip_Holder", "Tip_Clamp_Screw"] if _p == "Head" else [_n.replace("Probe", "Arm"), _n.replace("Probe", "Clamp_Screw")])}          # a probe and its own clamp: the slide ends at the guard and at the end of the straight part
+
 class Guard:
     """Part-against-part overlap test. While a joint turns, only (moving part, fixed part) pairs can change, so only those are tested.
     Overlaps that already exist when a drag starts are tolerated but may not grow."""
@@ -2130,7 +2155,7 @@ class Guard:
         pl = {"BASE": App.Placement()}
         for frame, parent, c, jn in CHAIN:
             phi, beta, psi = pose_of(P, jn)
-            pl[frame] = pl[parent].multiply(App.Placement(V(0, 0, 0), joint_rot(jn, phi, beta, psi), V(*c)))
+            pl[frame] = pl[parent].multiply(joint_pl(jn, phi, beta, psi, c))
         return pl
     def located(self, pl, names):
         out = {}
@@ -2141,7 +2166,7 @@ class Guard:
         """everything from chain position i0 on moves; the rest is fixed"""
         pl = self.placements(P)
         ctx = {"mv": [n for n in CN if self.idx[self.fr[n]] >= i0], "B": self.located(pl, [n for n in CN if self.idx[self.fr[n]] < i0])}
-        ctx["own"] = [(a, b) for k, (_f, q, _c, _s) in enumerate(MOVE) for a in q for _f2, q2, _c2, _s2 in MOVE[k + 1:] for b in q2 if "Arm" not in a + b] if MOVE and i0 == self.idx[MOVE[0][0]] else []          # the two arms move against each other: probes and screws
+        ctx["own"] = [(a, b) for k, (_f, q, _c, _s) in enumerate(MOVE) for a in q for _f2, q2, _c2, _s2 in MOVE[k + 1:] for b in q2 if "Arm" not in a + b] if MOVE and i0 == self.idx[MOVE[0][0]] else [("Tip_Probe_R", "Tip_Probe_L")] if MOVE and i0 == self.idx["SlideR"] else []          # the two arms move against each other: probes and screws
         ctx["base"] = self.check(ctx, P, raw=True)
         return ctx
     hot = []        # pairs that blocked a move last time: tried first (a blocked drag then costs one boolean operation instead of dozens)
@@ -2181,13 +2206,14 @@ class Guard:
         return out
 
 # ============================== POSE CONTROLLER (shared by the gizmo and the panel) ==============================
-JOINTS = [c[3] for c in CHAIN if c[3] != "S1m"]
+JOINTS = [c[3] for c in CHAIN if c[3] != "S1m" and c[3][0] != "P"]; SLIDES = [c[3] for c in CHAIN if c[3][0] == "P"]
 RING_TEXT = {"X": "tilt about the X ring axis", "Y": "tilt about the Y ring axis", "Z": "spin about the cup axis"}
 
 class Ctrl:
     def __init__(self):
         self.guard = Guard(); self.idx = {j: i for i, j in enumerate(JOINTS)}
-        self.pose = {j: [0.0, 0.0, 0.0] for j in JOINTS}      # tilt direction, tilt, spin (deg); twist joints use the last one only
+        self.pose = {j: [0.0, 0.0, 0.0] for j in JOINTS + SLIDES}      # tilt direction, tilt, spin (deg); twist joints use the last one only, the slides of the probes too (mm)
+        self.together = True          # both multimeter probes slide together
         self.sel = DEFAULT_JOINT if DEFAULT_JOINT in JOINTS else JOINTS[0]; self.step = 1.0; self.gizmo = None; self.panel = None; self.obs = None; self.st = None
     def pdict(self): return {j: tuple(v) for j, v in self.pose.items()}
     def apply(self, P, i0=0, final=False):
@@ -2219,7 +2245,7 @@ class Ctrl:
     def ring_text(self, jn, ax): return "twist about the rod axis" if jn[0] == "T" else "open and close the two arms together" if jn[0] == "S" else RING_TEXT[ax]
     def describe(self, jn):
         p = self.pose[jn]
-        if jn[0] == "S": return "%s: %.1f mm between the tips" % (jn, mm_tips(p[2]))
+        if jn[0] == "S": return "%s: %.1f mm between the tips" % (jn, self.tips_now())
         return "%s: twist %.1f deg" % (jn, p[2]) if jn[0] == "T" else "%s: tilt %.1f deg toward %.0f deg, spin %.1f deg" % (jn, p[1], p[0], p[2])
     # --- one drag of a ring
     def begin_drag(self, jn=None):
@@ -2237,7 +2263,7 @@ class Ctrl:
         if not st["twist"] and newp[1] > TILT_MAX + 1e-6: return "tilt limit of %.0f deg" % TILT_MAX
         if st["jn"] == "S1":
             if not -62.0 < mm_lean(MM_TIPS) - newp[2] < 36.0: return "end of the range"
-            if mm_tips(newp[2]) < 0.99: return "the tips touch"
+            if mm_gap(newp[2], *self.slid())[0] < 0.99: return "the tips touch"
         P = self.pdict(); P[st["jn"]] = tuple(newp)
         bad = self.guard.check(st["ctx"], P, first=True)
         if bad:
@@ -2253,7 +2279,7 @@ class Ctrl:
         elif problem is None: st["ok_deg"] = deg
         else:                                    # stop at the last clear angle (bisection between the last clear one and the request)
             lo, hi, okp = st["ok_deg"], deg, st["ok"]
-            for _ in range(4):
+            for _ in range(8 if st["jn"] == "S1" else 4):
                 mid = 0.5 * (lo + hi); np_, _q = self.candidate(st, axis, mid)
                 if self.verdict(st, np_) is None: lo, okp = mid, np_
                 else: hi = mid
@@ -2262,7 +2288,7 @@ class Ctrl:
         P = self.pdict(); P[st["jn"]] = tuple(okp); self.apply(P, st["i"])
         if st["twist"]:
             d0 = self.twist_dir(st["jn"]); heading = App.Rotation(V(0, 0, 1), newp[2]).multVec(d0)
-            note = "%.0f mm between the tips" % mm_tips(okp[2]) if st["jn"] == "S1" else "twist %.1f deg" % okp[2]
+            note = "%.0f mm between the tips" % mm_tips(okp[2], *self.slid()) if st["jn"] == "S1" else "twist %.1f deg" % okp[2]
         else:
             heading = q.multVec(V(0, 0, 1)); note = "tilt %.1f of %.0f deg, spin %.1f" % (okp[1], TILT_MAX, okp[2])
         if heading.Length < 1e-9: heading = V(0, 0, 1)
@@ -2275,6 +2301,10 @@ class Ctrl:
     def commit(self, deg=0.0):
         st = self.st; self.st = None
         if st is None: return
+        if "keys" in st:          # a slide
+            for k in st["keys"]: self.pose[k] = [0.0, 0.0, st["ok"] - SLIDE_OUT]
+            self.apply(self.pdict(), st["i"], final=True); txt = "%s: %.1f mm from the clamp to the tip" % ("the probe" if len(SLIDES) < 2 else "both probes" if len(st["keys"]) > 1 else "red probe" if st["keys"] == ["P1"] else "black probe", st["ok"])
+            self.say(txt + ("   - stopped: %s" % st["why"] if st["why"] else "")); self.refresh(); return
         self.pose[st["jn"]] = list(st["ok"]); self.apply(self.pdict(), st["i"], final=True)
         txt = self.describe(st["jn"])
         if st["why"]: txt += "   - stopped: %s" % st["why"]
@@ -2296,9 +2326,48 @@ class Ctrl:
         """the distance between the tips of the multimeter probes: both arms turn together; stops before something would be hit. done=False while a slider is being dragged"""
         if "S1" not in self.pose: return None
         if self.st is None or self.st.get("jn") != "S1": self.begin_drag("S1")
-        self.preview(self.st, (0, 0, 1), mm_psi(mm) - self.st["p0"][2]); now = mm_tips(self.st["ok"][2])
+        self.preview(self.st, (0, 0, 1), mm_psi(mm, *self.slid()) - self.st["p0"][2]); now = mm_tips(self.st["ok"][2], *self.slid())
         if done: self.commit()
         return now
+    # --- the probes in their clamps
+    def slid(self): return (self.pose["P1"][2], self.pose["P2"][2]) if "P2" in self.pose else (0.0, 0.0)
+    def out(self, k="P1"): return SLIDE_OUT + self.pose[k][2]          # from the clamp to the tip (mm)
+    def tips_now(self): return mm_tips(self.pose["S1"][2], *self.slid())
+    def height(self, P=None):
+        """how much higher the red tip is than the black one, in this pose of the arm (mm)"""
+        pl = self.guard.placements(P or self.pdict()); z = [pl[_f].multiply(NEUT.get(_n, App.Placement())).multVec(_q).z for _f, _p, _n, _d, _q in SLIDE]; return z[0] - z[1]
+    def slide_drag(self, k, mm, done=True):
+        """slide a probe in its clamp (both multimeter probes if they go together) until it is mm from the clamp to the tip; stops at the ends of the straight part of the body and before something would be hit. done=False while a slider is being dragged"""
+        if k not in self.pose: return None
+        keys = list(SLIDES) if self.together else [k]
+        if self.st is None or self.st.get("keys") != keys:
+            i = min(self.guard.idx[c[0]] for c in CHAIN if c[3] in keys); self.st = {"jn": None, "keys": keys, "i": i, "ok": self.out(k), "ctx": self.guard.prepare(self.pdict(), i)}
+        st = self.st; lo, hi = SLIDE_RANGE; want = max(lo, min(hi, float(mm))); why = "end of the straight part of the body" if abs(want - mm) > 0.05 else None
+        def at(v): P = self.pdict(); P.update({q: (0.0, 0.0, v - SLIDE_OUT) for q in keys}); return P
+        def verdict(v):
+            P = at(v)
+            if "P2" in P and mm_gap(P["S1"][2], P["P1"][2], P["P2"][2])[0] < 0.99: return "the tips touch"
+            bad = self.guard.check(st["ctx"], P, first=True)
+            return "%s would hit %s" % max(bad, key=bad.get) if bad else None
+        bad = verdict(want)
+        if bad is None: st["ok"] = want
+        else:          # stop before it (bisection between the last clear place and the wanted one)
+            why = bad; a, b = st["ok"], want
+            for _ in range(7):
+                m = 0.5 * (a + b)
+                if verdict(m) is None: a = m
+                else: b = m
+            st["ok"] = a
+        st["why"] = why; self.apply(at(st["ok"]), st["i"])
+        if done: self.commit()
+        return at(st["ok"])
+    def set_together(self, on):
+        """both multimeter probes slide together (the black one goes to the place of the red one) or each on its own"""
+        self.together = False
+        if on and "P2" in self.pose:
+            want = self.out("P1"); self.slide_drag("P2", want)
+            if abs(self.out("P2") - want) > 0.05: self.say("the black probe cannot go to the place of the red one, they stay separate"); self.refresh(); return False
+        self.together = bool(on); self.refresh(); return True
     def reset(self, jn=None):
         for j in ([jn] if jn else JOINTS): self.pose[j] = [0.0, 0.0, 0.0]
         self.apply(self.pdict(), 0, final=True); self.say("%s back to neutral" % (jn or "all joints")); self.refresh()
@@ -2403,11 +2472,11 @@ if App.GuiUp:
             QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.WaitCursor)
             try: Gui.getMainWindow().statusBar().showMessage("ProbeStand: building the arm, this takes about a minute ...", 0)
             except Exception: pass
-            p = _macro_path(); src = open(p, encoding="utf-8").read(); keep = CTRL.pdict() if (CTRL is not None and same_arm) else None; old = doc.Name
+            p = _macro_path(); src = open(p, encoding="utf-8").read(); keep = CTRL.pdict() if (CTRL is not None and same_arm) else None; old = doc.Name; old_out = [CTRL.out(k) for k in SLIDES] if CTRL is not None else []; old_lean = mm_lean(MM_TIPS); old_tog = CTRL.together if CTRL is not None else True
             if CTRL is not None: CTRL.teardown()
             try: App.closeDocument(old)
             except Exception as e: print("ProbeStand: old model not closed:", e)
-            g = globals(); g["PS_OVERRIDE"] = dict(ov); g["_POSE_KEEP"] = keep
+            g = globals(); g["PS_OVERRIDE"] = dict(ov); g["_POSE_KEEP"] = keep; g["_SLIDE_KEEP"] = dict(out=old_out, lean=old_lean, together=old_tog)
             exec(compile(src, p, "exec"), g)
         except Exception:
             import traceback; traceback.print_exc()
@@ -2553,11 +2622,12 @@ if App.GuiUp:
                 self.tips.valueChanged.connect(lambda v: None if self._syncing else self.ctrl.tips_drag(v))
                 self.tbar.valueChanged.connect(self._tips_slide); self.tbar.sliderReleased.connect(lambda: self.ctrl.commit())
                 g.addWidget(tb, 5, 0, 1, 2)
-            # row 6: compose the arm (rebuilds the model)
-            g.addWidget(self._compose_box(), 6, 0, 1, 2)
-            # row 7: STEP export of every printed part (one file per part, no wire, ferrules or probe)
+            self._slide_box(g)
+            # row 7: compose the arm (rebuilds the model)
+            g.addWidget(self._compose_box(), 7, 0, 1, 2)
+            # row 8: STEP export of every printed part (one file per part, no wire, ferrules or probe)
             bx = QtWidgets.QPushButton("Export STEP"); bx.setToolTip("Write one STEP file per printed part (base or table clamp with its screw, stand end, slider, tension screw, M link, DC connector, end piece, rod, probe holder or multimeter head with its arms, clamp screw) into a folder you choose")
-            bx.clicked.connect(lambda _c=False: self._export_step()); g.addWidget(bx, 7, 0, 1, 2)
+            bx.clicked.connect(lambda _c=False: self._export_step()); g.addWidget(bx, 8, 0, 1, 2)
             lay.addLayout(g)
             lay.addStretch(1)         # no status line and no results box in the panel: messages go to the FreeCAD status bar and the Report view
             return w
@@ -2565,7 +2635,36 @@ if App.GuiUp:
             """the slider is being dragged: show the distance that is really reached"""
             if self._syncing: return
             now = self.ctrl.tips_drag(float(v), done=not self.tbar.isSliderDown())
-            if self.tbar.isSliderDown() and now is not None: self._syncing = True; self.tips.setValue(now); self._syncing = False
+            if self.tbar.isSliderDown() and now is not None: self._syncing = True; self._tips_show(dict(self.ctrl.pdict(), S1=tuple(self.ctrl.st["ok"]))); self._syncing = False
+        def _slide_box(self, g):
+            """row 6: the probes slide in their clamps, live in the 3D view"""
+            self.slides = {}; self.both = self.level = None
+            if not SLIDE: return
+            w = QtWidgets.QWidget(); h = QtWidgets.QGridLayout(w); h.setContentsMargins(0, 2, 0, 2); h.setHorizontalSpacing(4); h.setVerticalSpacing(1); h.setColumnStretch(0, 1); h.setColumnStretch(1, 1); lo, hi = SLIDE_RANGE
+            if len(SLIDE) > 1:
+                self.both = QtWidgets.QCheckBox("Slide together"); self.both.setChecked(self.ctrl.together); self.both.setToolTip("On: both probes slide together. Off: each probe has its own slider, for two test points that are not at the same height"); self.both.toggled.connect(self._both); h.addWidget(self.both, 0, 0, 1, 2)
+            for i, k in enumerate(SLIDES):
+                tip = "Slides the probe in its clamp: the distance from the clamp to the tip. The probe itself does not change. It stops at the ends of the straight part of its body, or before something would be hit"; lb = QtWidgets.QLabel("Slide"); q = QtWidgets.QDoubleSpinBox(); q.setDecimals(1); q.setRange(math.floor(lo * 10.0) / 10.0, math.ceil(hi * 10.0) / 10.0); q.setSuffix(" mm"); q.setKeyboardTracking(False); b = QtWidgets.QSlider(QtCore.Qt.Horizontal); b.setRange(int(round(lo * 2.0)), int(round(hi * 2.0))); b.setPageStep(10)
+                for x in (lb, q, b): x.setToolTip(tip)
+                h.addWidget(lb, 2 * i + 1, 0); h.addWidget(q, 2 * i + 1, 1); h.addWidget(b, 2 * i + 2, 0, 1, 2); self.slides[k] = (lb, q, b)
+                q.valueChanged.connect(lambda v, k=k: None if self._syncing else self.ctrl.slide_drag(k, v)); b.valueChanged.connect(lambda v, k=k: self._slide(k, v / 2.0)); b.sliderReleased.connect(lambda: self.ctrl.commit())
+            if len(SLIDE) > 1: self.level = QtWidgets.QLabel(""); self.level.setToolTip("Height of the two tips above the table, in this pose of the arm"); h.addWidget(self.level, 5, 0, 1, 2)
+            g.addWidget(w, 6, 0, 1, 2)
+        def _slide(self, k, v):
+            if self._syncing: return
+            b = self.slides[k][2]; P = self.ctrl.slide_drag(k, v, done=not b.isSliderDown())
+            if b.isSliderDown() and P:
+                self._syncing = True
+                try: self.slides[k][1].setValue(SLIDE_OUT + P[k][2]); self._tips_show(P)
+                finally: self._syncing = False
+        def _both(self, on):
+            if not self._syncing: self.ctrl.set_together(on)
+        def _tips_show(self, P):
+            """distance and height of the two tips for this pose"""
+            if self.tips is None: return
+            v = mm_tips(P["S1"][2], P["P1"][2], P["P2"][2]); self.tips.setValue(v)
+            if not self.tbar.isSliderDown(): self.tbar.setValue(int(round(v)))
+            d = self.ctrl.height(P); self.level.setText("Both tips at the same height" if abs(d) < 0.25 else "%s tip %.1f mm higher" % ("Red" if d > 0 else "Black", abs(d)))
         def _compose_box(self):
             """section Compose: choose the parts of the arm, see it as a line drawing with the parts to print, then build it"""
             box = QtWidgets.QGroupBox("Compose the arm"); f = QtWidgets.QGridLayout(box); f.setContentsMargins(4, 4, 4, 4); f.setHorizontalSpacing(4); f.setVerticalSpacing(2); 
@@ -2590,18 +2689,18 @@ if App.GuiUp:
             self.cstart.setToolTip("What carries the first ball: the base with the tensioner beside M0, or only the tensioner, directly on M0 (the wire then runs straight and about twice the force reaches the arm), or a clamp for the edge of a table with the tensioner beside M0")
             self.cend.setToolTip("What sits on the last ball: the probe holder, a head for two multimeter probes that open like a compass, or a second tensioner (the same three parts once more; the wire can then be pulled from both ends)")
             for n, (txt, w) in enumerate((("Selected", self.kind), ("M length", self.mlen), ("Arm start", self.cstart), ("Arm end", self.cend))): f.addWidget(QtWidgets.QLabel(txt), n + 4, 0); f.addWidget(w, n + 4, 1, 1, 2)
-            self.pbox = QtWidgets.QWidget(); pg = QtWidgets.QGridLayout(self.pbox); pg.setContentsMargins(0, 2, 0, 2); pg.setHorizontalSpacing(4); pg.setVerticalSpacing(1); self.pdia, self.pgrd, self.pnos = (QtWidgets.QDoubleSpinBox() for _ in range(3)); self.plen, self.pout = QtWidgets.QSpinBox(), QtWidgets.QSpinBox(); seen = " It is only shown and used for the collision test"
+            self.pbox = QtWidgets.QWidget(); pg = QtWidgets.QGridLayout(self.pbox); pg.setContentsMargins(0, 2, 0, 2); pg.setHorizontalSpacing(4); pg.setVerticalSpacing(1); self.pdia, self.pgrd, self.pnos = (QtWidgets.QDoubleSpinBox() for _ in range(3)); self.plen, self.pfro = QtWidgets.QSpinBox(), QtWidgets.QDoubleSpinBox(); seen = " It is only shown and used for the collision test"
             for w, lo, hi in ((self.pdia, 8.0, 16.0), (self.pgrd, 10.0, 30.0), (self.pnos, 3.0, 12.0)): w.setDecimals(1); w.setSingleStep(0.1); w.setRange(lo, hi)
-            self.plen.setRange(90, 220); self.pout.setRange(25, 90)          # the probe: three diameters in one row, two lengths in the next
+            self.plen.setRange(85, 220); self.pfro.setDecimals(1); self.pfro.setSingleStep(0.1); self.pfro.setRange(20.0, 80.0)          # the probe: three diameters in one row, two lengths in the next
             for w, txt, row, col, wide, tip in ((self.pdia, "Probe body \u00d8", 0, 0, 2, "Diameter of the straight body of your probe. The clamp of the probe holder is made for it, so measure it before you print the holder"), (self.pgrd, "Guard \u00d8", 0, 2, 2, "Diameter of the finger guard, at least 2 mm more than the body." + seen),
-                                                (self.pnos, "Nose \u00d8", 0, 4, 2, "Diameter of the thin nose in front of the finger guard." + seen), (self.plen, "Probe length", 2, 0, 3, "From the tip of the probe to the end of its cable boot." + seen), (self.pout, "Clamp to tip", 2, 3, 3, "From the clamp to the tip of the probe." + seen)):
+                                                (self.pnos, "Nose \u00d8", 0, 4, 2, "Diameter of the thin nose in front of the finger guard." + seen), (self.plen, "Probe length", 2, 0, 3, "From the tip of the probe to the end of its cable boot." + seen), (self.pfro, "Tip to guard", 2, 3, 3, "From the tip to the back of the finger guard. The clamp sits behind it." + seen)):
                 w.setSuffix(" mm"); w.setKeyboardTracking(False); w.setMinimumWidth(10); w.setToolTip(tip); q = QtWidgets.QLabel(txt); q.setToolTip(tip); q.setMinimumWidth(10); pg.addWidget(q, row, col, 1, wide); pg.addWidget(w, row + 1, col, 1, wide)
             for c in range(6): pg.setColumnStretch(c, 1)
             f.addWidget(self.pbox, 8, 0, 1, 3)
-            self.mbox = QtWidgets.QWidget(); pg = QtWidgets.QGridLayout(self.mbox); pg.setContentsMargins(0, 2, 0, 2); pg.setHorizontalSpacing(4); pg.setVerticalSpacing(1); self.mdia, self.mthk, self.mgrd, self.mndl, self.mfrt, self.mend, self.mlng, self.mout = (QtWidgets.QDoubleSpinBox() for _ in range(8))          # the same for the multimeter probes
+            self.mbox = QtWidgets.QWidget(); pg = QtWidgets.QGridLayout(self.mbox); pg.setContentsMargins(0, 2, 0, 2); pg.setHorizontalSpacing(4); pg.setVerticalSpacing(1); self.mdia, self.mthk, self.mgrd, self.mndl, self.mfrt, self.mend, self.mlng, self.mstr = (QtWidgets.QDoubleSpinBox() for _ in range(8))          # the same for the multimeter probes
             for w, lo, hi, dec, txt, row, col, wide, tip in ((self.mdia, 8, 16, 1, "Body \u00d8", 0, 0, 2, "Diameter of the body just behind the finger guard, where the clamp sits. The arms and the screws are made for it, so measure it before you print them"), (self.mthk, 8, 20, 1, "Thickest \u00d8", 0, 2, 2, "Diameter of the body at its thickest place, above the clamp." + seen),
                                                          (self.mend, 3, 20, 1, "Cable end \u00d8", 0, 4, 2, "Diameter of the body where the cable comes out. It is the part that comes close to the head when the arms open wide." + seen), (self.mgrd, 9, 30, 1, "Guard \u00d8", 2, 0, 2, "Diameter of the finger guard." + seen), (self.mndl, 3, 40, 1, "Needle", 2, 2, 2, "Length of the bare metal needle." + seen), (self.mfrt, 12, 75, 1, "Tip to guard", 2, 4, 2, "From the tip to the back of the finger guard. The clamp sits behind it." + seen),
-                                                         (self.mlng, 48, 220, 0, "Probe length", 4, 0, 3, "From the tip to the end of the body, where the cable comes out." + seen), (self.mout, 13, 95, 0, "Clamp to tip", 4, 3, 3, "From the clamp to the tip of the probe. Slide the probes down (a larger value) to open the tips wider." + seen)):
+                                                         (self.mlng, 48, 220, 0, "Probe length", 4, 0, 3, "From the tip to the end of the body, where the cable comes out." + seen), (self.mstr, 20, 100, 0, "Straight body", 4, 3, 3, "Length of the straight part of the body behind the finger guard, before it gets thicker. The clamp can sit anywhere on it, so it sets how far the probes can slide." + seen)):
                 w.setDecimals(dec); w.setSingleStep(1.0 if dec == 0 else 0.1); w.setRange(lo, hi); w.setSuffix(" mm"); w.setKeyboardTracking(False); w.setMinimumWidth(10); w.setToolTip(tip); q = QtWidgets.QLabel(txt); q.setToolTip(tip); q.setMinimumWidth(10); pg.addWidget(q, row, col, 1, wide); pg.addWidget(w, row + 1, col, 1, wide)
             for c in range(6): pg.setColumnStretch(c, 1)
             f.addWidget(self.mbox, 8, 0, 1, 3)
@@ -2614,20 +2713,20 @@ if App.GuiUp:
         # the list: row 2k = link k, row 2k + 1 = what joins link k to link k + 1 (self.joins[k])
         def _comp(self): return comp_sections(self.joins) + (self.mlen.value(), self.cstart.currentData(), self.cend.currentData())
         def _comp_built(self): return list(LINKS), [int(a) for a in ANG_F], int(round(M_LEN * KS)), ARM_START, ARM_END
-        def _probe_fields(self): return self.pdia, self.pgrd, self.pnos, self.plen, self.pout
-        def _probe(self): return tuple(round(w.value(), 1) for w in self._probe_fields())          # body, guard, nose, length, clamp to tip
-        def _probe_built(self): return tuple(round(float(x), 1) for x in (PROBE_D, PROBE_GUARD, PROBE_NOSE, round(PROBE_LEN), round(PROBE_OUT)))
-        def _mm_fields(self): return self.mdia, self.mthk, self.mgrd, self.mndl, self.mfrt, self.mend, self.mlng, self.mout
-        def _mm(self): return tuple(round(w.value(), 1) for w in self._mm_fields())          # body, thickest, guard, needle, tip to guard, cable end, length, clamp to tip
-        def _mm_built(self): return tuple(round(float(x), 1) for x in (MM_D, MM_THICK, MM_GUARD, MM_NEEDLE, MM_FRONT, MM_END, round(MM_LEN), round(MM_OUT)))
+        def _probe_fields(self): return self.pdia, self.pgrd, self.pnos, self.plen, self.pfro
+        def _probe(self): return tuple(round(w.value(), 1) for w in self._probe_fields())          # body, guard, nose, length, tip to guard
+        def _probe_built(self): return tuple(round(float(x), 1) for x in (PROBE_D, PROBE_GUARD, PROBE_NOSE, math.ceil(PROBE_LEN - 0.01), PROBE_FRONT))
+        def _mm_fields(self): return self.mdia, self.mthk, self.mgrd, self.mndl, self.mfrt, self.mend, self.mlng, self.mstr
+        def _mm(self): return tuple(round(w.value(), 1) for w in self._mm_fields())          # body, thickest, guard, needle, tip to guard, cable end, length, straight part
+        def _mm_built(self): return tuple(round(float(x), 1) for x in (MM_D, MM_THICK, MM_GUARD, MM_NEEDLE, MM_FRONT, MM_END, math.ceil(MM_LEN - 0.01), round(MM_STRAIGHT)))
         def _mm_limits(self):
-            """what depends on each other: the guard is wider than the body, the nose is at least 5 mm long, the clamp sits behind the guard, some body is left above the clamp"""
-            self.mthk.setMinimum(self.mdia.value()); self.mgrd.setMinimum(self.mdia.value() + 1.0); self.mend.setMaximum(self.mthk.value()); self.mfrt.setMinimum(self.mndl.value() + 9.0); self.mout.setMinimum(math.ceil(self.mfrt.value() + 1.0)); self.mlng.setMinimum(self.mout.value() + 35.0)
+            """what depends on each other: the guard is wider than the body, the nose is at least 5 mm long, some body is left behind its straight part"""
+            self.mthk.setMinimum(self.mdia.value()); self.mgrd.setMinimum(self.mdia.value() + 1.0); self.mend.setMaximum(self.mthk.value()); self.mfrt.setMinimum(self.mndl.value() + 9.0); self.mlng.setMinimum(math.ceil(self.mfrt.value() + self.mstr.value() + 14.0)); self.plen.setMinimum(math.ceil(self.pfro.value() + 64.5))
         def _probe_reset(self):
-            self.mthk.setMinimum(8.0); self.mgrd.setMinimum(9.0); self.mend.setMaximum(20.0); self.mfrt.setMinimum(12.0); self.mout.setMinimum(13.0); self.mlng.setMinimum(48.0)
+            self.mthk.setMinimum(8.0); self.mgrd.setMinimum(9.0); self.mend.setMaximum(20.0); self.mfrt.setMinimum(12.0); self.mlng.setMinimum(48.0); self.plen.setMinimum(85)
             for w, x in zip(self._mm_fields(), self._mm_built()): w.setValue(x)
             self.pgrd.setMinimum(10.0)
-            for w, x in zip(self._probe_fields(), self._probe_built()): w.setValue(int(x) if w in (self.plen, self.pout) else x)
+            for w, x in zip(self._probe_fields(), self._probe_built()): w.setValue(int(x) if w is self.plen else x)
         def _comp_reset(self): self._cbusy = True; self._probe_reset(); self._cbusy = False; lk, angs, ml, st, en = self._comp_built(); self.joins = comp_joins(lk, angs); self.mlen.setValue(ml); self.cstart.setCurrentIndex(self.cstart.findData(st)); self.cend.setCurrentIndex(self.cend.findData(en)); self._comp_fill(0)
         def _comp_names(self):
             out = ["M0"]; d = b = 0
@@ -2666,7 +2765,7 @@ if App.GuiUp:
             self.pbox.setVisible(en == "holder"); self.mbox.setVisible(en == "multimeter"); self._cbusy = True
             try: self._mm_limits(); self.pgrd.setMinimum(self.pdia.value() + 2.0); self.pnos.setMaximum(min(12.0, self.pdia.value()))          # the guard is wider than the body, the nose is not
             finally: self._cbusy = False
-            PROBE_SHOW[:] = [self.pout.value(), max(self.plen.value(), self.pout.value() + PH_H + 40.0)]; MM_SHOW[:] = [mm_axis(self.mdia.value(), self.mthk.value()), mm_tips(self.ctrl.pose["S1"][2]) if "S1" in self.ctrl.pose else MM_TIPS, self.mout.value(), self.mlng.value()]; line = comp_line(lk, angs, ml, st, en); bad = comp_check(line, st); self.view.show_arm(line, bad, st); nm, nd, nb, tot = comp_parts(lk, st, en)
+            _o = self.ctrl.out() if SLIDE else 45.0; _f, _l = self.pfro.value(), self.plen.value(); PROBE_SHOW[:] = [max(_f + 6.5, min(_f + 6.5 + 0.41 * (_l - _f - 24.5), _o)), _l]; MM_SHOW[:] = [mm_axis(self.mdia.value(), self.mthk.value()), self.ctrl.tips_now() if "S1" in self.ctrl.pose else MM_TIPS, max(self.mfrt.value() + 1.0, min(self.mfrt.value() + self.mstr.value() - 18.0, _o)), self.mlng.value()]; line = comp_line(lk, angs, ml, st, en); bad = comp_check(line, st); self.view.show_arm(line, bad, st); nm, nd, nb, tot = comp_parts(lk, st, en)
             e = [q for kd, _n, q in line if kd not in ("M", "DC", "BOOM")][0][-1] if en != "multimeter" else (line[-1][2][-1] + line[-2][2][-1]) * 0.5          # multimeter: the middle between the two tips
             wire = WIRE_LEN + CRIMP + comp_wire(lk, ml) - comp_wire(LINKS, M_LEN * KS) + START_WIRE[st] - START_WIRE[ARM_START] + (END_PARTS[en]["wire"] - END_PARTS[ARM_END]["wire"]) * KS
             t = "%d printed pieces: %d M, %d DC%s, %d others<br>%s %.0f mm out, %.0f mm high; wire about %.0f mm" % (tot, nm, nd, ", %d + %d end pieces" % (nb, nb) if nb else "", START_PARTS[st][1] + END_PARTS[en]["pieces"], "Probe" if en == "holder" else "Tips" if en == "multimeter" else "End", math.hypot(e.x, e.y), e.z, wire)
@@ -2677,7 +2776,7 @@ if App.GuiUp:
             self.info.setText(t); self.info.setToolTip("\n".join(bad)); self.bbuild.setEnabled(new); self.bback.setEnabled(new)
         def _build_arm(self):
             lk, angs, ml, st, en = self._comp(); b = self._comp_built()
-            ov = {"PRESET": PRESET, "LINKS": tuple(lk), "DIRS": tuple(angs), "M_LEN": M_LEN if ml == b[2] else float(ml) / KS, "M_LEN_TIP": 0, "ARM_START": st, "ARM_END": en}; pd, pg, pn, pl, po = self._probe(); ov.update(PROBE_GUARD=pg, PROBE_NOSE=pn, PROBE_LEN=float(pl), PROBE_OUT=float(po)); md, mt, mg, mn, mf, me, mw, mo = self._mm(); ov.update(MM_GUARD=mg, MM_NEEDLE=mn, MM_FRONT=mf, MM_END=me, MM_LEN=mw, MM_OUT=mo)
+            ov = {"PRESET": PRESET, "LINKS": tuple(lk), "DIRS": tuple(angs), "M_LEN": M_LEN if ml == b[2] else float(ml) / KS, "M_LEN_TIP": 0, "ARM_START": st, "ARM_END": en}; pd, pg, pn, pl, pf = self._probe(); ov.update(PROBE_GUARD=pg, PROBE_NOSE=pn, PROBE_LEN=float(pl), PROBE_FRONT=pf); md, mt, mg, mn, mf, me, mw, ms = self._mm(); ov.update(MM_GUARD=mg, MM_NEEDLE=mn, MM_FRONT=mf, MM_END=me, MM_LEN=mw, MM_STRAIGHT=ms)
             if abs(md - 11.0) > 0.01: ov["MM_D"] = md
             if abs(mt - 13.0) > 0.01: ov["MM_THICK"] = mt
             if abs(pd - PROBE_D0) > 0.01: ov["PROBE_D"] = pd
@@ -2698,8 +2797,15 @@ if App.GuiUp:
             try:
                 self.combo.setCurrentIndex(self.combo.findData(c.sel)); self.combo.setToolTip(self.combo.currentText())
                 if self.tips is not None:
-                    v = mm_tips(c.pose["S1"][2]); self.tips.setValue(v); self.tbar.setValue(int(round(v)))
+                    v = c.tips_now(); self._tips_show(c.pdict())
                     if abs(MM_SHOW[1] - v) > 0.05: self._comp_changed()
+                for k, (lb, q, b) in self.slides.items():
+                    q.setValue(c.out(k)); b.setValue(int(round(2.0 * c.out(k))))
+                    if self.both is not None:
+                        lb.setText("Slide" if c.together else "Slide red" if k == "P1" else "Slide black")
+                        for x in (lb, q, b): x.setVisible(k == "P1" or not c.together)
+                if self.both is not None: self.both.setChecked(c.together)
+                if self.slides and abs((PROBE_SHOW if self.tips is None else MM_SHOW)[0 if self.tips is None else 2] - c.out()) > 0.05: self._comp_changed()
             finally: self._syncing = False
         def set_status(self, text): pass                      # Ctrl.say already prints it and shows it in the FreeCAD status bar
         def set_results(self, text): print("ProbeStand:\n  " + text.replace("\n", "\n  "))
@@ -2709,13 +2815,17 @@ if App.GuiUp:
             NEUTRAL_BAD = Guard().all_overlaps({})
             CTRL = Ctrl()
             _pk = globals().pop("_POSE_KEEP", None)                       # pose of the model that was replaced (rebuild from the panel)
-            _same = bool(_pk) and set(_pk) == set(JOINTS)
+            _sk = globals().pop("_SLIDE_KEEP", None) or {}; CTRL.together = _sk.get("together", True)
+            _same = bool(_pk) and set(_pk) == set(JOINTS + SLIDES)
+            if _same:          # the same place of the probes in their clamps (as far as the new probes allow) and the same lean of the arms
+                for _k, _o in zip(SLIDES, _sk.get("out", ())): _pk[_k] = (0.0, 0.0, max(SLIDE_RANGE[0], min(SLIDE_RANGE[1], _o)) - SLIDE_OUT)
+                if "S1" in _pk and _sk: _pk["S1"] = (0.0, 0.0, _pk["S1"][2] + mm_lean(MM_TIPS) - _sk["lean"])
             if _same and "S1" in _pk and CTRL.guard.all_overlaps(_pk): _pk = dict(_pk, S1=(0.0, 0.0, 0.0))          # other multimeter probes do not fit at the old distance: keep the arm, close the tips to MM_TIPS
             _keep = _same and not CTRL.guard.all_overlaps(_pk)
             if _keep: CTRL.pose = {j: list(v) for j, v in _pk.items()}; CTRL.apply(CTRL.pdict(), 0, final=True)
             elif _same: print("ProbeStand: the old pose collides in the new model, back to the %s" % ("start pose" if START_POSE and not COMPOSED else "neutral pose"))
             if not _keep and START_POSE and not COMPOSED:                                  # first start: the pose of START_POSE (if it is free of collisions)
-                _sp = {j: tuple(START_POSE.get(j, (0.0, 0.0, 0.0))) for j in JOINTS}
+                _sp = {j: tuple(START_POSE.get(j, (0.0, 0.0, 0.0))) for j in JOINTS + SLIDES}
                 if not CTRL.guard.all_overlaps(_sp): CTRL.pose = {j: list(v) for j, v in _sp.items()}; CTRL.apply(CTRL.pdict(), 0, final=True)
                 else: print("ProbeStand: START_POSE collides, all joints neutral")
             if not MARGINS: torque_margins()

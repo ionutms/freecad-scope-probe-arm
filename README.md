@@ -64,7 +64,7 @@ Running the macro again builds a new document and replaces the panel; the old mo
 
 ## The panel
 
-<img src="images/panel.png" alt="The Probe stand panel, with an arm on the table clamp" width="356">
+<img src="images/panel.png" alt="The Probe stand panel with the slider of the probe, and an arm on the table clamp" width="356">
 
 The **Probe stand** panel docks next to the 3D view. It is not modal: it stays open while you work.
 
@@ -76,7 +76,9 @@ The **Probe stand** panel docks next to the 3D view. It is not modal: it stays o
 | Gizmo size | Size of the gizmo in the 3D view, 50 to 300 %. |
 | Reset joint | Back to neutral for the selected joint. |
 | Reset all | Back to the neutral (stretched) pose. The standard arm starts in `START_POSE`, the folded pose in the first picture, any other arm stretched out; it stays hidden while the macro builds it and is shown once, in that pose. |
-| Between the tips | Only with the multimeter head: opens and closes its two arms in the 3D view, as a number or with the slider. |
+| Between the tips | Only with the multimeter head: opens and closes its two arms in the 3D view, as a number or with the slider. It is the real distance between the two tips. |
+| Slide | Moves the probe along its clamp in the 3D view: the distance from the clamp to the tip. The probe itself does not change. It stops at the ends of the straight part of the body, or before something would be hit. |
+| Slide together | Only with the multimeter head, on at the start: both probes slide together. Turn it off to get **Slide red** and **Slide black**, for two test points at different heights. The line below shows which tip is higher, in the present pose of the arm. |
 | Compose the arm | Choose the pieces of the arm and build it (see [Composing the arm](#composing-the-arm)). |
 | Export STEP | Asks for a folder and writes one STEP file per printed part into it, turned the way it is printed (see [STEP files](#step-files)). The files do not depend on the pose. |
 
@@ -116,8 +118,8 @@ The arm is a row of M links. Between two links there is either a DC connector, w
 | M length | Length of all M links between the ball centres, in mm of the finished model (23 .. 73 mm; 36 .. 120 mm at full size). |
 | Arm start | **base + tensioner** (the default), **tensioner, no base** or **table clamp + tensioner** (see [below](#the-two-ends-of-the-arm)). |
 | Arm end | **probe holder** (the default), **multimeter probes** or **second tensioner** (see [below](#the-two-ends-of-the-arm)). |
-| Probe body, Guard, Nose, Probe length, Clamp to tip | The size of your scope probe (see [The probe](#the-probe)). Shown only when the arm ends in the probe holder. |
-| Body, Thickest, Cable end, Guard, Needle, Tip to guard, Probe length, Clamp to tip | The size of your multimeter probes (see [The multimeter head](#the-multimeter-head)). Shown only when the arm ends in the multimeter head. |
+| Probe body, Guard, Nose, Probe length, Tip to guard | The size of your scope probe (see [The probe](#the-probe)). Shown only when the arm ends in the probe holder. |
+| Body, Thickest, Cable end, Guard, Needle, Tip to guard, Probe length, Straight body | The size of your multimeter probes (see [The multimeter head](#the-multimeter-head)). Shown only when the arm ends in the multimeter head. |
 | Undo | Back to the arm in the 3D view. |
 | Build | Builds the arm (about half a minute to two minutes) and replaces the model in the 3D view. The pose is kept only if just the M length, the arm start, the arm end or the probe changed and the pose is still free of collisions. |
 
@@ -179,8 +181,10 @@ The macro shows a common passive scope probe in the holder, without its hook, gr
 | Probe body | `PROBE_D0` | 12 mm | 8 to 16 mm | The probe **and the printed probe holder**: the hole of the clamp is 0.2 mm wider than the body, its opening 0.81 times the body (`PH_GAP`). |
 | Guard | `PROBE_GUARD` | 20 mm | body + 2 to 30 mm | Only the probe that is shown and tested for collisions. |
 | Nose | `PROBE_NOSE` | 5.3 mm | 3 to 12 mm | Only the probe. |
-| Probe length | `PROBE_LEN` | 157 mm | 90 to 220 mm | Only the probe: from the tip to the end of the cable boot. |
-| Clamp to tip | `PROBE_OUT` | 45 mm | 25 to 90 mm | Only the probe. |
+| Probe length | `PROBE_LEN` | 157 mm | tip to guard + 64.5, up to 220 mm | Only the probe: from the tip to the end of the cable boot. |
+| Tip to guard | `PROBE_FRONT` | 38.5 mm | 20 to 80 mm | Only the probe: to the back of the finger guard. |
+
+**Sliding the probe:** the clamp can sit anywhere on the straight part of the body, 45 to 83.5 mm from the tip with the default probe. Move it with **Slide** in the panel. `PROBE_OUT` is the place it has when the model is built (45 mm). On the real holder, loosen the clamp screw, slide the probe and tighten the screw again. No printed part changes.
 
 `models/probe_holder.step` is made for a body of 12 mm. For another probe, set the body, press **Build** and use **Export STEP**; the other parts stay the same.
 
@@ -192,8 +196,9 @@ Set **Arm end** to **multimeter probes** (`ARM_END = "multimeter"`). The head ho
 
 ![The tips 2, 30 and 90 mm apart](images/multimeter_spread.png)
 
-- **Distance between the tips:** about 1 to 94 mm with the probe of the table below. Then the two cable ends touch. Set it with **Between the tips** in the panel, or with the ring of joint **S1**.
-- **The clamps** are the same as on the probe holder: a ring with two springy legs. Take the clamp screw out (about 4 turns, then pull), push the probe in from the side, put the screw back and tighten it. Do not try to slide the probe in lengthwise: the finger guard is too wide. With a loose screw the probe slides a few millimetres, to make both tips equally long.
+- **Distance between the tips:** about 1 to 95 mm with the probe of the table below. Then the cable ends come too close to the last link. Set it with **Between the tips** in the panel, or with the ring of joint **S1**.
+- **The clamps** are the same as on the probe holder: a ring with two springy legs. Take the clamp screw out (about 4 turns, then pull), push the probe in from the side, put the screw back and tighten it. Do not try to slide the probe in lengthwise: the finger guard is too wide.
+- **Sliding the probes:** with a loose clamp screw a probe slides along the straight part of its body, 42 to 63 mm from the clamp to the tip with the default probe. In the panel, **Slide** moves both probes. Turn **Slide together** off to move each one alone, for test points at different heights. **Between the tips** still moves both arms and shows the real distance, and the panel tells you which tip is higher. Further out, the tips also open wider.
 - **The hinges** are two of the same screws. Tighten them to lock the distance.
 - **The wire end:** pull it out through the window in the front or in the back, crimp the insulated wire-end ferrule on it and push it back in. The collar sits under the cup, and the wire holds it there. The arms can stay in place.
 - **Use a short arm.** The head weighs about 32 g, and two probes with the hanging part of their cables perhaps 50 g more (the test weight `MM_WEIGHT`, a guess). Use one boom at most, and tie the cables to the arm:
@@ -205,11 +210,11 @@ Set **Arm end** to **multimeter probes** (`ARM_END = "multimeter"`). The head ho
 | 4 links, no boom, tensioner without base | 17 | 324 mm | J0a 1.27 |
 | 2 links, boom front, 2 links | 19 | 405 mm | J2a 0.50 |
 
-![A multimeter probe with its seven sizes](images/multimeter_dimensions.png)
+![A multimeter probe with its eight sizes](images/multimeter_dimensions.png)
 
 The probes are not printed; the collision test uses them. Measure yours and set the sizes in the panel, or at the top of the macro:
 
-<img src="images/panel_multimeter.png" alt="The panel with the multimeter head: Between the tips, and the sizes of the probe" width="356">
+<img src="images/panel_multimeter.png" alt="The panel with the multimeter head: Between the tips, the sliders of the two probes, and the sizes of the probe" width="356">
 
 | Panel | Setting | Default | Range | What it changes |
 | --- | --- | --- | --- | --- |
@@ -219,8 +224,10 @@ The probes are not printed; the collision test uses them. Measure yours and set 
 | Guard | `MM_GUARD` | 21 mm | body + 1 to 30 mm | Only the probes. |
 | Needle | `MM_NEEDLE` | 17 mm | 3 to 40 mm | Only the probes. |
 | Tip to guard | `MM_FRONT` | 41 mm | needle + 9 to 75 mm | Only the probes: to the back of the guard. The clamp sits behind it. |
-| Probe length | `MM_LEN` | 138 mm | clamp to tip + 35, up to 220 mm | Only the probes: to the end of the body. |
-| Clamp to tip | `MM_OUT` | 45 mm | tip to guard + 1, up to 95 mm | Only the probes. |
+| Probe length | `MM_LEN` | 138 mm | tip to guard + straight body + 14, up to 220 mm | Only the probes: to the end of the body. |
+| Straight body | `MM_STRAIGHT` | 40 mm | 20 to 100 mm | Only the probes: from the guard to where the body gets thicker. It sets how far the probes can slide. |
+
+`MM_OUT` is the place of the clamps when the model is built: 45 mm from the clamp to the tip.
 
 The defaults are estimates for a common probe, not measured ones. The four `models/multimeter_*.step` files are made for a body of 11 mm. For another probe, set the body, press **Build** and use **Export STEP**. The head stays the same.
 
@@ -261,7 +268,7 @@ All settings are plain variables at the top of the macro.
 | `FER_COLLAR_D`, `FER_COLLAR_L`, `FER_TUBE_D`, `FER_LEN` | 4, 4, 1.5, 14 | Size of your ferrule in finished mm: collar diameter and length, tube diameter, overall length. |
 | `SLIDER_POCKETS` | True | Square slots (turned 45 degrees: no overhang) through all four sides of the slider and its threaded bore; the slots of two opposite sides sit between those of the other two. |
 | `STAND_D` | 0 | Build the stand (base, stand end, slider, tension screw) as for balls of this diameter, so that it stays printable on a small arm; the cup of the base is still cut for the arm's ball. 0 = `BALL_D`. Not used when a tensioner sits on a ball of the arm. |
-| `PROBE_D0`, `PROBE_GUARD`, `PROBE_NOSE`, `PROBE_LEN`, `PROBE_OUT` | 12, 20, 5.3, 157, 45 | The probe, in finished mm (see [The probe](#the-probe)). Only `PROBE_D0` changes a printed part. |
+| `PROBE_D0`, `PROBE_GUARD`, `PROBE_NOSE`, `PROBE_LEN`, `PROBE_FRONT`, `PROBE_OUT` | 12, 20, 5.3, 157, 38.5, 45 | The probe, in finished mm (see [The probe](#the-probe)). Only `PROBE_D0` changes a printed part. |
 | `PROBE_FINISHED` | True | The probe clamp keeps its real size at any `BALL_D`. |
 | `ROD_ON_EP` | True | The boom rod is part of the near end piece: two parts per boom. False = a separate rod and two equal end pieces. A long rod (`BOOM_L` more than 40) is always separate. |
 | `ROD_TIP_SLIM` | 0.25 | The round tip of the boom rod is this much thinner in diameter (finished mm): 0.25 mm of play per side in the socket. 0 gives the tighter fit of the first version (0.12 mm). |
@@ -272,7 +279,7 @@ All settings are plain variables at the top of the macro.
 | `DIRS` | (90, 90) | One direction per boom, in degrees about the rod axis: where the arm goes on after it (0 = up, 90 = front, towards -y, 180 = down, 270 = back). Always one entry less than `LINKS`. |
 | `ARM_START` | "base" | What carries the first ball: "base", "clamp" (the [table clamp](#the-table-clamp)) or "tensioner" (no base). See [The two ends of the arm](#the-two-ends-of-the-arm). |
 | `ARM_END` | "holder" | What sits on the last ball: "holder" (the probe holder), "multimeter" (the [multimeter head](#the-multimeter-head)) or "tensioner" (a second tensioner). |
-| `MM_D`, `MM_THICK`, `MM_END`, `MM_GUARD`, `MM_NEEDLE`, `MM_FRONT`, `MM_LEN`, `MM_OUT` | 11, 13, 9, 21, 17, 41, 138, 45 | The multimeter probes, in finished mm (see [The multimeter head](#the-multimeter-head)). Only `MM_D` changes printed parts. |
+| `MM_D`, `MM_THICK`, `MM_END`, `MM_GUARD`, `MM_NEEDLE`, `MM_FRONT`, `MM_LEN`, `MM_STRAIGHT`, `MM_OUT` | 11, 13, 9, 21, 17, 41, 138, 40, 45 | The multimeter probes, in finished mm (see [The multimeter head](#the-multimeter-head)). Only `MM_D` changes printed parts. |
 | `MM_TIPS`, `MM_WEIGHT` | 30, 50 | Multimeter head: distance between the tips in the neutral pose (mm), and the test weight for the holding margins (g). |
 | `PH_GAP_T`, `MM_GAP_T` | 40, 40 | Gap at the top of the threads in the probe holder and in the multimeter head and its arms, in degrees: what sags there while it prints does not touch the screw. 0 = none. |
 | `TABLE_MIN`, `TABLE_MAX` | 15, 40 | Table clamp: the thinnest and the thickest table it fits (mm). |
